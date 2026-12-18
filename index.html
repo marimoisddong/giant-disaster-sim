@@ -135,13 +135,23 @@
     border-radius: 6px;
     flex-shrink: 0;
   }
+  .ticker-marquee {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
   .ticker-text {
+    display: inline-block;
     font-size: 13px;
     font-weight: 600;
     color: #fecdd3;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    padding-left: 100%;
+    animation: tickerMarquee 16s linear infinite;
+  }
+  @keyframes tickerMarquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
   }
 
   /* Panels */
@@ -582,7 +592,9 @@
 
     <div class="ticker">
       <span class="ticker-badge">긴급속보</span>
-      <div class="ticker-text" id="tickerText">상공에서 정체불명의 거대 인체가 관측되었습니다. 각국 재난본부는 즉시 경계 태세에 돌입하십시오.</div>
+      <div class="ticker-marquee">
+        <div class="ticker-text" id="tickerText">상공에서 정체불명의 거대 인체가 관측되었습니다. 각국 재난본부는 즉시 경계 태세에 돌입하십시오.</div>
+      </div>
     </div>
   </div>
 
@@ -1663,64 +1675,72 @@ function executeAction(warned) {
   let tickerMsg = '';
   let badgeText = '';
 
+  const isMNow = state.gender === 'male';
+  const bodySkin = isMNow ? '거칠고 굵은 체모가 난 두꺼운' : '매끈하고 거대한';
+  const hipDesc = isMNow ? '단단하고 넓은 남성 엉덩이' : '둥글고 풍만한 여성 엉덩이';
+  const footDesc = isMNow ? '굳은살과 깊은 주름이 박힌 두꺼운 발바닥' : '부드럽고 길쭉한 발바닥과 붉은 발뒤꿈치';
+
   if (state.actionType === 'poop') {
     badgeText = '💩 똥 투하';
     const massStr = fmtMass(phy.poopKg);
+    const poopDiam = Math.max(1, (state.heightM * 0.08 * state.intensity)).toFixed(1);
     tickerMsg = `[속보] ${country.name} ${city.name}, 쪼그려 앉은 ${fmtNum(state.heightM)}m 거인(엉덩이 높이 약 ${fmtNum(phy.squatDropM)}m) 배설물 ${massStr} 낙하… 진도 ${mag} 지진, ${targetScaleObj} 매몰`;
-    narrative += `■ 물리 충격 및 현장 상황 (${zone.name})\n` +
-      `${heightCompare} 쪼그려 앉은 자세(지상 약 ${fmtNum(phy.squatDropM)}m 높이)에서 분리된 약 ${massStr} 규모의 거대 고형 배설물이 시속 ${speedKmh}km로 ${city.name}에 수직 낙하했습니다. ` +
-      `충돌 순간 진도 ${mag}의 진동이 퍼지며 반경 ${fmtNum(phy.radiusM)}m 내 유리창이 파열되었고, ${targetScaleObj} 일대가 엄청난 중량을 견디지 못한 채 무너져 내렸습니다.\n\n` +
-      `■ 잔혹 피해 상세\n` +
-      `대피하지 못한 인파 ${fmtNum(directDead)}명이 거대한 덩어리에 깔려 즉사·압사했고, 갈라진 도로와 지하 공간으로 진득한 고형물이 쏟아져 들어가며 ${fmtNum(secondaryDead)}명이 어둠 속에서 질식·생매장당했습니다. ` +
-      `현장 일대는 황화수소 농도 ${ppm}ppm을 넘겨 구조대조차 접근하지 못하고 있으며, 잔해 아래서 들려오던 비명은 수 분 만에 잦아들었습니다.`;
+    narrative += `■ 신체 부위 및 배설 과정 상세 (${zone.name})\n` +
+      `${heightCompare} 무릎을 굽혀 쪼그려 앉자, ${bodySkin} 양쪽 허벅지가 벌어지며 지상 약 ${fmtNum(phy.squatDropM)}m 상공에 거대한 ${hipDesc} 골과 어두운 항문(똥구멍)이 그대로 드러났습니다. ` +
+      `거인이 배에 힘을 주자 지름 ${poopDiam}m에 달하는 괄약근이 천천히 벌어졌고, 묵직한 신음과 함께 검갈색의 진득하고 뜨거운 고형 배설물(${massStr})이 굵은 덩어리째 밀려 나오며 시속 ${speedKmh}km로 ${city.name}에 수직 낙하했습니다.\n\n` +
+      `■ 물리 충격 및 잔혹 피해\n` +
+      `거대한 똥 덩어리가 지면을 강타하자 진도 ${mag}의 지진이 발생하며 반경 ${fmtNum(phy.radiusM)}m 내 유리창이 파열되었고, ${targetScaleObj} 일대가 엄청난 중량과 점성을 견디지 못한 채 무너져 내렸습니다. ` +
+      `대피하지 못한 인파 ${fmtNum(directDead)}명이 뜨겁고 끈적한 배설물에 깔려 즉사·압사했고, 갈라진 도로와 지하 공간으로 진득한 똥이 쏟아져 들어가며 ${fmtNum(secondaryDead)}명이 어둠 속에서 질식·생매장당했습니다. 현장 일대는 황화수소 농도 ${ppm}ppm을 넘겨 구조대조차 접근하지 못하고 있습니다.`;
   } else if (state.actionType === 'pee') {
     badgeText = '💦 오줌 홍수';
     const massStr = fmtMass(phy.peeKg);
+    const peeW = Math.max(0.5, (state.heightM * 0.035 * state.intensity)).toFixed(1);
     const depthM = tier === 'small' ? Math.min(8, (state.heightM * 0.04 * state.intensity).toFixed(1)) : tier === 'mid' ? Math.min(35, (state.heightM * 0.03 * state.intensity).toFixed(1)) : Math.min(120, (state.heightM * 0.015 * state.intensity).toFixed(1));
     tickerMsg = `[속보] ${country.name} ${city.name}, ${fmtNum(state.heightM)}m 거인 하체(약 ${fmtNum(phy.standDropM)}m 높이) 배뇨 ${massStr}로 수심 ${depthM}m 침수… 전력망 마비`;
-    narrative += `■ 수압 충격 및 침수 상황 (${zone.name})\n` +
-      `키 ${fmtNum(state.heightM)}m 거인의 가랑이(지상 약 ${fmtNum(phy.standDropM)}m 높이)에서 뿜어져 나온 약 ${massStr}의 섭씨 37도 황금빛 액체가 시속 ${speedKmh}km의 초고압 물줄기가 되어 ${city.name}의 ${targetScaleObj}을 직격했습니다. ` +
-      `타격 지점의 아스팔트가 수압에 뜯겨 나가며 거대한 웅덩이가 패였고, 전신주와 차량이 물살에 휩쓸리며 감전·화재가 연쇄 발생했습니다.\n\n` +
-      `■ 잔혹 피해 상세\n` +
-      `초고압 수압에 직격당한 시민 ${fmtNum(directDead)}명이 건물 벽면에 내동댕이쳐져 즉사했습니다. 순식간에 수심 ${depthM}m까지 차오른 뜨겁고 역한 암모니아 홍수가 저지대와 지하 공간을 덮치면서, 빠져나오지 못한 ${fmtNum(secondaryDead)}명이 폐에 액체가 차오른 채 익사했습니다. ` +
-      `하수 시설은 완전히 역류했고, 떠다니는 잔해 사이로 매캐한 암모니아 증기가 피어오르고 있습니다.`;
+    narrative += `■ 신체 부위 및 배뇨 과정 상세 (${zone.name})\n` +
+      `키 ${fmtNum(state.heightM)}m 거인이 두 다리를 벌리고 서자, ${bodySkin} 허벅지 안쪽과 지상 약 ${fmtNum(phy.standDropM)}m 높이의 가랑이 사이가 어둡게 그림자를 드리웠습니다. ` +
+      `이내 요도에서 폭 ${peeW}m가 넘는 거대한 황금빛 물줄기(${massStr})가 하얀 거품을 일으키며 시속 ${speedKmh}km의 초고압으로 쏟아져 내렸고, 섭씨 37도의 뜨겁고 시큼한 오줌이 사방으로 물보라를 튀기며 ${city.name}의 ${targetScaleObj}을 직격했습니다.\n\n` +
+      `■ 수압 충격 및 잔혹 피해\n` +
+      `초고압 오줌 줄기에 맞은 아스팔트가 뜯겨 나가며 거대한 웅덩이가 패였고, 직격당한 시민 ${fmtNum(directDead)}명이 건물 벽면에 내동댕이쳐져 즉사했습니다. ` +
+      `순식간에 수심 ${depthM}m까지 차오른 뜨겁고 역한 암모니아 홍수가 저지대와 지하 공간을 덮치면서, 빠져나오지 못한 ${fmtNum(secondaryDead)}명이 폐에 노란 액체가 차오른 채 익사했습니다.`;
   } else if (state.actionType === 'stomp') {
     badgeText = '🦶 발로 짓밟기';
     const footArea = Math.round(phy.footM * (phy.footM * 0.38));
+    const toeM = Math.max(0.5, (phy.footM * 0.16)).toFixed(1);
     tickerMsg = `[속보] ${country.name} ${city.name}에 길이 ${phy.footM.toFixed(1)}m 거대 발바닥 낙하… 진도 ${mag} 지진, ${targetScaleObj} 압괴`;
-    narrative += `■ 접지 충격 및 붕괴 상황 (${zone.name})\n` +
-      `체중 ${fmtMass(phy.weightKg)}의 ${state.giantName}(${fmtNum(state.heightM)}m)이 발바닥을 들어 올렸다가 ${city.name} 한복판에 그대로 내리찍었습니다. ` +
-      `약 ${fmtNum(footArea)}㎡ 면적의 발바닥이 지면을 강타한 순간 진도 ${mag}의 인공 지진이 발생했고, 발바닥 아래 놓여 있던 ${targetScaleObj}들이 1초도 버티지 못하고 수직으로 압축 붕괴했습니다.\n\n` +
+    narrative += `■ 신체 부위 및 짓밟기 상세 (${zone.name})\n` +
+      `체중 ${fmtMass(phy.weightKg)}의 ${state.giantName}(${fmtNum(state.heightM)}m)이 다리를 들어 올리자, 지름 ${toeM}m짜리 거대한 발가락 다섯 개와 선명한 지문·${footDesc}(면적 약 ${fmtNum(footArea)}㎡)이 하늘을 뒤덮었습니다. ` +
+      `발바닥이 ${city.name} 한복판을 향해 떨어지며 강한 하강 기류가 불어닥쳤고, 지면을 강타한 순간 진도 ${mag}의 인공 지진과 함께 발바닥 아래 ${targetScaleObj}들이 1초도 버티지 못하고 수직으로 압축 붕괴했습니다.\n\n` +
       `■ 잔혹 피해 상세\n` +
-      `발바닥 피부 주름과 발가락 사이에 끼인 차량·인파 ${fmtNum(directDead)}명이 거대한 체중에 짓눌려 즉사·압사했습니다. 발뒤꿈치가 닿은 지점에서는 지반이 깊게 함몰되면서 지하 구조물이 무너져 내렸고, 잔해 속에 갇힌 ${fmtNum(secondaryDead)}명이 2차 붕괴와 질식으로 목숨을 잃었습니다. 발을 떼어낸 자리에는 선명한 발자국 모양의 폐허와 붉은 핏자국만이 남았습니다.`;
+      `발바닥 피부 주름과 발가락 틈새에 끼인 차량·인파 ${fmtNum(directDead)}명이 거대한 체중과 땀기에 짓눌려 즉사·압사했습니다. 발뒤꿈치가 닿은 지점에서는 지반이 깊게 함몰되면서 지하 구조물이 무너져 내렸고, 잔해 속에 갇힌 ${fmtNum(secondaryDead)}명이 2차 붕괴로 목숨을 잃었습니다.`;
   } else if (state.actionType === 'sit') {
     badgeText = '🍑 깔아뭉개기';
     const hipW = Math.round(state.heightM * 0.22);
     tickerMsg = `[속보] ${country.name} ${city.name}, ${fmtNum(state.heightM)}m 거인 착석으로 ${targetScaleObj} 통째로 함몰… 최악의 압사 참사`;
-    narrative += `■ 전 체중 압착 및 함몰 상황 (${zone.name})\n` +
+    narrative += `■ 신체 부위 및 압착 상세 (${zone.name})\n` +
       `${state.giantName}이 무릎을 굽히며 ${fmtNum(state.heightM)}m 거구 전체의 무게(${fmtMass(phy.weightKg)})를 실어 ${city.name} 위에 주저앉았습니다. ` +
-      `폭 ${fmtNum(hipW)}m의 거대한 엉덩이와 허벅지가 ${targetScaleObj}을 덮치며 햇빛을 차단했고, 철근 콘크리트 구조물마저 살덩이의 압력을 견디지 못하고 성냥개비처럼 부러지며 땅속으로 처박혔습니다.\n\n` +
+      `폭 ${fmtNum(hipW)}m의 거대한 ${hipDesc}와 ${bodySkin} 허벅지가 햇빛을 완전히 차단하며 내려앉았고, 깊은 엉덩이 골 아래로 들어간 ${targetScaleObj}들은 거대한 살덩이의 압력과 체온을 견디지 못한 채 성냥개비처럼 부러지며 땅속으로 처박혔습니다.\n\n` +
       `■ 잔혹 피해 상세\n` +
-      `체중 전체에 직격당한 시민 ${fmtNum(directDead)}명이 비명조차 지르지 못한 채 순식간에 압사했습니다. 거인이 자세를 고쳐 앉으며 몸을 살짝 비틀 때마다 지반이 갈라지고 남은 건물이 가루가 되었으며, 지하 공간에 숨어 있던 ${fmtNum(secondaryDead)}명 역시 천장이 주저앉아 생매장당했습니다.`;
+      `체중 전체에 직격당한 시민 ${fmtNum(directDead)}명이 비명조차 지르지 못한 채 순식간에 압사했습니다. 거인이 자세를 고쳐 앉으며 엉덩이를 살짝 비틀 때마다 살결에 쓸린 남은 건물이 가루가 되었으며, 지하 공간에 숨어 있던 ${fmtNum(secondaryDead)}명 역시 천장이 주저앉아 생매장당했습니다.`;
   } else if (state.actionType === 'eat') {
     badgeText = '👄 먹어버리기';
+    const toothM = Math.max(0.3, (state.heightM * 0.008)).toFixed(1);
+    const tongueW = Math.max(1, (state.heightM * 0.035)).toFixed(1);
     tickerMsg = `[속보] ${country.name} ${city.name}, ${fmtNum(state.heightM)}m 거인의 거대한 입속으로 ${targetScaleObj} 통째로 삼켜져… 생존자 전무`;
-    narrative += `■ 포식 및 파괴 상황 (${zone.name})\n` +
-      `${state.giantName}(${fmtNum(state.heightM)}m)이 상체를 숙여 거대한 입을 벌린 뒤, ${city.name}의 ${targetScaleObj}과 대피하던 인파를 두 손으로 퍼 올려 입안으로 털어 넣었습니다. ` +
-      `거인의 입김이 태풍처럼 휘몰아치며 주변 나무와 표지판이 뿌리째 뽑혀 입속으로 빨려 들어갔고, 거대한 치아가 맞물리는 굉음과 함께 철근 콘크리트와 아스팔트가 순식간에 으스러졌습니다.\n\n` +
+    narrative += `■ 신체 부위 및 포식 상세 (${zone.name})\n` +
+      `${state.giantName}(${fmtNum(state.heightM)}m)이 상체를 숙여 거대한 입술을 벌리자, 하나당 길이 ${toothM}m가 넘는 새하얀 앞니·어금니와 폭 ${tongueW}m의 붉고 축축한 거대한 혀가 드러났습니다. ` +
+      `거인이 두 손으로 ${city.name}의 ${targetScaleObj}과 인파를 퍼 올려 혀 돌기 위에 털어 넣자 끈적한 타액(침)이 사방으로 튀었고, 거대한 어금니가 맞물리는 굉음과 함께 철근 콘크리트와 아스팔트가 순식간에 으스러졌습니다.\n\n` +
       `■ 잔혹 피해 상세\n` +
-      `어금니 사이에서 씹히고 짓이겨진 시민 ${fmtNum(directDead)}명이 즉사했고, 목구멍을 타고 뜨거운 식도 아래로 추락한 ${fmtNum(secondaryDead)}명은 칠흑 같은 어둠과 강산성 위액 속에서 숨이 끊어졌습니다. ` +
-      `도심 한복판은 거인이 땅을 파낸 거대한 구덩이만 덩그러니 남았으며, 잡아먹힌 인파만큼 거인의 뱃속 압력도 한층 더 부풀어 올랐습니다.`;
+      `이빨 사이에서 씹히고 짓이겨진 시민 ${fmtNum(directDead)}명이 즉사했고, 거대한 목젖을 지나 꿈틀거리는 뜨거운 식도 아래로 추락한 ${fmtNum(secondaryDead)}명은 칠흑 같은 어둠과 강산성 위액 속에서 숨이 끊어졌습니다. 도심 한복판은 거인이 땅을 파낸 거대한 구덩이만 남았습니다.`;
   } else {
     badgeText = '💨 방귀 폭발';
     const windKmh = Math.round(180 + Math.sqrt(state.heightM) * 14 * state.intensity);
     tickerMsg = `[속보] ${country.name} ${city.name} 일대 초속 ${Math.round(windKmh/3.6)}m 독성 열풍 강타… 황화수소 ${ppm}ppm 검출`;
-    narrative += `■ 폭풍압 및 대기 오염 (${zone.name})\n` +
-      `${state.giantName}(${fmtNum(state.heightM)}m)의 엉덩이가 벌어지며 뿜어져 나온 초고온·고압의 장내 가스가 ${city.name}의 ${targetScaleObj}을 시속 ${windKmh}km의 열풍으로 휩쓸었습니다. ` +
-      `폭발적인 굉음에 반경 ${fmtNum(phy.radiusM * 1.5)}m 내 모든 고막과 유리창이 산산조각 났으며, 짙은 황록색 구름이 일대를 한낮의 암흑으로 만들었습니다.\n\n` +
-      `■ 잔혹 피해 상세\n` +
-      `강풍에 휩쓸려 날아간 간판과 유리 파편, 전복된 차량에 부딪혀 ${fmtNum(directDead)}명이 즉사했습니다. 곧이어 골목과 환기구까지 스며든 메탄·황화수소(${ppm}ppm)가 산소를 몰아내면서, 피난처에 숨어 있던 ${fmtNum(secondaryDead)}명이 기침과 구토 끝에 폐가 타들어 가는 고통 속에 질식사했습니다. ` +
-      `생존자들마저 시야가 가려진 채 쓰러진 가족을 부르며 구토를 멈추지 못하고 있습니다.`;
+    narrative += `■ 신체 부위 및 가스 분출 상세 (${zone.name})\n` +
+      `${state.giantName}(${fmtNum(state.heightM)}m)이 엉덩이를 뒤로 쑥 내밀고 배에 힘을 주자, 거대한 ${hipDesc} 골 사이의 항문(똥구멍) 주변 근육이 팽팽하게 부풀어 올랐습니다. ` +
+      `이내 주름진 괄약근이 진동하며 찢어질 듯한 굉음과 함께 초고온·고압의 누런 장내 가스가 분출되었고, 엉덩이 틈에서 뿜어져 나온 시속 ${windKmh}km의 독성 열풍이 ${city.name}의 ${targetScaleObj}을 한순간에 집어삼켰습니다.\n\n` +
+      `■ 폭풍압 및 잔혹 피해\n` +
+      `반경 ${fmtNum(phy.radiusM * 1.5)}m 내 모든 고막과 유리창이 산산조각 나며 강풍에 날아간 파편에 ${fmtNum(directDead)}명이 즉사했습니다. 곧이어 골목과 환기구까지 스며든 지독한 똥내와 황화수소(${ppm}ppm)가 산소를 몰아내면서, 피난처에 숨어 있던 ${fmtNum(secondaryDead)}명이 구토 끝에 폐가 타들어 가는 고통 속에 질식사했습니다.`;
   }
 
   if (warned) {
