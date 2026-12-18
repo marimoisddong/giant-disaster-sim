@@ -136,22 +136,27 @@
     flex-shrink: 0;
   }
   .ticker-marquee {
+    position: relative;
     flex: 1;
     min-width: 0;
+    height: 20px;
     overflow: hidden;
   }
   .ticker-text {
-    display: inline-block;
+    position: absolute;
+    top: 0;
+    left: 100%;
     font-size: 13px;
+    line-height: 20px;
     font-weight: 600;
     color: #fecdd3;
     white-space: nowrap;
-    padding-left: 100%;
-    animation: tickerMarquee 16s linear infinite;
+    will-change: left, transform;
+    animation: tickerMarquee 15s linear infinite;
   }
   @keyframes tickerMarquee {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-100%); }
+    0% { left: 100%; transform: translateX(0); }
+    100% { left: 0%; transform: translateX(-100%); }
   }
 
   /* Panels */
