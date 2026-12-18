@@ -248,11 +248,14 @@
   /* World Map */
   .radar-wrap {
     position: relative;
-    background: #071322;
+    background: #06101c;
     border: 1px solid var(--border);
     border-radius: 12px;
     overflow: hidden;
-    height: 255px;
+    aspect-ratio: 2 / 1;
+    width: 100%;
+    height: auto;
+    min-height: 190px;
     cursor: crosshair;
     user-select: none;
   }
@@ -661,7 +664,7 @@
           <button class="map-btn" id="zoomOutBtn" title="축소">−</button>
           <button class="map-btn" id="zoomResetBtn" title="전체 지도">↺</button>
         </div>
-        <svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" id="radarSvg">
+        <svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet" id="radarSvg">
           <defs>
             <radialGradient id="oceanGrad" cx="50%" cy="50%" r="70%">
               <stop offset="0%" stop-color="#0d2137"/>
@@ -886,14 +889,80 @@ const BASE_COUNTRIES = [
     id: 'us', name: '🇺🇸 미국',
     cities: [
       { id: 'nyc_mh', name: '뉴욕 맨해튼', pop: 8300000, density: '마천루·지하철망', x: 222, y: 122 },
-      { id: 'la_dt', name: '로스앤젤레스 다운타운', pop: 3900000, density: '광역 고속도로망', x: 125, y: 138 }
+      { id: 'la_dt', name: '로스앤젤레스 다운타운', pop: 3900000, density: '광역 고속도로망', x: 125, y: 138 },
+      { id: 'chicago', name: '시카고 루프', pop: 2700000, density: '호숫가 고층 도심', x: 185, y: 118 }
+    ]
+  },
+  {
+    id: 'ca', name: '🇨🇦 캐나다',
+    cities: [
+      { id: 'toronto', name: '토론토 다운타운', pop: 2930000, density: 'CN타워·금융지구', x: 205, y: 105 },
+      { id: 'vancouver', name: '밴쿠버 항만', pop: 2600000, density: '해안 고층 주거지', x: 112, y: 98 }
+    ]
+  },
+  {
+    id: 'mx', name: '🇲🇽 멕시코',
+    cities: [
+      { id: 'mexicocity', name: '멕시코시티 소칼로', pop: 9200000, density: '고원 초대형 분지', x: 155, y: 172 }
+    ]
+  },
+  {
+    id: 'br', name: '🇧🇷 브라질',
+    cities: [
+      { id: 'saopaulo', name: '상파울루 센트로', pop: 12300000, density: '대규모 콘크리트 분지', x: 254, y: 282 },
+      { id: 'rio', name: '리우데자네이루 코파카바나', pop: 6700000, density: '해변 밀집 도시', x: 264, y: 275 }
+    ]
+  },
+  {
+    id: 'ar', name: '🇦🇷 아르헨티나',
+    cities: [
+      { id: 'buenosaires', name: '부에노스아이레스 도심', pop: 3100000, density: '대서양 항구 대도시', x: 238, y: 318 }
     ]
   },
   {
     id: 'cn', name: '🇨🇳 중국',
     cities: [
       { id: 'shanghai', name: '상하이 푸둥', pop: 24800000, density: '초대형 금융지구', x: 652, y: 148 },
-      { id: 'beijing', name: '베이징 차오양', pop: 21800000, density: '행정·주거 대도시', x: 642, y: 126 }
+      { id: 'beijing', name: '베이징 차오양', pop: 21800000, density: '행정·주거 대도시', x: 642, y: 126 },
+      { id: 'hongkong', name: '홍콩 센트럴·구룡', pop: 7500000, density: '초밀집 고층 아파트', x: 642, y: 168 }
+    ]
+  },
+  {
+    id: 'tw', name: '🇹🇼 대만',
+    cities: [
+      { id: 'taipei', name: '타이베이 101 일대', pop: 2600000, density: '야시장·고밀도 도심', x: 658, y: 164 }
+    ]
+  },
+  {
+    id: 'th', name: '🇹🇭 태국',
+    cities: [
+      { id: 'bangkok', name: '방콕 수쿰빗·시암', pop: 10500000, density: '고가철도·관광 중심지', x: 604, y: 192 }
+    ]
+  },
+  {
+    id: 'vn', name: '🇻🇳 베트남',
+    cities: [
+      { id: 'hochiminh', name: '호치민 1군', pop: 9000000, density: '오토바이·상업 밀집', x: 618, y: 198 },
+      { id: 'hanoi', name: '하노이 호안끼엠', pop: 8000000, density: '구시가지 밀집지', x: 614, y: 175 }
+    ]
+  },
+  {
+    id: 'sg', name: '🇸🇬 싱가포르',
+    cities: [
+      { id: 'singapore', name: '마리나베이·오차드', pop: 5600000, density: '초고밀도 도시국가', x: 612, y: 222 }
+    ]
+  },
+  {
+    id: 'id', name: '🇮🇩 인도네시아',
+    cities: [
+      { id: 'jakarta', name: '자카르타 수디르만', pop: 10500000, density: '해안 초거대 도시', x: 622, y: 234 }
+    ]
+  },
+  {
+    id: 'in', name: '🇮🇳 인도',
+    cities: [
+      { id: 'mumbai', name: '뭄바이 남부', pop: 21000000, density: '극초고밀도 해안 도시', x: 545, y: 185 },
+      { id: 'newdelhi', name: '뉴델리 코노트 플레이스', pop: 32000000, density: '수도권 초밀집 지대', x: 556, y: 158 }
     ]
   },
   {
@@ -911,25 +980,83 @@ const BASE_COUNTRIES = [
   {
     id: 'de', name: '🇩🇪 독일',
     cities: [
-      { id: 'berlin', name: '베를린 미테', pop: 3750000, density: '평지 도심·철도망', x: 400, y: 94 }
+      { id: 'berlin', name: '베를린 미테', pop: 3750000, density: '평지 도심·철도망', x: 400, y: 94 },
+      { id: 'frankfurt', name: '프랑크푸르트 금융가', pop: 760000, density: '유럽 마천루 지구', x: 388, y: 100 }
     ]
   },
   {
-    id: 'in', name: '🇮🇳 인도',
+    id: 'it', name: '🇮🇹 이탈리아',
     cities: [
-      { id: 'mumbai', name: '뭄바이 남부', pop: 21000000, density: '극초고밀도 해안 도시', x: 545, y: 185 }
+      { id: 'rome', name: '로마 콜로세움 일대', pop: 2870000, density: '고대 유적·관광 도심', x: 402, y: 118 },
+      { id: 'milan', name: '밀라노 두오모', pop: 1370000, density: '북부 상업 중심지', x: 394, y: 110 }
     ]
   },
   {
-    id: 'br', name: '🇧🇷 브라질',
+    id: 'es', name: '🇪🇸 스페인',
     cities: [
-      { id: 'saopaulo', name: '상파울루 센트로', pop: 12300000, density: '대규모 콘크리트 분지', x: 254, y: 282 }
+      { id: 'madrid', name: '마드리드 그란비아', pop: 3220000, density: '이베리아 내륙 도심', x: 358, y: 118 },
+      { id: 'barcelona', name: '바르셀로나 에이샴플라', pop: 1620000, density: '격자형 지중해 도시', x: 370, y: 116 }
+    ]
+  },
+  {
+    id: 'se', name: '🇸🇪 스웨덴',
+    cities: [
+      { id: 'stockholm', name: '스톡홀름 감라스탄', pop: 975000, density: '북유럽 군도 수도', x: 418, y: 66 }
+    ]
+  },
+  {
+    id: 'ru', name: '🇷🇺 러시아',
+    cities: [
+      { id: 'moscow', name: '모스크바 크렘린·시내', pop: 13000000, density: '유라시아 초대형 수도', x: 465, y: 78 }
+    ]
+  },
+  {
+    id: 'tr', name: '🇹🇷 튀르키예',
+    cities: [
+      { id: 'istanbul', name: '이스탄불 보스포루스', pop: 15800000, density: '유럽·아시아 경계 대도시', x: 448, y: 118 }
+    ]
+  },
+  {
+    id: 'sa', name: '🇸🇦 사우디아라비아',
+    cities: [
+      { id: 'riyadh', name: '리야드 킹덤센터', pop: 7600000, density: '사막 초고층 신도시', x: 485, y: 162 }
+    ]
+  },
+  {
+    id: 'ae', name: '🇦🇪 아랍에미리트',
+    cities: [
+      { id: 'dubai', name: '두바이 부르즈 할리파', pop: 3500000, density: '세계 최고층 마천루', x: 502, y: 165 }
+    ]
+  },
+  {
+    id: 'eg', name: '🇪🇬 이집트',
+    cities: [
+      { id: 'cairo', name: '카이로·기자 피라미드', pop: 21000000, density: '나일강 유역 초밀집', x: 446, y: 152 }
+    ]
+  },
+  {
+    id: 'ng', name: '🇳🇬 나이지리아',
+    cities: [
+      { id: 'lagos', name: '라고스 빅토리아 아일랜드', pop: 15400000, density: '아프리카 최대 해안 도시', x: 382, y: 205 }
+    ]
+  },
+  {
+    id: 'za', name: '🇿🇦 남아프리카공화국',
+    cities: [
+      { id: 'johannesburg', name: '요하네스버그 샌튼', pop: 5600000, density: '남부 아프리카 경제 중심', x: 432, y: 295 }
     ]
   },
   {
     id: 'au', name: '🇦🇺 호주',
     cities: [
-      { id: 'sydney', name: '시드니 하버브리지', pop: 5300000, density: '항만·상업지구', x: 724, y: 312 }
+      { id: 'sydney', name: '시드니 하버브리지', pop: 5300000, density: '항만·상업지구', x: 724, y: 312 },
+      { id: 'melbourne', name: '멜버른 CBD', pop: 5000000, density: '남부 해안 대도시', x: 710, y: 324 }
+    ]
+  },
+  {
+    id: 'nz', name: '🇳🇿 뉴질랜드',
+    cities: [
+      { id: 'auckland', name: '오클랜드 스카이타워', pop: 1650000, density: '남태평양 항구 도시', x: 762, y: 325 }
     ]
   }
 ];
