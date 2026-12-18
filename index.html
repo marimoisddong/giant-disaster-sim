@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>거대 인체 생체 재난 시뮬레이터</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #131822;
+    --panel-2: #1a2130;
+    --border: #263044;
+    --text: #eef2f8;
+    --muted: #8b98b0;
+    --accent: #ff4d6d;
+    --poop: #8d5524;
+    --poop-glow: rgba(141, 85, 36, 0.35);
+    --pee: #eab308;
+    --pee-glow: rgba(234, 179, 8, 0.35);
+    --fart: #65a30d;
+    --fart-glow: rgba(101, 163, 13, 0.35);
+    --danger: #ef4444;
+    --ok: #22c55e;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    overflow-x: hidden;
+    line-height: 1.45;
+  }
+
+  body {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .app {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .app.shake {
+    animation: shake 0.48s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  @keyframes shake {
+    10%, 90% { transform: translate3d(-2px, 1px, 0); }
+    20%, 80% { transform: translate3d(4px, -2px, 0); }
+    30%, 50%, 70% { transform: translate3d(-6px, 3px, 0); }
+    40%, 60% { transform: translate3d(6px, -3px, 0); }
+  }
+
+  /* Header & Ticker */
+  .topbar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .topbar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .title-wrap h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .title-wrap .sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .reset-btn {
+    background: #1f2738;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .reset-btn:active { transform: scale(0.97); }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (min-width: 640px) {
+    .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .stat-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); }
+  .stat-val { font-size: 15px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat-val.danger { color: #f87171; }
+  .stat-val.warn { color: #fbbf24; }
+  .stat-val.ok { color: #4ade80; }
+
+  .ticker {
+    background: #230d12;
+    border: 1px solid #5c1d28;
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .ticker-badge {
+    background: var(--danger);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .ticker-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fecdd3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Panels */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  @media (min-width: 820px) {
+    .grid-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-title span.tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--panel-2);
+    padding: 3px 8px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+  }
+
+  /* Inputs & Chips */
+  .row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  input[type="text"], input[type="number"], select {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 14px;
+    font-family: inherit;
+    min-height: 42px;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  .flex-1 { flex: 1; min-width: 110px; }
+
+  .chip-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 34px;
+  }
+  .chip.active {
+    background: #2f1b28;
+    border-color: var(--accent);
+    color: #fda4af;
+  }
+  .chip:active { transform: scale(0.96); }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 28px;
+    cursor: pointer;
+  }
+
+  .physics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .phy-item .k { font-size: 11px; color: var(--muted); }
+  .phy-item .v { font-size: 13px; font-weight: 700; color: #e2e8f0; }
+
+  /* World Map */
+  .radar-wrap {
+    position: relative;
+    background: #071322;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    height: 255px;
+    cursor: crosshair;
+    user-select: none;
+  }
+  .radar-wrap svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .map-controls {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    gap: 4px;
+    z-index: 3;
+  }
+  .map-btn {
+    background: rgba(15, 23, 42, 0.88);
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .map-btn:active { transform: scale(0.94); }
+  .radar-hint {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    font-size: 11px;
+    color: #93c5fd;
+    background: rgba(11, 16, 25, 0.84);
+    padding: 3px 8px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .radar-zone {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fde047;
+    background: rgba(11, 16, 25, 0.84);
+    padding: 3px 8px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+
+  .custom-country-box {
+    background: var(--panel-2);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .btn-sm {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 42px;
+  }
+  .btn-sm:active { transform: scale(0.97); }
+
+  /* Action Tabs & Controls */
+  .action-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .act-tab {
+    background: var(--panel-2);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 4px;
+    color: var(--text);
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-height: 58px;
+    justify-content: center;
+  }
+  .act-tab.active[data-type="poop"] { border-color: var(--poop); background: rgba(141, 85, 36, 0.22); }
+  .act-tab.active[data-type="pee"] { border-color: var(--pee); background: rgba(234, 179, 8, 0.18); }
+  .act-tab.active[data-type="fart"] { border-color: var(--fart); background: rgba(101, 163, 13, 0.2); }
+  .act-tab.active[data-type="stomp"] { border-color: #ef4444; background: rgba(239, 68, 68, 0.2); }
+  .act-tab.active[data-type="sit"] { border-color: #ec4899; background: rgba(236, 72, 153, 0.2); }
+  .act-tab.active[data-type="eat"] { border-color: #a855f7; background: rgba(168, 85, 247, 0.22); }
+  .act-tab span.small { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+  .gauge-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .gauge-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .bar-bg {
+    height: 10px;
+    background: #0b0e14;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    transition: width 0.25s ease;
+    border-radius: 99px;
+  }
+
+  /* Fetish Dialogue Box */
+  .dialogue-box {
+    background: linear-gradient(135deg, #1f1624 0%, #161b28 100%);
+    border: 1px solid #4c2a44;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dialogue-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .dialogue-speaker {
+    font-size: 12px;
+    font-weight: 800;
+    color: #f472b6;
+  }
+  .dialogue-quote {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fce7f3;
+    line-height: 1.55;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 10px 12px;
+    border-radius: 10px;
+    border-left: 3px solid #ec4899;
+  }
+
+  .exec-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .exec-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 16px;
+    font-weight: 900;
+    color: #fff;
+    cursor: pointer;
+    min-height: 52px;
+    transition: transform 0.1s ease;
+  }
+  .exec-btn:active { transform: scale(0.98); }
+  .exec-btn.poop { background: linear-gradient(135deg, #92400e, #78350f); box-shadow: 0 4px 16px var(--poop-glow); }
+  .exec-btn.pee { background: linear-gradient(135deg, #ca8a04, #a16207); box-shadow: 0 4px 16px var(--pee-glow); }
+  .exec-btn.fart { background: linear-gradient(135deg, #4d7c0f, #3f6212); box-shadow: 0 4px 16px var(--fart-glow); }
+  .exec-btn.stomp { background: linear-gradient(135deg, #dc2626, #991b1b); box-shadow: 0 4px 16px rgba(220, 38, 38, 0.35); }
+  .exec-btn.sit { background: linear-gradient(135deg, #db2777, #9d174d); box-shadow: 0 4px 16px rgba(219, 39, 119, 0.35); }
+  .exec-btn.eat { background: linear-gradient(135deg, #9333ea, #6b21a8); box-shadow: 0 4px 16px rgba(147, 51, 234, 0.35); }
+
+  .warn-btn {
+    background: var(--panel-2);
+    color: #fde047;
+    border: 1px solid #854d0e;
+    border-radius: 12px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 52px;
+  }
+  .warn-btn.counting {
+    background: #713f12;
+    color: #fff;
+  }
+
+  /* Report Log */
+  .report-card {
+    background: #10141d;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .report-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .report-badge {
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 11px;
+    color: #fff;
+  }
+  .report-body {
+    font-size: 14px;
+    color: #e2e8f0;
+    line-height: 1.65;
+    white-space: pre-line;
+  }
+  .report-nums {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    background: var(--panel-2);
+    padding: 10px;
+    border-radius: 10px;
+  }
+  @media (min-width: 600px) {
+    .report-nums { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .rn-item .k { font-size: 11px; color: var(--muted); }
+  .rn-item .v { font-size: 14px; font-weight: 800; color: #fca5a5; }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 520px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hist-item {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .hist-item:active { border-color: var(--accent); }
+  .hist-item .h-top {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .human-bar {
+    height: 12px;
+    background: linear-gradient(90deg, #ef4444 0%, #eab308 50%, #22c55e 100%);
+    border-radius: 99px;
+    position: relative;
+  }
+  .human-marker {
+    position: absolute;
+    top: -4px;
+    width: 6px;
+    height: 20px;
+    background: #fff;
+    border: 2px solid #000;
+    border-radius: 4px;
+    transform: translateX(-50%);
+    transition: left 0.3s ease;
+  }
+</style>
+</head>
+<body>
+<div class="app" id="appRoot">
+  <!-- 상단 관제 현황 -->
+  <div class="topbar">
+    <div class="topbar-head">
+      <div class="title-wrap">
+        <h1>☣️ 거대 인체 생체 재난 시뮬레이터</h1>
+        <div class="sub">똥 · 오줌 · 방귀 물리 재난 &amp; 사이즈 페티시</div>
+      </div>
+      <button class="reset-btn" id="resetWorldBtn">🔄 지구 초기화</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">🌍 남은 세계 인구</div>
+        <div class="stat-val ok" id="statAlive">8,266,066,589</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">💀 누적 사상자</div>
+        <div class="stat-val danger" id="statDead">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">🌫️ 대기 오염 / 악취</div>
+        <div class="stat-val warn" id="statAir">0.0%</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">🏳️ 궤멸 국가</div>
+        <div class="stat-val" id="statRuined">0개국</div>
+      </div>
+    </div>
+
+    <div class="ticker">
+      <span class="ticker-badge">긴급속보</span>
+      <div class="ticker-text" id="tickerText">상공에서 정체불명의 거대 인체가 관측되었습니다. 각국 재난본부는 즉시 경계 태세에 돌입하십시오.</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- 좌측: 거인 프로필 & 타겟 설정 -->
+    <div class="card">
+      <div class="card-title">
+        <span>👤 거인 프로필 &amp; 크기(m)</span>
+        <span class="tag" id="scaleDescTag">고층 빌딩급</span>
+      </div>
+
+      <div class="row">
+        <div class="chip-row" id="genderPresets">
+          <button class="chip active" data-gender="female">👩 여성</button>
+          <button class="chip" data-gender="male">👨 남성</button>
+        </div>
+        <input type="text" id="giantNameInput" class="flex-1" placeholder="거인 이름" value="김지수" maxlength="12">
+      </div>
+      <div class="chip-row" id="namePresets">
+        <button class="chip active" data-name="김지수">김지수</button>
+        <button class="chip" data-name="이서연">이서연</button>
+        <button class="chip" data-name="박민지">박민지</button>
+        <button class="chip" data-name="최유진">최유진</button>
+      </div>
+
+      <div>
+        <div class="row" style="justify-content: space-between; margin-bottom: 4px;">
+          <span style="font-size:13px; font-weight:700;">거인 키 (미터)</span>
+          <div class="row" style="gap:4px;">
+            <input type="number" id="heightNumInput" min="10" max="100000" step="10" value="300" style="width:105px; min-height:34px; padding:4px 8px; text-align:right; font-weight:800;">
+            <span style="font-size:13px; font-weight:700;">m</span>
+          </div>
+        </div>
+        <input type="range" id="heightSlider" min="10" max="50000" step="10" value="300">
+        <div class="chip-row" id="heightPresets">
+          <button class="chip" data-h="20">20m (7층)</button>
+          <button class="chip" data-h="100">100m (아파트)</button>
+          <button class="chip active" data-h="300">300m (초고층)</button>
+          <button class="chip" data-h="555">555m (롯데타워)</button>
+          <button class="chip" data-h="2000">2,000m (산악)</button>
+          <button class="chip" data-h="10000">10,000m (구름 위)</button>
+          <button class="chip" data-h="50000">50,000m (성층권)</button>
+        </div>
+      </div>
+
+      <div class="physics-grid">
+        <div class="phy-item"><div class="k">추정 체중</div><div class="v" id="phyWeight">-</div></div>
+        <div class="phy-item"><div class="k">발 길이</div><div class="v" id="phyFoot">-</div></div>
+        <div class="phy-item"><div class="k">1회 배변량 (💩)</div><div class="v" id="phyPoop">-</div></div>
+        <div class="phy-item"><div class="k">1회 배뇨량 (💦)</div><div class="v" id="phyPee">-</div></div>
+      </div>
+
+      <div class="card-title" style="margin-top:4px;">
+        <span>🌏 타겟 나라 · 도시 자유 설정</span>
+        <span class="tag" id="targetPopTag">인구 950만명</span>
+      </div>
+
+      <div class="row">
+        <select id="countrySelect" class="flex-1"></select>
+        <select id="citySelect" class="flex-1"></select>
+      </div>
+
+      <div class="custom-country-box">
+        <div style="font-size:12px; font-weight:700; color:#93c5fd;">➕ 원하는 나라/도시 직접 추가하기</div>
+        <div class="row">
+          <input type="text" id="customCountryName" placeholder="나라 (예: 스페인)" style="flex:1; min-width:90px;">
+          <input type="text" id="customCityName" placeholder="도시 (예: 마드리드)" style="flex:1; min-width:90px;">
+          <input type="number" id="customCityPop" placeholder="인구(만명)" value="330" min="1" max="50000" style="width:95px;">
+          <button class="btn-sm" id="addCustomTargetBtn">추가</button>
+        </div>
+      </div>
+
+      <!-- 인터랙티브 세계지도 -->
+      <div class="radar-wrap" id="radarBox">
+        <div class="radar-hint">🌍 세계지도를 클릭해 타겟 위치를 찍으세요</div>
+        <div class="radar-zone" id="radarZoneLabel">🇰🇷 서울 강남</div>
+        <div class="map-controls">
+          <button class="map-btn" id="zoomInBtn" title="확대">+</button>
+          <button class="map-btn" id="zoomOutBtn" title="축소">−</button>
+          <button class="map-btn" id="zoomResetBtn" title="전체 지도">↺</button>
+        </div>
+        <svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" id="radarSvg">
+          <defs>
+            <radialGradient id="oceanGrad" cx="50%" cy="50%" r="70%">
+              <stop offset="0%" stop-color="#0d2137"/>
+              <stop offset="100%" stop-color="#06101c"/>
+            </radialGradient>
+          </defs>
+          <g id="mapViewport">
+            <rect width="800" height="400" fill="url(#oceanGrad)"/>
+            <!-- 위경도선 -->
+            <g stroke="#1e3a5f" stroke-width="0.6" stroke-dasharray="3 3" opacity="0.55">
+              <line x1="0" y1="100" x2="800" y2="100"/>
+              <line x1="0" y1="200" x2="800" y2="200"/>
+              <line x1="0" y1="300" x2="800" y2="300"/>
+              <line x1="160" y1="0" x2="160" y2="400"/>
+              <line x1="320" y1="0" x2="320" y2="400"/>
+              <line x1="400" y1="0" x2="400" y2="400"/>
+              <line x1="480" y1="0" x2="480" y2="400"/>
+              <line x1="640" y1="0" x2="640" y2="400"/>
+            </g>
+            <!-- 대륙 실루엣 (세계지도) -->
+            <g id="continents" fill="#1e3a2f" stroke="#3b6e57" stroke-width="1.1" stroke-linejoin="round">
+              <!-- 북아메리카 -->
+              <path d="M55,58 L120,42 L195,40 L238,62 L255,95 L222,128 L205,155 L178,175 L162,195 L145,192 L132,165 L105,148 L88,118 L60,92 Z"/>
+              <!-- 그린란드 -->
+              <path d="M262,22 L315,18 L328,48 L295,68 L268,54 Z"/>
+              <!-- 남아메리카 -->
+              <path d="M185,205 L228,200 L268,225 L282,262 L258,312 L232,355 L210,368 L198,332 L190,275 L176,238 Z"/>
+              <!-- 유럽 -->
+              <path d="M362,62 L415,48 L465,55 L475,88 L448,112 L418,118 L392,126 L368,120 L356,95 Z"/>
+              <!-- 영국 -->
+              <path d="M348,80 L358,76 L360,94 L348,96 Z"/>
+              <!-- 아프리카 -->
+              <path d="M365,138 L422,132 L462,152 L485,192 L468,245 L445,305 L418,325 L395,295 L382,235 L355,195 L352,162 Z"/>
+              <!-- 마다가스카르 -->
+              <path d="M475,265 L488,260 L485,292 L472,292 Z"/>
+              <!-- 아시아 본토 -->
+              <path d="M468,52 L565,42 L675,48 L742,72 L728,108 L688,128 L668,158 L632,188 L595,205 L562,218 L538,188 L508,165 L475,148 L462,115 Z"/>
+              <!-- 한반도 -->
+              <path d="M668,125 L678,124 L681,144 L671,146 Z" fill="#285241"/>
+              <!-- 일본 열도 -->
+              <path d="M694,115 L706,112 L712,135 L698,152 L690,145 Z"/>
+              <!-- 인도네시아/동남아 군도 -->
+              <path d="M598,224 L635,222 L642,234 L605,238 Z"/>
+              <path d="M652,226 L682,228 L684,240 L654,238 Z"/>
+              <!-- 호주 -->
+              <path d="M635,268 L698,258 L735,282 L732,322 L695,335 L648,325 L630,295 Z"/>
+              <!-- 뉴질랜드 -->
+              <path d="M755,322 L768,318 L764,344 L750,342 Z"/>
+            </g>
+            <!-- 오염 흔적 레이어 (영구 마커) -->
+            <g id="scarsLayer"></g>
+            <!-- 주요 도시 핀 -->
+            <g id="cityPinsLayer"></g>
+            <!-- 현재 거인 그림자/범위 -->
+            <g id="giantShadow" opacity="0.32">
+              <circle cx="674" cy="136" r="18" fill="#f472b6"/>
+            </g>
+            <!-- 조준점 -->
+            <g id="crosshair" transform="translate(674, 136)">
+              <circle r="18" fill="rgba(239, 68, 68, 0.16)" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <circle r="4.5" fill="#ef4444"/>
+              <line x1="-24" y1="0" x2="24" y2="0" stroke="#ef4444" stroke-width="1.2"/>
+              <line x1="0" y1="-24" x2="0" y2="24" stroke="#ef4444" stroke-width="1.2"/>
+            </g>
+            <!-- 실시간 이펙트 레이어 -->
+            <g id="fxLayer"></g>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 우측: 배설 액션 & 사이즈 페티시 대사 -->
+    <div class="card">
+      <div class="card-title">
+        <span>💥 생체 재난 실행 &amp; 대사</span>
+        <span class="tag" id="humanMoodTag">🇺🇳 인류: 공포 확산</span>
+      </div>
+
+      <div class="action-tabs" id="actionTabs">
+        <button class="act-tab active" data-type="poop">
+          <span>💩 똥 투하</span>
+          <span class="small">고형물 압사·매몰</span>
+        </button>
+        <button class="act-tab" data-type="pee">
+          <span>💦 오줌 홍수</span>
+          <span class="small">고압 수해·침수</span>
+        </button>
+        <button class="act-tab" data-type="fart">
+          <span>💨 방귀 폭발</span>
+          <span class="small">충격파·독가스 질식</span>
+        </button>
+        <button class="act-tab" data-type="stomp">
+          <span>🦶 발로 짓밟기</span>
+          <span class="small">발바닥 압사·지진</span>
+        </button>
+        <button class="act-tab" data-type="sit">
+          <span>🍑 깔아뭉개기</span>
+          <span class="small">체중 전체 압착</span>
+        </button>
+        <button class="act-tab" data-type="eat">
+          <span>👄 먹어버리기</span>
+          <span class="small">통째로 삼키기</span>
+        </button>
+      </div>
+
+      <!-- 강도 및 음식 게이지 -->
+      <div class="gauge-box">
+        <div class="gauge-head">
+          <span id="pressureLabel">장내 압력 / 배설량: 65%</span>
+          <span id="toxicityLabel">독성/악취: 45%</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" id="pressureBar" style="width:65%; background:#a16207;"></div>
+        </div>
+        <div style="font-size:12px; font-weight:700; color:#c084fc; margin-top:2px;">🍽️ 도시에서 집어먹기 (뱃속 압력↑ · 사망자 즉시 증가)</div>
+        <div class="chip-row" id="foodBtns">
+          <button class="chip" data-p="12" data-t="8" data-kill="350" data-eat="도로 위 자동차와 버스">🚗 자동차 집어먹기</button>
+          <button class="chip" data-p="22" data-t="14" data-kill="2500" data-eat="아파트·빌딩 통째로">🏢 건물 뜯어먹기</button>
+          <button class="chip" data-p="18" data-t="20" data-kill="1200" data-eat="도망치는 시민 한 움큼">👥 사람 집어먹기</button>
+          <button class="chip" data-p="28" data-t="22" data-kill="4000" data-eat="지하철 열차 한 칸">🚇 지하철 삼키기</button>
+          <button class="chip" data-p="32" data-t="28" data-kill="1800" data-eat="항구 화물선·유조선">🚢 배 씹어먹기</button>
+        </div>
+        <div class="row" style="justify-content:space-between; margin-top:2px;">
+          <span style="font-size:12px; color:var(--muted);">강도 선택</span>
+          <div class="chip-row" id="intensityChips">
+            <button class="chip" data-int="0.45">살짝</button>
+            <button class="chip active" data-int="1.0">보통</button>
+            <button class="chip" data-int="1.8">대폭발</button>
+            <button class="chip" data-int="3.0">전부 비우기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 사이즈 페티시 대사 박스 -->
+      <div class="dialogue-box">
+        <div class="dialogue-head">
+          <span class="dialogue-speaker" id="dialogueSpeaker">💬 김지수 (300m)의 행동 전 한마디</span>
+          <button class="chip" id="rerollDialogueBtn" style="min-height:28px; padding:4px 9px;">🎲 대사 바꾸기</button>
+        </div>
+        <div class="dialogue-quote" id="dialogueQuote"></div>
+        <input type="text" id="customDialogueInput" placeholder="원하는 대사가 있으면 직접 써도 돼 (비워두면 위 대사 사용)">
+      </div>
+
+      <!-- 실행 버튼 -->
+      <div class="exec-row">
+        <button class="exec-btn poop" id="execActionBtn">💩 지금 바로 똥 투하!</button>
+        <button class="warn-btn" id="warnBtn">📢 예고(5초)</button>
+      </div>
+
+      <!-- 인류 심리 게이지 -->
+      <div>
+        <div class="row" style="justify-content:space-between; font-size:12px; margin-bottom:6px;">
+          <span>🖤 절망</span>
+          <span id="hopeText">인류 희망도 82%</span>
+          <span>희망 💚</span>
+        </div>
+        <div class="human-bar">
+          <div class="human-marker" id="hopeMarker" style="left:82%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 실시간 상세 재난 리포트 -->
+  <div class="report-card" id="latestReportCard">
+    <div class="card-title">
+      <span>📰 현장 상세 재난 리포트</span>
+      <span class="tag" id="reportTimeTag">대기 중</span>
+    </div>
+    <div class="report-meta" id="reportMeta">
+      <span>타겟을 고르고 거인의 크기(m)를 맞춘 뒤 행동을 실행하면 물리·현장 묘사가 상세히 기록됩니다.</span>
+    </div>
+    <div class="report-nums" id="reportNums" style="display:none;">
+      <div class="rn-item"><div class="k">직격 사망</div><div class="v" id="rnDirect">0</div></div>
+      <div class="rn-item"><div class="k">질식·익사·매몰</div><div class="v" id="rnSecondary">0</div></div>
+      <div class="rn-item"><div class="k">부상·실종</div><div class="v" id="rnInjured">0</div></div>
+      <div class="rn-item"><div class="k">도시 파괴율</div><div class="v" id="rnDestruct">0%</div></div>
+    </div>
+    <div class="report-body" id="reportBody">아직 재난이 발생하지 않았습니다. 위에서 거인의 이름, 키(m), 나라·도시, 그리고 똥·오줌·방귀 중 하나를 선택해 보세요.</div>
+    <div id="witnessBox" style="display:none; background:#161b26; border:1px solid #3b2d4a; border-radius:10px; padding:12px; margin-top:4px; max-height:340px; overflow-y:auto; -webkit-overflow-scrolling:touch;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:13px; font-weight:800; color:#f9a8d4;">📱 현장 시민 · 목격자 실시간 반응</span>
+        <span id="witnessCountTag" style="font-size:11px; color:#94a3b8;">스크롤 가능</span>
+      </div>
+      <div id="witnessList" style="display:flex; flex-direction:column; gap:8px; font-size:13px; color:#e2e8f0; line-height:1.55;"></div>
+    </div>
+  </div>
+
+  <!-- 피해 로그 & 국가 현황 -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span>📜 최근 재난 기록</span><span class="tag" id="logCountTag">0건</span></div>
+      <div class="history-list" id="historyList">
+        <div style="font-size:13px; color:var(--muted);">기록된 재난이 없습니다.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🗺️ 국가별 피해 현황</span><span class="tag">생존율 순</span></div>
+      <div class="history-list" id="countryStatusList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const BASE_COUNTRIES = [
+  {
+    id: 'kr', name: '🇰🇷 대한민국',
+    cities: [
+      { id: 'seoul_gn', name: '서울 강남·테헤란로', pop: 9500000, density: '초고밀도 빌딩숲', x: 674, y: 132 },
+      { id: 'busan_hd', name: '부산 해운대·센텀', pop: 3300000, density: '해안 고층 주거지', x: 677, y: 141 },
+      { id: 'daegu_bk', name: '대구 북구·경북대 인근', pop: 2370000, density: '대학가·주거 밀집지', x: 675, y: 137 }
+    ]
+  },
+  {
+    id: 'jp', name: '🇯🇵 일본',
+    cities: [
+      { id: 'tokyo_sb', name: '도쿄 시부야·신주쿠', pop: 14000000, density: '세계 최대 메트로폴리스', x: 704, y: 133 },
+      { id: 'osaka_nm', name: '오사카 난바·도톤보리', pop: 2750000, density: '운하·상업 밀집지', x: 697, y: 138 }
+    ]
+  },
+  {
+    id: 'us', name: '🇺🇸 미국',
+    cities: [
+      { id: 'nyc_mh', name: '뉴욕 맨해튼', pop: 8300000, density: '마천루·지하철망', x: 222, y: 122 },
+      { id: 'la_dt', name: '로스앤젤레스 다운타운', pop: 3900000, density: '광역 고속도로망', x: 125, y: 138 }
+    ]
+  },
+  {
+    id: 'cn', name: '🇨🇳 중국',
+    cities: [
+      { id: 'shanghai', name: '상하이 푸둥', pop: 24800000, density: '초대형 금융지구', x: 652, y: 148 },
+      { id: 'beijing', name: '베이징 차오양', pop: 21800000, density: '행정·주거 대도시', x: 642, y: 126 }
+    ]
+  },
+  {
+    id: 'gb', name: '🇬🇧 영국',
+    cities: [
+      { id: 'london', name: '런던 시티·템즈강변', pop: 8900000, density: '고전 건축·지하철', x: 356, y: 92 }
+    ]
+  },
+  {
+    id: 'fr', name: '🇫🇷 프랑스',
+    cities: [
+      { id: 'paris', name: '파리 에펠탑·센강', pop: 2160000, density: '역사 지구·관광 밀집', x: 372, y: 102 }
+    ]
+  },
+  {
+    id: 'de', name: '🇩🇪 독일',
+    cities: [
+      { id: 'berlin', name: '베를린 미테', pop: 3750000, density: '평지 도심·철도망', x: 400, y: 94 }
+    ]
+  },
+  {
+    id: 'in', name: '🇮🇳 인도',
+    cities: [
+      { id: 'mumbai', name: '뭄바이 남부', pop: 21000000, density: '극초고밀도 해안 도시', x: 545, y: 185 }
+    ]
+  },
+  {
+    id: 'br', name: '🇧🇷 브라질',
+    cities: [
+      { id: 'saopaulo', name: '상파울루 센트로', pop: 12300000, density: '대규모 콘크리트 분지', x: 254, y: 282 }
+    ]
+  },
+  {
+    id: 'au', name: '🇦🇺 호주',
+    cities: [
+      { id: 'sydney', name: '시드니 하버브리지', pop: 5300000, density: '항만·상업지구', x: 724, y: 312 }
+    ]
+  }
+];
+
+const ZONES = [
+  { name: '도심 초고층 상업지구', mult: 1.35 },
+  { name: '지하철 환승역·번화가', mult: 1.5 },
+  { name: '대단지 아파트 주거지', mult: 1.2 },
+  { name: '외곽 산업·물류 단지', mult: 0.75 }
+];
+
+const WORLD_INIT = 8266066589;
+
+let state = {
+  gender: 'female',
+  giantName: '김지수',
+  heightM: 300,
+  countryId: 'kr',
+  cityId: 'seoul_gn',
+  actionType: 'poop',
+  pressure: 65,
+  toxicity: 45,
+  intensity: 1.0,
+  aimX: 674,
+  aimY: 132,
+  mapZoom: 1,
+  zoneIdx: 0,
+  hope: 85,
+  airPollution: 0,
+  deadTotal: 0,
+  customCountries: [],
+  cityDamage: {}, // cityId -> dead count
+  scars: [], // { x, y, type, r }
+  logs: [],
+  witnessLogs: []
+};
+
+try {
+  const saved = localStorage.getItem('giant_sim_state_v1');
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    state = { ...state, ...parsed };
+  }
+} catch (e) {}
+
+function saveState() {
+  try {
+    localStorage.setItem('giant_sim_state_v1', JSON.stringify(state));
+  } catch (e) {}
+}
+
+function getAllCountries() {
+  return [...BASE_COUNTRIES, ...state.customCountries];
+}
+
+function getCurrentTarget() {
+  const countries = getAllCountries();
+  const c = countries.find(x => x.id === state.countryId) || countries[0];
+  const city = c.cities.find(x => x.id === state.cityId) || c.cities[0];
+  return { country: c, city };
+}
+
+function fmtNum(n) {
+  return Math.max(0, Math.round(n)).toLocaleString('ko-KR');
+}
+
+function fmtMass(kg) {
+  if (kg < 1000) return fmtNum(kg) + ' kg';
+  const ton = kg / 1000;
+  if (ton < 10000) return ton.toFixed(1) + ' 톤';
+  if (ton < 100000000) return (ton / 10000).toFixed(1) + '만 톤';
+  return (ton / 100000000).toFixed(2) + '억 톤';
+}
+
+const GENDER_NAMES = {
+  female: ['김지수', '이서연', '박민지', '최유진'],
+  male: ['김민수', '이준호', '박현우', '정성민']
+};
+
+function getPhysics() {
+  const baseH = state.gender === 'male' ? 1.75 : 1.65;
+  const baseW = state.gender === 'male' ? 72 : 55;
+  const r = state.heightM / baseH;
+  const weightKg = baseW * Math.pow(r, 3);
+  const footM = (state.gender === 'male' ? 0.265 : 0.235) * r;
+  const poopKg = 0.35 * Math.pow(r, 3) * state.intensity * (0.6 + state.pressure / 100);
+  const peeKg = 0.45 * Math.pow(r, 3) * state.intensity * (0.6 + state.pressure / 100);
+  const radiusM = Math.max(8, state.heightM * 0.42 * state.intensity);
+  const squatDropM = Math.max(2, Math.round(state.heightM * 0.25));
+  const standDropM = Math.max(4, Math.round(state.heightM * 0.48));
+  return { weightKg, footM, poopKg, peeKg, radiusM, squatDropM, standDropM };
+}
+
+function getScaleLabel(h) {
+  if (h < 35) return '건물 저층급 (인간 20배)';
+  if (h < 150) return '고층 아파트급';
+  if (h < 600) return '초고층 마천루급';
+  if (h < 3000) return '거대 산맥급';
+  if (h < 15000) return '대기권 구름 위';
+  return '성층권 재난급';
+}
+
+const DIALOGUES = {
+  poop: {
+    small: [
+      (n, h, c) => `"야, ${c} 바닥에 붙어 사는 벌레들아. 겨우 ${fmtNum(h)}m짜리 내 발목에도 못 미치는 주제에 건물이라고 세워놨어? 딱 쪼그려 앉기 좋은 높이네. 내 똥 한 덩어리에 버스째로 파묻혀 죽어봐."`,
+      (n, h, c) => `"으, 좁아터진 사거리에서 개미처럼 바글거리는 꼴 좀 봐. 너희 아파트 옥상이 내 무릎 높이밖에 안 되는데, 그 위에 똥 싸지르면 지붕 뚫고 안방까지 들어갈 걸? 하찮은 것들."`,
+      (n, h, c) => `"내가 ${fmtNum(h)}m밖에 안 돼도 너희한텐 하늘을 가리는 괴물이지? 고개 쳐들고 잘 봐둬. 지금 내 항문에서 나오는 게 너희가 평생 일해서 산 집보다 크고 무거울 테니까."`,
+      (n, h, c) => `"더럽고 시끄러운 인간 쓰레기들. 굳이 손 댈 필요도 없이, 그냥 도로 한복판에 똥이나 싸서 싹 다 뭉개버릴게. 밑에서 냄새 맡으며 기어다녀 봐."`,
+      (n, h, c) => `"야, 5층 건물 옥상에서 나 쳐다보는 놈들. 내 엉덩이 아래로 떨어지는 게 뭔지 알면 오줌 지릴 걸? 그대로 지붕째로 파묻혀서 숨 막혀 죽어."`,
+      (n, h, c) => `"이 거리에 있는 차랑 사람 다 합쳐도 내 똥 한 무더기 무게도 안 되겠다. 변기 물 내릴 필요도 없이 그냥 길바닥에 싸버려야지."`,
+      (n, h, c) => `"비싼 돈 주고 산 아파트랑 자동차가 내 배설물에 깔려서 찌그러지는 거 보니까 어때? 벌레들 재산 따위 내 똥만도 못하네."`,
+      (n, h, c) => `"코 막고 도망치려는 꼴이 너무 우습다. 어차피 내 똥 덩어리가 골목 입구를 다 막아버릴 텐데 어디로 가려고?"`,
+      (n, h, c) => `"내 ${fmtNum(h)}m짜리 발목 옆에 붙어서 올려다보는 꼴이 너무 하찮네. 똥 한 덩어리로 이 사거리 자체를 봉인해 줄게."`,
+      (n, h, c) => `"살려달라고? 너희가 숨 쉴 공기 대신 내 똥 냄새만 남겨줄 테니까 그냥 거기서 썩어 죽어."`
+    ],
+    mid: [
+      (n, h, c) => `"${c} 마천루들이 내 종아리 털만도 못하네? 이렇게 좁은 데 바글바글 모여 있으니까 딱 내 변기통으로 쓰기 좋잖아. 숨 쉴 틈도 없이 통째로 묻어버릴 테니 밑에서 입 벌리고 받아."`,
+      (n, h, c) => `"키가 ${fmtNum(h)}m나 되니까 너희가 만든 고층 빌딩도 꼭 이쑤시개 꽂아놓은 것 같아. 내 몸에서 떨어지는 시커먼 덩어리 하나가 빌딩 열 채를 꺾어버릴 텐데, 벌레 주제에 어디로 도망쳐?"`,
+      (n, h, c) => `"하찮은 것들이 감히 내 발밑을 기어다니네. 딱 한 번만 힘줄게. ${c} 도심 전체가 내 거대한 똥 무더기 아래 썩어 들어가는 꼴을 똑똑히 구경해."`,
+      (n, h, c) => `"너희 인생 통틀어 가장 비참한 최후를 선물해 줄까? 수십만 명이 내 배설물 속에 처박혀서 질식해 죽는 거야. 벌레들한텐 딱 어울리는 결말이지."`,
+      (n, h, c) => `"고층 빌딩 꼭대기에서 구조 요청해 봤자 내 무릎에도 안 닿아. 내 배설물 한 덩어리에 빌딩 숲째로 통째로 꺾여서 묻혀버려."`,
+      (n, h, c) => `"지하철역으로 숨는 거야? 제일 멍청한 선택이네. 내 똥이 지반을 뚫고 지하 터널까지 꽉 채워줄 테니까."`,
+      (n, h, c) => `"${c}에서 제일 비싸고 높은 건물 위에 딱 맞춰서 싸줄게. 너희 자부심이 내 똥에 짓눌려 박살 나는 거 구경 좀 하자."`,
+      (n, h, c) => `"수십만 명이 내 뱃속 찌꺼기 냄새 맡으면서 발버둥 치다 죽는 거, 생각만 해도 너무 하찮고 웃기네."`,
+      (n, h, c) => `"너희가 자랑하던 랜드마크 꼭대기? 내 똥에 반쯤 잠겨서 똥 탑이 되는 꼴이나 구경해."`,
+      (n, h, c) => `"더러워서 밟기도 싫은 것들, 그냥 내 똥 무더기 아래 깔려서 한꺼번에 처리되는 게 편하지."`
+    ],
+    huge: [
+      (n, h, c) => `"${fmtNum(h)}m 위 구름 속에서 내려다보니까 ${c} 전체가 그냥 손톱만한 진흙 덩어리네? 지도에서 이 도시 지워버리는 건 일도 아니야. 내 똥 한 무더기로 산맥 하나 만들어 줄게."`,
+      (n, h, c) => `"너희가 문명이니 국가니 떠들어봤자 내 시선에선 그냥 먼지 뭉치야. 내가 한 번 쪼그려 앉으면 ${c}는 물론이고 옆 도시까지 통째로 생매장될 텐데, 아등바등해 봐야 무슨 소용이야?"`,
+      (n, h, c) => `"하늘 자체가 내 엉덩이로 막혀서 깜깜하지? 구름을 뚫고 떨어지는 내 똥은 너희한텐 운석 충돌이나 마찬가지야. 멸종당할 준비나 해, 하찮은 기생충들아."`,
+      (n, h, c) => `"숨도 못 쉬고 내 배설물 바다에 잠겨 죽어가는 기분이 어때? 지구에서 너희 같은 벌레들 치우는 덴 이게 제일 깔끔하고 시원하네."`,
+      (n, h, c) => `"구름 아래서 뭐라고 끽끽대는 거야? 내 똥 한 덩어리 떨어진 자리에 도시 하나가 통째로 사라졌는데 아직도 상황 파악이 안 돼?"`,
+      (n, h, c) => `"너희 나라 역사책 마지막 페이지엔 '거대한 똥에 깔려 멸망함'이라고 적히겠네. 정말 딱 너희 수준에 맞는 엔딩이야."`,
+      (n, h, c) => `"쪼그려 앉은 엉덩이 높이만 해도 수 킬로미터인데, 거기서 떨어지는 배설물이 너희 하늘을 다 덮어버릴 거야."`,
+      (n, h, c) => `"이 대륙 전체를 내 화장실로 써도 전혀 부족함이 없네. 밑에서 더럽다고 울부짖어 봐야 내 발바닥 먼지도 안 돼."`,
+      (n, h, c) => `"수백만 명이 내 배설물 아래서 허우적대는 거, 현미경으로 봐야 겨우 보일 정도로 미미하네."`,
+      (n, h, c) => `"지구가 좀 깨끗해져야겠는데, 너희 같은 기생충들 싹 다 내 똥으로 덮어서 묻어버릴게."`
+    ]
+  },
+  pee: {
+    small: [
+      (n, h, c) => `"${fmtNum(h)}m 높이에서 내려다보니까 너희 차들이 꼭 장난감 같네. 비 피하려고 건물 처마 밑으로 기어들어가는 꼴이 너무 한심해서, 그냥 내가 직접 뜨겁고 노란 비를 뿌려줄게."`,
+      (n, h, c) => `"개미들이 뭘 그렇게 도망쳐? 이 거리 전체가 내 소변기나 마찬가지야. 창문 깨지고 현관문 뚫릴 정도로 세게 쏴줄 테니까 내 오줌이나 마시면서 허우적대 봐."`,
+      (n, h, c) => `"더러운 아스팔트 밟으니까 기분 나쁘네. 내 오줌으로 이 블록 인간들이랑 쓰레기 싹 다 쓸어버려야겠어. 우산? 그런 걸로 버틸 수 있을 것 같아, 병신들아?"`,
+      (n, h, c) => `"어머, 지하철 입구로 도망치네? 거기가 제일 먼저 물에 잠길 텐데 바보들 아냐? 내 뜨겁고 짠 오줌 속에 갇혀서 익사하는 꼴이 아주 볼만하겠어."`,
+      (n, h, c) => `"목 마르지? ${c} 벌레들아, 입 크게 벌려봐. 내 몸에서 막 나온 따끈한 오줌을 호스로 쏴줄 테니까 감사하면서 마셔."`,
+      (n, h, c) => `"버스 타고 도망쳐 봐야 내 오줌 줄기 한 번이면 뒤집어져서 떠내려갈 텐데 뭘 그렇게 발버둥이야? 진짜 멍청한 것들."`,
+      (n, h, c) => `"3층 창문 깨고 안방까지 내 오줌이 차오르는 기분이 어때? 너희 집이 통째로 내 변기가 된 거 축하해."`,
+      (n, h, c) => `"지저분하게 길바닥에 붙어 있지 말고, 내 오줌 물살에 쓸려서 하수구 속으로 전부 꺼져버려."`
+    ],
+    mid: [
+      (n, h, c) => `"${c} 번화가 전체가 내 발 사이로 다 보이네. ${fmtNum(Math.round(h*0.48))}m 높이 가랑이 사이에서 쏟아지는 이 폭포를 피할 지붕이 있을 것 같아? 너희 도시는 오늘부터 내 공중화장실이야."`,
+      (n, h, c) => `"아까 물 좀 많이 마셨더니 방광이 터질 것 같네. ${c} 벌레들아, 37도짜리 암모니아 홍수에 휩쓸려서 빌딩 벽에 처박혀 죽는 기분, 아래에서 똑똑히 느껴봐."`,
+      (n, h, c) => `"살려달라고 소리쳐 봤자 내 무릎까지도 안 들려. 하찮은 것들이 내 노란 오줌 물결에 떠밀려 하수구로 쓸려 들어가는 거 보니까 속이 다 시원하네."`,
+      (n, h, c) => `"너희가 애지중지하던 도시 인프라? 내 오줌 줄기 한 방이면 전철이고 발전소고 전부 쇼트 나서 썩은 물에 잠겨버려. 주제 파악 좀 하고 닥쳐."`,
+      (n, h, c) => `"고층 빌딩 15층까지 내 오줌으로 채워줄게. 수영 못 하는 벌레들은 짠물 마시면서 둥둥 떠다니다가 죽겠네."`,
+      (n, h, c) => `"비행기 띄워서 공격할 생각 마. 내 오줌 물대포에 맞으면 전투기고 헬기고 그대로 추락해서 익사할 테니까."`,
+      (n, h, c) => `"수십만 명이 내 오줌 웅덩이 속에서 허우적대는 거 보니까 꼭 변기 속에 빠진 날파리들 같아. 물 좀 더 뿌려줄까?"`,
+      (n, h, c) => `"${c} 전체가 암모니아 냄새로 진동하겠네. 너희 같은 쓰레기들 청소하는 덴 내 오줌 홍수가 최고야."`
+    ],
+    huge: [
+      (n, h, c) => `"${fmtNum(h)}m 거인이 서서 오줌을 쏘면 어떨까? 너희 눈엔 하늘이 찢어지고 황금빛 재앙이 쏟아지는 것처럼 보이겠지. ${c} 전체를 거대한 오줌 호수로 만들어 줄게."`,
+      (n, h, c) => `"개미집에 물 붓는 기분이 딱 이렇구나. 도망쳐 봐야 몇 킬로미터를 가겠어? 내가 한 번만 힘줘서 뿌리면 나라 절반이 내 오줌에 수몰되는데."`,
+      (n, h, c) => `"감히 내 발밑에서 살아보겠다고 발버둥 치는 꼴이 역겹네. 내 배설물로 이 구역 생명체 전부 익사시켜서 소독해 버려야지."`,
+      (n, h, c) => `"하늘에서 내리는 거대한 물줄기에 쓸려서 바다로 떠내려가는 기분이 어때? 너희 존재 가치는 내 방광 비우는 것보다도 가볍단 걸 알겠지?"`,
+      (n, h, c) => `"너희가 바다라고 부르는 데보다 내 한 번 배뇨량이 더 많을 걸? 지도 모양 자체를 내 오줌으로 바꿔줄게."`,
+      (n, h, c) => `"구름을 뚫고 떨어지는 황금빛 폭포 앞에서 인간 문명 따위가 버틸 수 있을 것 같아? 그냥 얌전히 익사해."`,
+      (n, h, c) => `"산맥이 잠기고 도시가 통째로 내 오줌 바다 밑으로 가라앉는 거 보니까 기분 진짜 끝내주네."`,
+      (n, h, c) => `"살아남은 놈들도 내 오줌 증기 마시면서 썩어 죽을 거야. 이 행성 자체가 내 변기통이지 뭐."`
+    ]
+  },
+  fart: {
+    small: [
+      (n, h, c) => `"내 엉덩이 바로 아래서 킁킁거리는 벌레들아. ${fmtNum(h)}m짜리 내 뱃속에서 나온 독가스 한 모금이면 너희 폐는 바로 찢어질 걸? 코 막아봤자 소용없어, 들이마셔."`,
+      (n, h, c) => `"굳이 밟아주기도 아까워서 방귀로 처리해 줄게. 이 골목에 갇혀서 내 똥내 맡으며 구토하다가 질식해 죽어. 그게 너희 분수에 딱 맞아."`,
+      (n, h, c) => `"살살 뀌어줄까? 아니, 너희가 너무 미물이라 조절할 가치도 없네. 고막 터지고 유리창 박살 나는 소리나 즐기면서 바닥에 엎드려."`,
+      (n, h, c) => `"후우… 아까 먹은 게 소화가 덜 돼서 지독할 텐데. 내 엉덩이 바람 한 번에 날아가는 파리 목숨들, 꼴좋다."`,
+      (n, h, c) => `"배가 살살 아픈데 딱 너희 머리 위에서 뀌어줄까? 내 장내 가스에 취해서 토하면서 기절하는 꼴 좀 보자."`,
+      (n, h, c) => `"창문 닫아봤자 소용없어. 내 엉덩이 폭풍이 유리창 다 깨고 방 안까지 똥내를 꽉 채워줄 테니까."`,
+      (n, h, c) => `"하찮은 것들이 감히 내 엉덩이 밑에 서 있네? 숨 참아봐, 몇 초나 버티는지 내가 세어줄게."`,
+      (n, h, c) => `"손 대기도 더러운 인간들. 그냥 내 방귀 한 번에 질식해서 길바닥에 나뒹구는 게 딱이야."`
+    ],
+    mid: [
+      (n, h, c) => `"내 엉덩이 한쪽만 해도 ${c} 구역 몇 개는 가볍게 덮네. 자, 숨 참아봤자 소용없어. ${fmtNum(h)}m 거인의 뱃속에서 묵은 뜨거운 가스가 너희 폐 속을 꽉 채울 테니까."`,
+      (n, h, c) => `"빌딩 숲 사이로 숨어봤자 바람보다 빠를 순 없잖아? 내 항문에서 뿜어져 나온 유독가스가 환기구 타고 들어가서 너희를 하나도 안 남기고 썩게 만들 거야."`,
+      (n, h, c) => `"개미 주제에 어디서 살려달라고 끽끽대. 내 방귀 한 방이면 초고층 유리창 다 깨지고 수만 명이 토하면서 쓰러지는데, 정말 한심하기 짝이 없네."`,
+      (n, h, c) => `"하늘이 누렇게 변하는 거 보이지? ${c} 공기 전부 내 장내 가스로 바꿔줄게. 평생 내 뱃속 냄새나 맡다가 뒤져버려."`,
+      (n, h, c) => `"방독면? 그런 장난감으로 내 ${fmtNum(h)}m짜리 방귀 독성을 막을 수 있을 것 같아? 필터까지 녹여서 폐를 태워줄게."`,
+      (n, h, c) => `"부웅~ 소리 한 번에 너희 도시 전력이 다 나가고 빌딩들이 흔들리네? 이 정도면 너희한텐 핵폭탄급이지?"`,
+      (n, h, c) => `"지하철역 환기구로 내 뜨거운 방귀가 빨려 들어가는 중이야. 밑에 숨은 벌레들 전부 훈제 구이 되겠네."`,
+      (n, h, c) => `"${c} 시민들 다 같이 내 똥내 마시면서 피 토하고 쓰러지는 거 보니까 속이 다 뚫린다."`
+    ],
+    huge: [
+      (n, h, c) => `"${fmtNum(h)}m 거인이 엉덩이 힘 한 번 주면 대륙 기류 자체가 바뀔 걸? ${c} 따위는 태풍급 똥방귀 한 방에 먼지처럼 날아가서 흔적도 안 남을 거야."`,
+      (n, h, c) => `"너희 인류가 만든 가장 강한 무기보다 내 방귀 한 번이 더 치명적이라는 걸 증명해 줄게. 숨 쉴 산소 한 톨 안 남기고 전부 유독가스로 덮어버린다."`,
+      (n, h, c) => `"구름 아래서 아둥바둥대는 기생충들. 내 엉덩이에서 터지는 폭풍압에 고층 빌딩이랑 같이 산산조각 나서 흩어져 봐."`,
+      (n, h, c) => `"지구 대기를 내 방귀 냄새로 오염시키는 거 진짜 재밌네. 너희 마지막 숨결까지 전부 내 배설물 냄새로 채워줄게."`,
+      (n, h, c) => `"태풍? 허리케인? 내 엉덩이에서 나오는 바람에 비하면 선풍기 수준이지. 나라 하나쯤은 가볍게 날려버릴게."`,
+      (n, h, c) => `"오존층까지 뚫릴 만큼 독한 거 한 방 뀌어줄까? 인류가 멸종하는 이유가 내 방귀 때문이라니 너무 웃기지 않아?"`,
+      (n, h, c) => `"구름이 갈색으로 물들고 하늘이 무너지는 것처럼 보이지? 그냥 내가 뱃속 가스 좀 뺀 것뿐이야, 미물들아."`,
+      (n, h, c) => `"숨 쉴 때마다 내 똥내가 폐 깊숙이 박히는 기분이 어때? 지구 끝까지 도망쳐 봐야 다 내 방귀 구름 아래야."`
+    ]
+  },
+  stomp: {
+    small: [
+      (n, h, c) => `"어머, 내 발바닥 길이가 겨우 ${fmtNum(h * 0.15)}m인데도 너희 차랑 사람들이 꼭 바퀴벌레 같네? 한 발짝만 내디뎌도 찌직거리는 소리도 안 나고 뭉개질 듯."`,
+      (n, h, c) => `"발가락 사이에 흙 대신 너희 같은 인간 쓰레기들이 끼면 좀 찝찝하긴 하겠다. 그래도 뭐 어때, 꾹 눌러서 아스팔트에 지워버리면 그만이지."`,
+      (n, h, c) => `"어딜 도망쳐? ${fmtNum(h)}m짜리 내 발이 내려오는데 겨우 그 다리로 뛸 수 있을 것 같아? 5층짜리 건물 지붕째로 내 발뒤꿈치 밑에서 납작해져 봐."`,
+      (n, h, c) => `"밑에서 내 발바닥 주름 올려다보면서 공포에 질린 표정 짓는 거 너무 웃겨. 자, 그대로 꼼짝 말고 내 발바닥 밑창이나 핥다가 뭉개져."`,
+      (n, h, c) => `"야, 도로 위 차들. 경적 울려봤자 내 발바닥 밑에선 쇠붙이 찌그러지는 소리밖에 안 나. 한 번에 열 대씩 밟아 터뜨려 줄게."`,
+      (n, h, c) => `"발끝에 뭔가 버러지 같은 게 밟히네? 아, 너희 인간들이었구나. 너무 작아서 밟은 줄도 몰랐네."`,
+      (n, h, c) => `"내 엄지발가락 하나가 너희 아파트 거실만 한데, 그 밑에 깔리면 뼈도 못 추리겠지? 꾹 눌러줄게."`,
+      (n, h, c) => `"뛰어봤자 내 한 걸음 거리 안이야. 발바닥 땀에 달라붙어서 질식하기 전에 알아서 밟혀."`
+    ],
+    mid: [
+      (n, h, c) => `"${c} 빌딩들이 꼭 레고 블록처럼 뾰족하게 서 있네? 내 발바닥으로 한 번만 꾹 밟으면 바삭하게 부서지겠다. 발가락 사이에 끼기 싫으면 열심히 기어봐, 벌레들아."`,
+      (n, h, c) => `"체중 실어서 꽉 밟아줄게. ${fmtNum(h)}m 거인의 발바닥 한 번에 지하철 터널까지 전부 함몰될 텐데, 너희가 만든 문명이 얼마나 허접한지 느껴봐."`,
+      (n, h, c) => `"사거리 네 개가 내 발바닥 하나에 통째로 가려지네? 도망쳐 봤자 이미 내 발 그림자 안이야. 1초 뒤엔 다들 종잇장처럼 납작한 고깃덩어리가 될 걸."`,
+      (n, h, c) => `"발바닥이 근질거려서 한 번 비벼줘야겠어. 내 발이 땅을 긁을 때마다 수만 명이 비명 지르며 갈려 나가는 거, 생각만 해도 짜릿하네."`,
+      (n, h, c) => `"고층 빌딩 옥상에서 나한테 총 쏘는 거 다 보여. 귀엽긴… 그대로 빌딩째로 밟아서 땅속에 박아줄게."`,
+      (n, h, c) => `"내 발뒤꿈치 닿는 곳마다 지반이 꺼지고 붉은 핏물이 튀겠네. 너희한텐 내 산책 한 번이 대재앙이지?"`,
+      (n, h, c) => `"발가락 사이 틈에 끼여서 매달려 있는 놈들, 좀 이따 발 털면 다 떨어져 죽을 텐데 뭘 그렇게 꽉 붙잡고 있어?"`,
+      (n, h, c) => `"${c} 시가지 전체가 내 발판이나 다름없어. 가장 먼저 밟히고 싶은 블록 손들어 봐."`
+    ],
+    huge: [
+      (n, h, c) => `"키가 ${fmtNum(h)}m나 되니까 ${c} 도심 전체가 내 엄지발가락 하나 크기네? 실수로 헛디뎌도 도시 하나가 지도에서 사라질 판인데, 일부러 꾹 밟아주면 어떨까?"`,
+      (n, h, c) => `"너희한텐 하늘을 덮는 거대한 발바닥이겠지만, 나한텐 그냥 길바닥의 개미떼 밟고 지나가는 거랑 똑같아. 아무 죄책감도, 느낌도 안 들 걸?"`,
+      (n, h, c) => `"내 발뒤꿈치 한 방에 지진 나고 지반이 통째로 꺼지는 거 구경해 봐. 하찮은 인간들이 발악해 봤자 내 발바닥 먼지 하나 못 긁어."`,
+      (n, h, c) => `"살려달라고? 미안한데 구름 위라 너희 목소리가 안 들려. 그냥 내 발바닥 지문 홈에 끼여서 조용히 압사당해."`,
+      (n, h, c) => `"발 한 번 내디뎠는데 수백만 명이 흔적도 없이 지워지네. 역시 개미굴 밟아 뭉개는 게 제일 재미있어."`,
+      (n, h, c) => `"내 발바닥에 깔려서 반죽처럼 으깨진 ${c} 꼬라지 좀 봐. 다시는 회복 못 하게 두 번, 세 번 더 밟아줄게."`,
+      (n, h, c) => `"탱크랑 미사일이 내 발바닥 밑에서 톡톡 터지네? 간지럽지도 않아, 병신들아."`,
+      (n, h, c) => `"지구 위를 걸어 다니는 것만으로 너희 문명이 멸망한다니, 너무 나약하고 한심하지 않니?"`
+    ]
+  },
+  sit: {
+    small: [
+      (n, h, c) => `"다리 아파서 잠깐 쉬어야겠어. 딱 여기 빌딩 몇 개가 내 엉덩이 받침대로 쓰기 좋네? 밑에 깔리는 벌레들은 그냥 방석 속 솜이나 마찬가지지 뭐."`,
+      (n, h, c) => `"내 ${fmtNum(h)}m짜리 엉덩이가 바로 머리 위로 내려오니까 눈앞이 깜깜하지? 비명 지를 틈도 없이 내 살덩이에 눌려서 숨 막혀 죽어봐."`,
+      (n, h, c) => `"좁아터진 도로 위에서 뭘 그렇게 바쁘게 돌아다녀? 내가 한 번 주저앉으면 이 블록 전체가 내 엉덩이 밑에 깔려서 꼼짝도 못 할 텐데."`,
+      (n, h, c) => `"푹신할 줄 알았는데 너희 건물이 너무 약해서 바스러지기만 하네. 엉덩이 좀 비비적거리면 남은 뼈까지 다 가루가 될 걸?"`,
+      (n, h, c) => `"밑에서 내 엉덩이 올려다보는 꼴이 너무 가소로워. 1초 뒤엔 내 체중에 눌려서 바닥에 스티커처럼 붙어있을 거면서."`,
+      (n, h, c) => `"자동차랑 건물 부서지는 소리가 꼭 뽁뽁이 터지는 것 같네. 기분 좋아서 한 번 더 쿵 앉아봐야겠어."`,
+      (n, h, c) => `"내 허벅지 밑에 깔려서 꼼짝도 못 하는 벌레들. 숨 쉴 틈도 없이 질식해서 죽는 게 딱 어울려."`,
+      (n, h, c) => `"무겁다고 울부짖어 봤자 소용없어. 내 엉덩이 살 한 점보다 가벼운 목숨들 주제에."`
+    ],
+    mid: [
+      (n, h, c) => `"${c} 한복판이 딱 앉기 좋게 생겼네? ${fmtNum(h)}m 거인이 체중을 다 실어서 주저앉으면 너희 고층 빌딩도 내 엉덩이 밑에서 성냥개비처럼 부러질 거야."`,
+      (n, h, c) => `"하늘이 내 엉덩이로 완전히 가려지니까 절망스럽지? 너희 도시 전체가 내 의자나 다름없어. 깔려서 납작해지는 건 너희 같은 미물들한텐 영광이지."`,
+      (n, h, c) => `"내 허벅지 하나가 너희 구역 전체를 덮고도 남네. 지하 방공호에 숨어봤자 땅속 몇십 미터까지 그대로 함몰시켜서 생매장시켜 줄게."`,
+      (n, h, c) => `"잠깐 쉬면서 다리 좀 꼬아볼까? 내가 자세 바꿀 때마다 내 아래 깔린 수십만 명이 소리도 못 지르고 으깨지겠네. 하찮은 것들."`,
+      (n, h, c) => `"초고층 마천루가 엉덩이 밑에서 조금 찌르긴 하네? 체중 더 실어서 뿌리째 뭉개버리면 편해질 거야."`,
+      (n, h, c) => `"${c}의 모든 불빛이 내 엉덩이 아래서 순식간에 꺼져버릴 거야. 어둠 속에서 눌려 죽어봐."`,
+      (n, h, c) => `"너희가 만든 도시를 내 전용 방석으로 만들어 줄게. 비명 소리 하나 안 남기고 싹 다 압착시켜 줄 테니까."`,
+      (n, h, c) => `"살아남겠다고 건물 기둥 붙잡아 봤자 내 엉덩이 한 번 움직이면 가루가 돼서 사라질 걸?"`
+    ],
+    huge: [
+      (n, h, c) => `"${fmtNum(h)}m 거인이 대륙 위에 주저앉는 거 본 적 있어? ${c} 전체가 내 엉덩이 한쪽에 깔려서 흔적도 없이 사라질 거야. 마지막으로 하늘이나 올려다봐."`,
+      (n, h, c) => `"너희가 사는 도시 전체가 내 엉덩이 밑에 깔려도 전혀 배기지도 않아. 너무 작고 하찮아서 내가 뭘 깔고 앉았는지조차 모르겠네?"`,
+      (n, h, c) => `"내 체중 전체가 이 땅을 누르는 순간 지각이 찢어지고 바닷물이 밀려들 거야. 벌레들 주제에 어디서 살아남겠다고 발버둥이야?"`,
+      (n, h, c) => `"자, 이제 내가 앉을 차례야. ${c}의 마지막 불빛까지 내 거대한 살덩이 아래 영원히 파묻혀서 썩어버려."`,
+      (n, h, c) => `"나라 하나가 내 엉덩이 아래서 반죽처럼 납작해졌네. 이제 일어날 때쯤이면 여긴 그냥 거대한 분화구만 남아있겠지?"`,
+      (n, h, c) => `"지각 변동? 아니, 내가 그냥 편하게 자리 잡고 앉은 것뿐이야. 하찮은 인간들이 견딜 수 있을 리가 없지."`,
+      (n, h, c) => `"구름 밑에서 벌벌 떨고 있던 수백만 명, 전부 내 엉덩이 아래서 한순간에 영원히 침묵해 봐."`,
+      (n, h, c) => `"지구 자체가 내 소파나 마찬가지야. 내가 어디에 앉든 그 밑에 깔린 것들은 먼지 취급이지."`
+    ]
+  },
+  eat: {
+    small: [
+      (n, h, c) => `"어머, ${c} 길바닥에 움직이는 게 꼭 움직이는 젤리 같네? 손가락으로 집어서 입에 털어 넣으면 바삭바삭할 것 같아. 벌레 주제에 내 간식이나 돼라."`,
+      (n, h, c) => `"야, 그렇게 열심히 도망쳐 봤자 내 ${fmtNum(h)}m짜리 손아귀에서 벗어날 수 있겠어? 버스째로 집어서 어금니로 깨물어 터뜨려 줄게."`,
+      (n, h, c) => `"입 벌려 볼까? 내 뜨거운 입김만 불어도 너희 몸이 날아올라서 내 혀 위로 떨어질 걸? 씹지도 않고 꿀꺽 삼켜서 내 위산으로 녹여줄게."`,
+      (n, h, c) => `"하찮은 인간 쓰레기들, 굳이 밟기도 아까우니 그냥 먹어치워서 소화나 시켜버려야겠다. 내 뱃속에서 똥으로 변할 준비나 해."`,
+      (n, h, c) => `"손가락 두 개로 집어 올리니까 바둥거리는 거 너무 귀엽네? 그대로 입에 쏙 넣어서 혀로 굴리다가 삼켜버릴게."`,
+      (n, h, c) => `"비명 지르면서 내 목구멍으로 넘어가는 기분이 어때? 위장에 떨어지면 뼈까지 다 녹아서 없어질 거야."`,
+      (n, h, c) => `"5층 건물 지붕 뜯어서 안에 숨은 놈들까지 통째로 털어 마셔야지. 진짜 훌륭한 간식이네."`,
+      (n, h, c) => `"살려달라고? 내 혀 밑에 깔려서 침에 젖어가는데 무슨 말을 하는지 들리지도 않거든?"`
+    ],
+    mid: [
+      (n, h, c) => `"${c} 빌딩 꼭대기 뜯어내고 그 안에 숨은 벌레들까지 한입에 털어 넣어야지. ${fmtNum(h)}m 거인의 입속이 얼마나 넓고 캄캄한지 직접 들어가 봐."`,
+      (n, h, c) => `"혀를 쭉 내밀어서 이 사거리 전체를 핥아버리면 수만 명이 한꺼번에 내 입안으로 빨려 들어오겠네? 발버둥 쳐봤자 침에 젖어서 목구멍으로 넘어갈 뿐이야."`,
+      (n, h, c) => `"콘크리트랑 철골도 내 어금니 앞에서는 과자 부스러기나 마찬가지야. 너희가 살던 건물째로 씹어 삼켜서 뱃속에 가둬줄게."`,
+      (n, h, c) => `"살려달라고? 내 목구멍 넘어가면서 위장으로 떨어지면 아무 소리도 안 들릴 걸. 내 소중한 양분이나 되어라, 미물들아."`,
+      (n, h, c) => `"지하철 열차 한 통을 통째로 손으로 뽑아서 입에 넣었더니 안에서 사람들이 톡톡 터지네? 식감 끝내준다."`,
+      (n, h, c) => `"숨을 들이마시기만 해도 너희가 내 입속으로 빨려 들어와. 하찮은 먼지들처럼 한꺼번에 꿀꺽 삼켜줄게."`,
+      (n, h, c) => `"내 위장 속이 얼마나 좁고 뜨거운지 수만 명을 한꺼번에 넣어서 확인해 볼까? 넌 내 배를 채울 고기 한 점일 뿐이야."`,
+      (n, h, c) => `"아무리 발버둥 쳐도 내 식도를 거슬러 올라올 순 없어. 조용히 소화되어서 내 똥으로 다시 나와."`
+    ],
+    huge: [
+      (n, h, c) => `"${fmtNum(h)}m 거인이 두 손으로 ${c} 땅을 퍼 올려서 입안에 털어 넣으면 어떤 맛일까? 도시 하나쯤은 한입거리도 안 되겠네."`,
+      (n, h, c) => `"하늘을 가득 채운 내 입술이 열리고 있어. 너희 문명 전체가 내 거대한 혀 위로 굴러떨어져서 식도 끝까지 빨려 들어가는 거 구경해 봐."`,
+      (n, h, c) => `"벌레들이 모여 있는 땅을 통째로 뜯어먹는 기분, 꽤 괜찮을 것 같아. 내 뱃속 깊은 곳에서 위산에 녹아 사라지는 게 너희 최후야."`,
+      (n, h, c) => `"지구에서 ${c} 같은 작은 점 하나 먹어치운다고 티도 안 나겠지? 자, 아~ 해볼까. 내 입안으로 싹 다 들어와."`,
+      (n, h, c) => `"한입에 수백만 명을 삼켰는데도 배가 고프지도 부르지도 않네? 너무 작아서 입안에 들어온 느낌조차 안 나."`,
+      (n, h, c) => `"도시 전체가 내 입천장에 붙어서 혀로 짓이겨지는 꼴 좀 봐. 인간이란 종족은 내 간식 이상의 가치가 없어."`,
+      (n, h, c) => `"내 목구멍을 타고 떨어지는 동안 너희는 평생 본 적 없는 칠흑 같은 절망을 맛보게 될 거야."`,
+      (n, h, c) => `"잘 먹었어, 하찮은 기생충들아. 이제 내 뱃속에서 뭉쳐서 거대한 똥으로 나갈 준비나 해."`
+    ]
+  }
+};
+
+let currentDialogueIdx = 0;
+
+function getSizeTier(h) {
+  if (h <= 150) return 'small';
+  if (h <= 1500) return 'mid';
+  return 'huge';
+}
+
+function renderNamePresets() {
+  const list = GENDER_NAMES[state.gender] || GENDER_NAMES.female;
+  const el = document.getElementById('namePresets');
+  el.innerHTML = list.map(n =>
+    `<button class="chip ${state.giantName === n ? 'active' : ''}" data-name="${n}">${n}</button>`
+  ).join('');
+}
+
+function updateDialogue() {
+  const { city } = getCurrentTarget();
+  const tier = getSizeTier(state.heightM);
+  const group = DIALOGUES[state.actionType] || DIALOGUES.poop;
+  const list = group[tier] || group.mid;
+  const fn = list[currentDialogueIdx % list.length];
+  const gIcon = state.gender === 'male' ? '👨' : '👩';
+  document.getElementById('dialogueSpeaker').textContent = `💬 ${gIcon} ${state.giantName} (${fmtNum(state.heightM)}m)의 행동 전 한마디`;
+  document.getElementById('dialogueQuote').textContent = fn(state.giantName, state.heightM, city.name);
+}
+
+function populateTargets() {
+  const countries = getAllCountries();
+  const cSel = document.getElementById('countrySelect');
+  cSel.innerHTML = '';
+  countries.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.name;
+    if (c.id === state.countryId) opt.selected = true;
+    cSel.appendChild(opt);
+  });
+
+  const { country, city } = getCurrentTarget();
+  state.countryId = country.id;
+  state.cityId = city.id;
+
+  const citySel = document.getElementById('citySelect');
+  citySel.innerHTML = '';
+  country.cities.forEach(ct => {
+    const opt = document.createElement('option');
+    opt.value = ct.id;
+    opt.textContent = `${ct.name} (${fmtNum(ct.pop / 10000)}만)`;
+    if (ct.id === state.cityId) opt.selected = true;
+    citySel.appendChild(opt);
+  });
+
+  const deadHere = state.cityDamage[city.id] || 0;
+  const remainHere = Math.max(0, city.pop - deadHere);
+  document.getElementById('targetPopTag').textContent = `생존 ${fmtNum(remainHere)}명`;
+}
+
+function updateUI() {
+  const phy = getPhysics();
+  document.getElementById('scaleDescTag').textContent = getScaleLabel(state.heightM);
+  document.getElementById('phyWeight').textContent = fmtMass(phy.weightKg);
+  document.getElementById('phyFoot').textContent = phy.footM.toFixed(1) + ' m';
+  document.getElementById('phyPoop').textContent = fmtMass(phy.poopKg);
+  document.getElementById('phyPee').textContent = fmtMass(phy.peeKg);
+
+  // 세계지도 핀 & 조준점 & 거인 그림자 크기 반영
+  const { country, city } = getCurrentTarget();
+  const cx = city.x || state.aimX;
+  const cy = city.y || state.aimY;
+  const silR = Math.min(45, Math.max(6, Math.log10(state.heightM) * 7.5));
+  document.getElementById('giantShadow').innerHTML = `<circle cx="${state.aimX}" cy="${state.aimY}" r="${silR}" fill="#f472b6"/>`;
+  document.getElementById('crosshair').setAttribute('transform', `translate(${state.aimX}, ${state.aimY})`);
+  document.getElementById('radarZoneLabel').textContent = `${country.name} · ${city.name.split('·')[0]}`;
+
+  // 도시 핀 그리기
+  const pinsEl = document.getElementById('cityPinsLayer');
+  const allCities = getAllCountries().flatMap(c => c.cities.map(ct => ({ ...ct, cname: c.name })));
+  pinsEl.innerHTML = allCities.map(ct => {
+    const px = ct.x || 400;
+    const py = ct.y || 200;
+    const isSel = ct.id === city.id;
+    return `<circle cx="${px}" cy="${py}" r="${isSel ? 4.5 : 2.8}" fill="${isSel ? '#fde047' : '#94a3b8'}" stroke="#0f172a" stroke-width="1"/>`;
+  }).join('');
+
+  // 지도 오염 흔적(scars) 그리기
+  const scarsEl = document.getElementById('scarsLayer');
+  const scarColors = { poop: '#78350f', pee: '#eab308', fart: '#65a30d', stomp: '#dc2626', sit: '#db2777', eat: '#9333ea' };
+  scarsEl.innerHTML = (state.scars || []).map(sc => {
+    const col = scarColors[sc.type] || '#78350f';
+    return `<circle cx="${sc.x}" cy="${sc.y}" r="${sc.r}" fill="${col}" opacity="0.52"/>`;
+  }).join('');
+
+  // 줌 적용 (조준점 중심)
+  const z = state.mapZoom || 1;
+  const vp = document.getElementById('mapViewport');
+  if (z <= 1) {
+    vp.setAttribute('transform', '');
+  } else {
+    const tx = 400 - state.aimX * z;
+    const ty = 200 - state.aimY * z;
+    vp.setAttribute('transform', `translate(${tx}, ${ty}) scale(${z})`);
+  }
+
+  // 게이지
+  document.getElementById('pressureLabel').textContent = `장내 압력 / 배설량: ${state.pressure}%`;
+  document.getElementById('toxicityLabel').textContent = `독성/악취: ${state.toxicity}%`;
+  const bar = document.getElementById('pressureBar');
+  bar.style.width = state.pressure + '%';
+  const barColors = { poop: '#8d5524', pee: '#eab308', fart: '#65a30d', stomp: '#dc2626', sit: '#db2777', eat: '#9333ea' };
+  bar.style.background = barColors[state.actionType] || '#8d5524';
+
+  const execBtn = document.getElementById('execActionBtn');
+  execBtn.className = 'exec-btn ' + state.actionType;
+  const btnLabels = {
+    poop: '💩 지금 바로 똥 투하!',
+    pee: '💦 지금 바로 오줌 홍수!',
+    fart: '💨 지금 바로 방귀 폭발!',
+    stomp: '🦶 지금 바로 발로 짓밟기!',
+    sit: '🍑 지금 바로 깔아뭉개기!',
+    eat: '👄 지금 바로 먹어버리기!'
+  };
+  execBtn.textContent = btnLabels[state.actionType] || '실행!';
+
+  // 글로벌 통계
+  const aliveWorld = Math.max(0, WORLD_INIT - state.deadTotal);
+  document.getElementById('statAlive').textContent = fmtNum(aliveWorld);
+  document.getElementById('statDead').textContent = fmtNum(state.deadTotal);
+  document.getElementById('statAir').textContent = state.airPollution.toFixed(1) + '%';
+
+  const countries = getAllCountries();
+  let ruinedCount = 0;
+  const cListEl = document.getElementById('countryStatusList');
+  cListEl.innerHTML = '';
+  countries.forEach(c => {
+    const totalPop = c.cities.reduce((a, b) => a + b.pop, 0);
+    const totalDead = c.cities.reduce((a, b) => a + (state.cityDamage[b.id] || 0), 0);
+    const pct = Math.min(100, (totalDead / totalPop) * 100);
+    if (pct >= 90) ruinedCount++;
+    const div = document.createElement('div');
+    div.className = 'hist-item';
+    div.innerHTML = `<div class="h-top"><span>${c.name}</span><span style="color:${pct > 50 ? '#f87171' : '#94a3b8'}">피해 ${pct.toFixed(1)}%</span></div>
+      <div style="font-size:12px; color:var(--muted);">사망 ${fmtNum(totalDead)} / ${fmtNum(totalPop)}명</div>`;
+    cListEl.appendChild(div);
+  });
+  document.getElementById('statRuined').textContent = ruinedCount + '개국';
+
+  // 희망도
+  document.getElementById('hopeMarker').style.left = state.hope + '%';
+  document.getElementById('hopeText').textContent = `인류 희망도 ${Math.round(state.hope)}%`;
+  const moodTag = document.getElementById('humanMoodTag');
+  if (state.hope > 65) moodTag.textContent = '🇺🇳 인류: 대피·경계 태세';
+  else if (state.hope > 30) moodTag.textContent = '🇺🇳 UN 안보리: 비상 총력전';
+  else moodTag.textContent = '🏳️ 인류: 항복·절망 상태';
+
+  // 로그 (전체 스크롤 + 클릭 시 당시 리포트/반응 복원)
+  document.getElementById('logCountTag').textContent = state.logs.length + '건 (터치해 다시 보기)';
+  const hEl = document.getElementById('historyList');
+  if (state.logs.length > 0) {
+    hEl.innerHTML = '';
+    state.logs.forEach((lg, idx) => {
+      const div = document.createElement('div');
+      div.className = 'hist-item';
+      div.innerHTML = `<div class="h-top"><span>${lg.badge} ${lg.city}</span><span style="color:#f87171">-${fmtNum(lg.totalDead)}명</span></div>
+        <div style="font-size:12px; color:var(--muted);">${lg.summary}</div>`;
+      div.addEventListener('click', () => {
+        if (!lg.narrative) return;
+        document.getElementById('reportTimeTag').textContent = lg.time || '이전 기록';
+        document.getElementById('reportBody').textContent = lg.narrative;
+        if (lg.citizens && lg.citizens.length) {
+          document.getElementById('witnessBox').style.display = 'block';
+          document.getElementById('witnessList').innerHTML = lg.citizens.map(c =>
+            `<div style="background:#0f131c; border-left:3px solid #ec4899; padding:8px 10px; border-radius:6px;">
+              <div style="font-size:11px; font-weight:800; color:#f472b6; margin-bottom:3px;">${c.tag}</div>
+              <div>${c.text}</div>
+            </div>`
+          ).join('');
+        }
+        document.getElementById('latestReportCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      hEl.appendChild(div);
+    });
+  }
+
+  populateTargets();
+  updateDialogue();
+}
+
+function playFx(type) {
+  const fx = document.getElementById('fxLayer');
+  fx.innerHTML = '';
+  const x = state.aimX;
+  const y = state.aimY;
+
+  if (type === 'poop') {
+    fx.innerHTML = `
+      <circle cx="${x}" cy="${y}" r="14" fill="#78350f" opacity="0.95"/>
+      <circle cx="${x}" cy="${y}" r="18" fill="none" stroke="#a16207" stroke-width="3" opacity="0.85">
+        <animate attributeName="r" from="6" to="52" dur="0.7s" fill="freeze"/>
+        <animate attributeName="opacity" from="0.95" to="0" dur="0.7s" fill="freeze"/>
+      </circle>`;
+  } else if (type === 'pee') {
+    fx.innerHTML = `
+      <circle cx="${x}" cy="${y}" r="16" fill="#facc15" opacity="0.72">
+        <animate attributeName="r" from="4" to="44" dur="0.65s" fill="freeze"/>
+        <animate attributeName="opacity" from="0.85" to="0.2" dur="0.65s" fill="freeze"/>
+      </circle>`;
+  } else if (type === 'stomp') {
+    fx.innerHTML = `
+      <ellipse cx="${x}" cy="${y}" rx="12" ry="20" fill="#dc2626" opacity="0.88"/>
+      <circle cx="${x}" cy="${y}" r="18" fill="none" stroke="#f87171" stroke-width="3">
+        <animate attributeName="r" from="8" to="58" dur="0.65s" fill="freeze"/>
+        <animate attributeName="opacity" from="0.95" to="0" dur="0.65s" fill="freeze"/>
+      </circle>`;
+  } else if (type === 'sit') {
+    fx.innerHTML = `
+      <ellipse cx="${x}" cy="${y}" rx="22" ry="15" fill="#db2777" opacity="0.85"/>
+      <circle cx="${x}" cy="${y}" r="22" fill="none" stroke="#f472b6" stroke-width="3">
+        <animate attributeName="r" from="10" to="64" dur="0.7s" fill="freeze"/>
+        <animate attributeName="opacity" from="0.95" to="0" dur="0.7s" fill="freeze"/>
+      </circle>`;
+  } else if (type === 'eat') {
+    fx.innerHTML = `
+      <circle cx="${x}" cy="${y}" r="18" fill="#9333ea" opacity="0.82"/>
+      <circle cx="${x}" cy="${y}" r="26" fill="none" stroke="#c084fc" stroke-width="3">
+        <animate attributeName="r" from="38" to="4" dur="0.6s" fill="freeze"/>
+        <animate attributeName="opacity" from="0.95" to="0" dur="0.6s" fill="freeze"/>
+      </circle>`;
+  } else {
+    fx.innerHTML = `
+      <circle cx="${x}" cy="${y}" r="22" fill="#65a30d" opacity="0.58">
+        <animate attributeName="r" from="6" to="68" dur="0.85s" fill="freeze"/>
+        <animate attributeName="opacity" from="0.85" to="0.15" dur="0.85s" fill="freeze"/>
+      </circle>`;
+  }
+
+  const root = document.getElementById('appRoot');
+  root.classList.remove('shake');
+  void root.offsetWidth;
+  root.classList.add('shake');
+}
+
+function executeAction(warned) {
+  const { country, city } = getCurrentTarget();
+  const phy = getPhysics();
+  const zone = ZONES[state.zoneIdx];
+  const remainCity = Math.max(0, city.pop - (state.cityDamage[city.id] || 0));
+
+  const customLine = document.getElementById('customDialogueInput').value.trim();
+  const usedDialogue = customLine || document.getElementById('dialogueQuote').textContent;
+
+  // 물리 피해 계산 (한 번에 도시가 0명이 되어버리지 않도록 균형 조정 + 전멸 시 주변 교외 피해 반영)
+  const sizeFactor = Math.pow(state.heightM / 100, 1.15);
+  const pressFactor = 0.5 + state.pressure / 100;
+  const toxFactor = 0.5 + state.toxicity / 100;
+  const warnMult = warned ? 0.68 : 1.0;
+
+  let directRatio = Math.min(0.45, 0.008 * sizeFactor * state.intensity * pressFactor * zone.mult * warnMult);
+  let secRatio = Math.min(0.55, 0.012 * sizeFactor * state.intensity * toxFactor * zone.mult * warnMult);
+
+  if (state.heightM >= 5000) {
+    directRatio = Math.min(0.75, directRatio * 1.3);
+    secRatio = Math.min(0.85, secRatio * 1.3);
+  }
+
+  let directDead = 0;
+  let secondaryDead = 0;
+  if (remainCity > 0) {
+    directDead = Math.min(remainCity, Math.max(12, Math.round(remainCity * directRatio + 380 * sizeFactor * state.intensity)));
+    const leftAfterDirect = Math.max(0, remainCity - directDead);
+    secondaryDead = Math.min(leftAfterDirect, Math.round(leftAfterDirect * secRatio + 180 * sizeFactor * state.intensity));
+  } else {
+    // 도시 인구가 이미 전멸했어도 주변 교외/외곽 피난민 피해가 계속 누적되도록 처리
+    directDead = Math.max(50, Math.round(1200 * sizeFactor * state.intensity));
+    secondaryDead = Math.max(30, Math.round(800 * sizeFactor * state.intensity));
+  }
+  const totalDead = directDead + secondaryDead;
+  const injured = Math.round(totalDead * 0.45 + 90 * sizeFactor);
+
+  state.cityDamage[city.id] = Math.min(city.pop, (state.cityDamage[city.id] || 0) + totalDead);
+  state.deadTotal += totalDead;
+  const cityDestructPct = Math.min(100, ((state.cityDamage[city.id] || 0) / city.pop) * 100);
+
+  // 대기 오염 및 희망도
+  const airAdd = (state.actionType === 'fart' ? 4.2 : state.actionType === 'poop' ? 2.1 : 0.9) * Math.min(4, sizeFactor) * (state.toxicity / 50);
+  state.airPollution = Math.min(100, state.airPollution + airAdd);
+  state.hope = Math.max(0, state.hope - Math.min(28, (totalDead / 80000) + 3));
+
+  // 현실적이고 잔인한 상세 서술 생성
+  const mag = (3.2 + Math.log10(Math.max(10, state.heightM)) * 1.4 + state.intensity * 0.5).toFixed(1);
+  const ppm = Math.round(45 + state.toxicity * 4.5 * Math.min(5, sizeFactor));
+  const speedKmh = Math.round(90 + Math.sqrt(state.heightM) * 8);
+
+  const tier = getSizeTier(state.heightM);
+  const gNoun = state.gender === 'male' ? '남자' : '여자';
+  const gAdult = state.gender === 'male' ? '거대 남성' : '거대 여성';
+  const targetScaleObj = tier === 'small' ? '승용차와 5층 상가 건물' : tier === 'mid' ? '초고층 마천루와 환승역' : '도시 전체와 산맥';
+  const heightCompare = tier === 'small' ? `${fmtNum(state.heightM)}m 높이의 거인이 아파트 단지를 내려다보며` : tier === 'mid' ? `${fmtNum(state.heightM)}m 거구의 머리가 구름층에 닿은 채` : `${fmtNum(state.heightM)}m의 대륙급 거구가 성층권 아래까지 솟구쳐`;
+
+  let narrative = `💬 ${state.giantName} (${fmtNum(state.heightM)}m): ${usedDialogue}\n\n`;
+  let tickerMsg = '';
+  let badgeText = '';
+
+  if (state.actionType === 'poop') {
+    badgeText = '💩 똥 투하';
+    const massStr = fmtMass(phy.poopKg);
+    tickerMsg = `[속보] ${country.name} ${city.name}, 쪼그려 앉은 ${fmtNum(state.heightM)}m 거인(엉덩이 높이 약 ${fmtNum(phy.squatDropM)}m) 배설물 ${massStr} 낙하… 진도 ${mag} 지진, ${targetScaleObj} 매몰`;
+    narrative += `■ 물리 충격 및 현장 상황 (${zone.name})\n` +
+      `${heightCompare} 쪼그려 앉은 자세(지상 약 ${fmtNum(phy.squatDropM)}m 높이)에서 분리된 약 ${massStr} 규모의 거대 고형 배설물이 시속 ${speedKmh}km로 ${city.name}에 수직 낙하했습니다. ` +
+      `충돌 순간 진도 ${mag}의 진동이 퍼지며 반경 ${fmtNum(phy.radiusM)}m 내 유리창이 파열되었고, ${targetScaleObj} 일대가 엄청난 중량을 견디지 못한 채 무너져 내렸습니다.\n\n` +
+      `■ 잔혹 피해 상세\n` +
+      `대피하지 못한 인파 ${fmtNum(directDead)}명이 거대한 덩어리에 깔려 즉사·압사했고, 갈라진 도로와 지하 공간으로 진득한 고형물이 쏟아져 들어가며 ${fmtNum(secondaryDead)}명이 어둠 속에서 질식·생매장당했습니다. ` +
+      `현장 일대는 황화수소 농도 ${ppm}ppm을 넘겨 구조대조차 접근하지 못하고 있으며, 잔해 아래서 들려오던 비명은 수 분 만에 잦아들었습니다.`;
+  } else if (state.actionType === 'pee') {
+    badgeText = '💦 오줌 홍수';
+    const massStr = fmtMass(phy.peeKg);
+    const depthM = tier === 'small' ? Math.min(8, (state.heightM * 0.04 * state.intensity).toFixed(1)) : tier === 'mid' ? Math.min(35, (state.heightM * 0.03 * state.intensity).toFixed(1)) : Math.min(120, (state.heightM * 0.015 * state.intensity).toFixed(1));
+    tickerMsg = `[속보] ${country.name} ${city.name}, ${fmtNum(state.heightM)}m 거인 하체(약 ${fmtNum(phy.standDropM)}m 높이) 배뇨 ${massStr}로 수심 ${depthM}m 침수… 전력망 마비`;
+    narrative += `■ 수압 충격 및 침수 상황 (${zone.name})\n` +
+      `키 ${fmtNum(state.heightM)}m 거인의 가랑이(지상 약 ${fmtNum(phy.standDropM)}m 높이)에서 뿜어져 나온 약 ${massStr}의 섭씨 37도 황금빛 액체가 시속 ${speedKmh}km의 초고압 물줄기가 되어 ${city.name}의 ${targetScaleObj}을 직격했습니다. ` +
+      `타격 지점의 아스팔트가 수압에 뜯겨 나가며 거대한 웅덩이가 패였고, 전신주와 차량이 물살에 휩쓸리며 감전·화재가 연쇄 발생했습니다.\n\n` +
+      `■ 잔혹 피해 상세\n` +
+      `초고압 수압에 직격당한 시민 ${fmtNum(directDead)}명이 건물 벽면에 내동댕이쳐져 즉사했습니다. 순식간에 수심 ${depthM}m까지 차오른 뜨겁고 역한 암모니아 홍수가 저지대와 지하 공간을 덮치면서, 빠져나오지 못한 ${fmtNum(secondaryDead)}명이 폐에 액체가 차오른 채 익사했습니다. ` +
+      `하수 시설은 완전히 역류했고, 떠다니는 잔해 사이로 매캐한 암모니아 증기가 피어오르고 있습니다.`;
+  } else if (state.actionType === 'stomp') {
+    badgeText = '🦶 발로 짓밟기';
+    const footArea = Math.round(phy.footM * (phy.footM * 0.38));
+    tickerMsg = `[속보] ${country.name} ${city.name}에 길이 ${phy.footM.toFixed(1)}m 거대 발바닥 낙하… 진도 ${mag} 지진, ${targetScaleObj} 압괴`;
+    narrative += `■ 접지 충격 및 붕괴 상황 (${zone.name})\n` +
+      `체중 ${fmtMass(phy.weightKg)}의 ${state.giantName}(${fmtNum(state.heightM)}m)이 발바닥을 들어 올렸다가 ${city.name} 한복판에 그대로 내리찍었습니다. ` +
+      `약 ${fmtNum(footArea)}㎡ 면적의 발바닥이 지면을 강타한 순간 진도 ${mag}의 인공 지진이 발생했고, 발바닥 아래 놓여 있던 ${targetScaleObj}들이 1초도 버티지 못하고 수직으로 압축 붕괴했습니다.\n\n` +
+      `■ 잔혹 피해 상세\n` +
+      `발바닥 피부 주름과 발가락 사이에 끼인 차량·인파 ${fmtNum(directDead)}명이 거대한 체중에 짓눌려 즉사·압사했습니다. 발뒤꿈치가 닿은 지점에서는 지반이 깊게 함몰되면서 지하 구조물이 무너져 내렸고, 잔해 속에 갇힌 ${fmtNum(secondaryDead)}명이 2차 붕괴와 질식으로 목숨을 잃었습니다. 발을 떼어낸 자리에는 선명한 발자국 모양의 폐허와 붉은 핏자국만이 남았습니다.`;
+  } else if (state.actionType === 'sit') {
+    badgeText = '🍑 깔아뭉개기';
+    const hipW = Math.round(state.heightM * 0.22);
+    tickerMsg = `[속보] ${country.name} ${city.name}, ${fmtNum(state.heightM)}m 거인 착석으로 ${targetScaleObj} 통째로 함몰… 최악의 압사 참사`;
+    narrative += `■ 전 체중 압착 및 함몰 상황 (${zone.name})\n` +
+      `${state.giantName}이 무릎을 굽히며 ${fmtNum(state.heightM)}m 거구 전체의 무게(${fmtMass(phy.weightKg)})를 실어 ${city.name} 위에 주저앉았습니다. ` +
+      `폭 ${fmtNum(hipW)}m의 거대한 엉덩이와 허벅지가 ${targetScaleObj}을 덮치며 햇빛을 차단했고, 철근 콘크리트 구조물마저 살덩이의 압력을 견디지 못하고 성냥개비처럼 부러지며 땅속으로 처박혔습니다.\n\n` +
+      `■ 잔혹 피해 상세\n` +
+      `체중 전체에 직격당한 시민 ${fmtNum(directDead)}명이 비명조차 지르지 못한 채 순식간에 압사했습니다. 거인이 자세를 고쳐 앉으며 몸을 살짝 비틀 때마다 지반이 갈라지고 남은 건물이 가루가 되었으며, 지하 공간에 숨어 있던 ${fmtNum(secondaryDead)}명 역시 천장이 주저앉아 생매장당했습니다.`;
+  } else if (state.actionType === 'eat') {
+    badgeText = '👄 먹어버리기';
+    tickerMsg = `[속보] ${country.name} ${city.name}, ${fmtNum(state.heightM)}m 거인의 거대한 입속으로 ${targetScaleObj} 통째로 삼켜져… 생존자 전무`;
+    narrative += `■ 포식 및 파괴 상황 (${zone.name})\n` +
+      `${state.giantName}(${fmtNum(state.heightM)}m)이 상체를 숙여 거대한 입을 벌린 뒤, ${city.name}의 ${targetScaleObj}과 대피하던 인파를 두 손으로 퍼 올려 입안으로 털어 넣었습니다. ` +
+      `거인의 입김이 태풍처럼 휘몰아치며 주변 나무와 표지판이 뿌리째 뽑혀 입속으로 빨려 들어갔고, 거대한 치아가 맞물리는 굉음과 함께 철근 콘크리트와 아스팔트가 순식간에 으스러졌습니다.\n\n` +
+      `■ 잔혹 피해 상세\n` +
+      `어금니 사이에서 씹히고 짓이겨진 시민 ${fmtNum(directDead)}명이 즉사했고, 목구멍을 타고 뜨거운 식도 아래로 추락한 ${fmtNum(secondaryDead)}명은 칠흑 같은 어둠과 강산성 위액 속에서 숨이 끊어졌습니다. ` +
+      `도심 한복판은 거인이 땅을 파낸 거대한 구덩이만 덩그러니 남았으며, 잡아먹힌 인파만큼 거인의 뱃속 압력도 한층 더 부풀어 올랐습니다.`;
+  } else {
+    badgeText = '💨 방귀 폭발';
+    const windKmh = Math.round(180 + Math.sqrt(state.heightM) * 14 * state.intensity);
+    tickerMsg = `[속보] ${country.name} ${city.name} 일대 초속 ${Math.round(windKmh/3.6)}m 독성 열풍 강타… 황화수소 ${ppm}ppm 검출`;
+    narrative += `■ 폭풍압 및 대기 오염 (${zone.name})\n` +
+      `${state.giantName}(${fmtNum(state.heightM)}m)의 엉덩이가 벌어지며 뿜어져 나온 초고온·고압의 장내 가스가 ${city.name}의 ${targetScaleObj}을 시속 ${windKmh}km의 열풍으로 휩쓸었습니다. ` +
+      `폭발적인 굉음에 반경 ${fmtNum(phy.radiusM * 1.5)}m 내 모든 고막과 유리창이 산산조각 났으며, 짙은 황록색 구름이 일대를 한낮의 암흑으로 만들었습니다.\n\n` +
+      `■ 잔혹 피해 상세\n` +
+      `강풍에 휩쓸려 날아간 간판과 유리 파편, 전복된 차량에 부딪혀 ${fmtNum(directDead)}명이 즉사했습니다. 곧이어 골목과 환기구까지 스며든 메탄·황화수소(${ppm}ppm)가 산소를 몰아내면서, 피난처에 숨어 있던 ${fmtNum(secondaryDead)}명이 기침과 구토 끝에 폐가 타들어 가는 고통 속에 질식사했습니다. ` +
+      `생존자들마저 시야가 가려진 채 쓰러진 가족을 부르며 구토를 멈추지 못하고 있습니다.`;
+  }
+
+  if (warned) {
+    narrative += `\n\n[📢 사전 예고 적용] 5초 전 거인의 경고와 재난 사이렌 덕분에 일부 시민이 지하 방공호로 대피해 직격 사상자가 약 32% 줄었습니다.`;
+  }
+
+  document.getElementById('tickerText').textContent = tickerMsg;
+  document.getElementById('reportTimeTag').textContent = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const badgeBgMap = { poop: '#8d5524', pee: '#ca8a04', fart: '#4d7c0f', stomp: '#dc2626', sit: '#db2777', eat: '#9333ea' };
+  document.getElementById('reportMeta').innerHTML = `
+    <span class="report-badge" style="background:${badgeBgMap[state.actionType] || '#8d5524'}">${badgeText}</span>
+    <span>타겟: <b>${country.name} ${city.name}</b></span>
+    <span>거인: <b>${state.giantName} (${fmtNum(state.heightM)}m)</b></span>`;
+
+  document.getElementById('reportNums').style.display = 'grid';
+  document.getElementById('rnDirect').textContent = fmtNum(directDead) + '명';
+  document.getElementById('rnSecondary').textContent = fmtNum(secondaryDead) + '명';
+  document.getElementById('rnInjured').textContent = fmtNum(injured) + '명';
+  document.getElementById('rnDestruct').textContent = cityDestructPct.toFixed(1) + '%';
+  document.getElementById('reportBody').textContent = narrative;
+
+  // 현장 시민 반응 생성 (성별 × 크기 구간별 완전 차별화)
+  const hipM = Math.max(2, Math.round(state.heightM * 0.22));
+  const legM = Math.max(5, Math.round(state.heightM * 0.48));
+  const footStr = phy.footM.toFixed(1);
+  const poopDiamM = Math.max(0.8, (state.heightM * 0.08 * state.intensity)).toFixed(1);
+  const peeWidthM = Math.max(0.5, (state.heightM * 0.035 * state.intensity)).toFixed(1);
+  const isM = state.gender === 'male';
+
+  const citizens = [];
+  if (tier === 'small') {
+    citizens.push({
+      tag: '📍 도심 사거리 목격자',
+      text: isM
+        ? `"미친... 골목 끝을 올려다봤는데 ${fmtNum(state.heightM)}m짜리 거대한 남자가 상가 건물 위로 솟아있어!! 근육 잡힌 두꺼운 종아리랑 발목만 해도 3층 건물 높이고, 발바닥 길이만 ${footStr}m라 4차선 도로를 꽉 채우고 있어... 저 굵은 다리 사이로 햇빛이 다 가려진다!!"`
+        : `"미친... 골목 끝을 올려다봤는데 ${fmtNum(state.heightM)}m짜리 거대한 여자가 빌딩 옥상 위로 솟아있어!! 매끈하고 길쭉한 다리 라인에 발바닥만 ${footStr}m라 왕복 도로를 꽉 채우고 있고, 발목만 해도 3층 건물 높이야... 코앞에서 올려다보니까 진짜 숨 막히게 크다!!"`
+    });
+  } else if (tier === 'mid') {
+    citizens.push({
+      tag: '📍 도심 사거리 목격자',
+      text: isM
+        ? `"하늘이 갑자기 새까매져서 올려다봤는데, 저거 구름이 아니라 거대한 남자 하체야!! 발바닥 길이만 ${footStr}m가 넘어서 사거리랑 빌딩 몇 동을 통째로 덮고 있고, 굵고 거친 다리 길이만 ${legM}m 넘어서 고층 빌딩 꼭대기보다 훨씬 위로 올라갔어... 저 묵직한 체중에 땅이 울린다!!"`
+        : `"하늘이 갑자기 새까매져서 올려다봤는데, 저거 구름이 아니라 거대한 여자 다리야!! 발바닥 길이만 ${footStr}m가 넘어서 사거리랑 빌딩 몇 동을 통째로 덮고 있고, 끝없이 이어진 허벅지 길이만 ${legM}m 넘어서 고층 빌딩 꼭대기보다 훨씬 위로 올라갔어... 인간이 어떻게 저렇게 거대하고 압도적이지?!"`
+    });
+  } else {
+    citizens.push({
+      tag: '📍 도심 사거리 목격자',
+      text: isM
+        ? `"재난 영화가 아니야... 구름을 뚫고 내려온 거대한 남자의 다리 하나가 도시 구역 전체를 가려버렸어!! 발바닥 길이만 ${footStr}m(약 ${(phy.footM/1000).toFixed(2)}km)라 끝이 보이지도 않고, 굵은 무릎 위로는 성층권 구름에 가려서 아예 보이지도 않아!! 지구가 끝났어!!"`
+        : `"재난 영화가 아니야... 구름을 뚫고 내려온 거대한 여자의 다리 하나가 도시 구역 전체를 가려버렸어!! 발바닥 길이만 ${footStr}m(약 ${(phy.footM/1000).toFixed(2)}km)라 끝이 보이지도 않고, 가녀리면서도 끝없는 허벅지 위로는 성층권 구름에 가려서 아예 보이지도 않아!! 지구가 끝났어!!"`
+    });
+  }
+
+  if (state.actionType === 'poop') {
+    const poopSizeDesc = tier === 'small' ? `승용차만 한 지름 ${poopDiamM}m짜리 똥이` : tier === 'mid' ? `아파트 한 동만 한 지름 ${poopDiamM}m짜리 똥이` : `산봉우리만 한 지름 ${poopDiamM}m짜리 똥이`;
+    citizens.push({
+      tag: '📱 실시간 커뮤니티 (접속 끊김)',
+      text: isM
+        ? `"야 다들 도망쳐 저 거대한 남자가 굵은 다리 벌리고 쪼그려 앉는다!! 엉덩이 높이만 ${fmtNum(phy.squatDropM)}m, 폭만 ${hipM}m는 돼 보이는데, 저 시커먼 틈 사이로 ${poopSizeDesc} 그대로 떨어지고 있어!! 피할 데가 없어— 땅이 흔들린다 으아악!!"`
+        : `"야 다들 도망쳐 저 거대한 여자가 허벅지 모으고 쪼그려 앉는다!! 엉덩이 높이만 ${fmtNum(phy.squatDropM)}m, 둥글고 거대한 엉덩이 폭만 ${hipM}m는 돼 보이는데, 저 틈 사이로 ${poopSizeDesc} 그대로 떨어지고 있어!! 피할 데가 없어— 땅이 흔들린다 으아악!!"`
+    });
+    citizens.push({
+      tag: '📻 현장 구조대 무전',
+      text: `"여기는 ${city.name}! ${gAdult}의 배설물 ${fmtMass(phy.poopKg)}이 직격했다! ${targetScaleObj}이 무게에 짓눌려 그대로 무너졌고, 지하 공간으로 시커먼 고형물이 쏟아져 들어가고 있다! 악취 때문에 숨을 쉴 수가— 컥, 쿨럭!!"`
+    });
+  } else if (state.actionType === 'pee') {
+    const floodFloor = tier === 'small' ? '3층 건물 창문까지' : tier === 'mid' ? '15층 건물 창문까지' : '초고층 빌딩 중턱까지';
+    citizens.push({
+      tag: '📱 실시간 커뮤니티 (접속 끊김)',
+      text: isM
+        ? `"고개 들어봐, ${state.giantName} 저 거대한 남자 다리 사이(${fmtNum(phy.standDropM)}m 높이)에서 굵은 노란 폭포가 터졌어!! 폭만 ${peeWidthM}m 넘는 뜨겁고 역한 오줌 줄기가 소방호스 백만 배 수압으로 쏟아지는데, ${floodFloor} 순식간에 물에 잠기고 있어! 차들이 장난감처럼 튕겨 날아간다 살려줘!!"`
+        : `"고개 들어봐, ${state.giantName} 저 거대한 여자 가랑이 사이(${fmtNum(phy.standDropM)}m 높이)에서 노란 폭포가 쏟아지고 있어!! 폭만 ${peeWidthM}m 넘는 뜨겁고 짠 오줌 물줄기가 사방으로 튀면서 내리꽂히는데, ${floodFloor} 순식간에 물에 잠기고 있어! 수압 때문에 차들이 장난감처럼 떠내려간다 살려줘!!"`
+    });
+    citizens.push({
+      tag: '📻 현장 구조대 무전',
+      text: `"긴급 지원 요청! ${fmtNum(phy.standDropM)}m 높이 ${isM ? '남성' : '여성'} 거인 하체에서 떨어지는 ${fmtMass(phy.peeKg)} 규모의 배뇨가 일대를 완전히 수몰시키고 있다! 물이 섭씨 37도라 뜨겁고 암모니아 냄새가 코를 찔러서 눈도 못 뜨겠다! 지하에 갇힌 시민들이— 치직..."`
+    });
+  } else if (state.actionType === 'stomp') {
+    const stompDesc = tier === 'small' ? '도로와 상가 건물을 통째로 밟고 지나갔다' : tier === 'mid' ? '사거리 여러 개와 빌딩 숲을 통째로 밟고 지나갔다' : '도시 구역 전체를 발자국 하나로 뭉개버렸다';
+    citizens.push({
+      tag: '📱 실시간 커뮤니티 (접속 끊김)',
+      text: isM
+        ? `"하늘을 봐!! ${footStr}m짜리 두껍고 거친 남자 발바닥이 우리 머리 위로 그대로 내려오고 있어!! 굵은 발가락 하나가 건물보다 크고, 발바닥 굳은살이랑 주름이 선명하게 보일 정도로 코앞까지 떨어졌는데 도망칠 데가 없어!! 땅이 꺼진다— 으아악!!"`
+        : `"하늘을 봐!! ${footStr}m짜리 거대하고 매끈한 여자 발바닥이 우리 머리 위로 그대로 내려오고 있어!! 발가락 하나가 건물보다 크고, 부드러운 발바닥 주름이랑 붉은 발뒤꿈치가 선명하게 보일 정도로 코앞까지 떨어졌는데 도망칠 데가 없어!! 땅이 꺼진다— 으아악!!"`
+    });
+    citizens.push({
+      tag: '📻 현장 구조대 무전',
+      text: `"여기는 ${city.name}! ${gAdult}의 발바닥이 ${stompDesc}! 아스팔트가 종이처럼 찢어졌고, 발가락 틈새에 끼여 있던 차량들이 흔적도 없이 뭉개졌다! 생존자 신호가 잡히지 않는다!!"`
+    });
+  } else if (state.actionType === 'sit') {
+    citizens.push({
+      tag: '📱 실시간 커뮤니티 (접속 끊김)',
+      text: isM
+        ? `"잠깐, 저 거대한 남자가 굵은 무릎을 굽힌다... 안 돼, 여기 위로 주저앉으려고 해!! 폭 ${hipM}m짜리 묵직한 엉덩이랑 근육질 허벅지 그림자가 일대를 덮어서 대낮인데도 밤처럼 깜깜해졌어!! 압력 때문에 유리창이 다 깨지고 있어!! 살려줘—"`
+        : `"잠깐, 저 거대한 여자가 무릎을 굽히고 치마 끝자락이 흔들린다... 안 돼, 여기 위로 주저앉으려고 해!! 폭 ${hipM}m짜리 둥글고 거대한 엉덩이 그림자가 일대를 덮어서 대낮인데도 밤처럼 깜깜해졌어!! 말랑하면서도 엄청난 허벅지 살이 건물 꼭대기를 눌러 부수고 있어!! 살려줘—"`
+    });
+    citizens.push({
+      tag: '📻 현장 구조대 무전',
+      text: `"긴급 보고! ${gAdult}이 ${city.name} 중심부에 완전히 주저앉았다! ${targetScaleObj}이 거인의 체중 ${fmtMass(phy.weightKg)}에 눌려 지반째 함몰됐고, 주변 건물들이 도미노처럼 무너지고 있다! 진입 자체가 불가능하다!!"`
+    });
+  } else if (state.actionType === 'eat') {
+    citizens.push({
+      tag: '📱 실시간 커뮤니티 (접속 끊김)',
+      text: isM
+        ? `"미친... 하늘 전체가 거대한 남자의 두꺼운 입술이랑 하얀 이빨로 변했어!! ${state.giantName}의 굵은 웃음소리에 고막이 터질 것 같고, 뜨거운 입김이 불어오면서 도로 위 사람들이랑 차들이 공중으로 빨려 올라가고 있어!! 내 친구도 혀 위로 떨어졌어— 살려줘!!"`
+        : `"미친... 하늘 전체가 거대한 여자의 붉은 입술이랑 하얀 이빨로 변했어!! ${state.giantName}의 비웃는 목소리가 천둥처럼 울리고, 달큰하고 뜨거운 입김이 불어오면서 도로 위 사람들이랑 차들이 공중으로 빨려 올라가고 있어!! 내 친구도 혀 위로 떨어졌어— 살려줘!!"`
+    });
+    citizens.push({
+      tag: '📻 현장 구조대 무전',
+      text: `"긴급 상황!! ${gAdult}이 ${city.name}의 ${targetScaleObj}을 통째로 뜯어서 입에 넣고 씹어 삼켰다! 땅이 통째로 파여 나갔고, 무전기에 비명 소리만 울리다가 전부 끊겼다! 이건 대응 자체가 불가능하다!!"`
+    });
+  } else {
+    citizens.push({
+      tag: '📱 실시간 커뮤니티 (접속 끊김)',
+      text: isM
+        ? `"저 ${fmtNum(state.heightM)}m짜리 남자가 엉덩이를 뒤로 빼고 배에 힘주는 게 땅에서도 다 보여!! 저 거대한 몸통에서 천둥 같은 굉음이 울리더니, ${targetScaleObj}을 통째로 집어삼킬 것 같은 누런 가스 벽이 시속 ${Math.round(180 + Math.sqrt(state.heightM) * 14 * state.intensity)}km로 밀려오고 있어!! 창문이 다 깨진다!!"`
+        : `"저 ${fmtNum(state.heightM)}m짜리 여자가 둥근 엉덩이를 슬쩍 내밀고 비웃는 게 땅에서도 다 보여!! 저 거대한 엉덩이 틈에서 엔진 터지는 것 같은 굉음이 울리더니, ${targetScaleObj}을 통째로 집어삼킬 것 같은 누런 가스 벽이 시속 ${Math.round(180 + Math.sqrt(state.heightM) * 14 * state.intensity)}km로 밀려오고 있어!! 창문이 다 깨진다!!"`
+    });
+    citizens.push({
+      tag: '📻 현장 구조대 무전',
+      text: `"전 대원 방독면 착용해!! ${hipM}m 폭의 ${isM ? '남성' : '여성'} 거인 엉덩이에서 뿜어져 나온 장내 가스가 골목마다 가득 찼다! 황화수소 농도 ${ppm}ppm 돌파, 숨 들이마신 시민들이 길바닥에 쓰러져서 피를 토하고 있어! 앞이 1m도 안 보인다!!"`
+    });
+  }
+
+  const wBox = document.getElementById('witnessBox');
+  const wList = document.getElementById('witnessList');
+  const stamped = citizens.map(c => ({
+    tag: `[${city.name} · ${fmtNum(state.heightM)}m] ${c.tag}`,
+    text: c.text
+  }));
+  state.witnessLogs = [...stamped, ...(state.witnessLogs || [])].slice(0, 60);
+  wBox.style.display = 'block';
+  document.getElementById('witnessCountTag').textContent = `누적 ${state.witnessLogs.length}개 · 아래로 스크롤`;
+  wList.innerHTML = state.witnessLogs.map(c =>
+    `<div style="background:#0f131c; border-left:3px solid #ec4899; padding:8px 10px; border-radius:6px;">
+      <div style="font-size:11px; font-weight:800; color:#f472b6; margin-bottom:3px;">${c.tag}</div>
+      <div>${c.text}</div>
+    </div>`
+  ).join('');
+
+  state.logs.unshift({
+    badge: badgeText,
+    city: `${city.name} (${fmtNum(state.heightM)}m)`,
+    totalDead,
+    summary: `파괴율 ${cityDestructPct.toFixed(1)}% · 직격 ${fmtNum(directDead)} / 2차 ${fmtNum(secondaryDead)}`,
+    time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+    narrative,
+    citizens
+  });
+  if (state.logs.length > 50) state.logs.pop();
+
+  state.scars = state.scars || [];
+  state.scars.push({
+    x: state.aimX,
+    y: state.aimY,
+    type: state.actionType,
+    r: Math.min(26, Math.max(5, Math.log10(state.heightM) * 4 * state.intensity))
+  });
+  if (state.scars.length > 60) state.scars.shift();
+
+  // 게이지 소모 (먹어버리기는 오히려 뱃속 압력 증가!)
+  if (state.actionType === 'eat') {
+    state.pressure = Math.min(100, state.pressure + 25);
+  } else {
+    state.pressure = Math.max(20, Math.round(state.pressure * 0.55));
+  }
+  currentDialogueIdx++;
+
+  playFx(state.actionType);
+  saveState();
+  updateUI();
+}
+
+// Event bindings
+document.getElementById('genderPresets').addEventListener('click', e => {
+  const btn = e.target.closest('.chip');
+  if (!btn) return;
+  state.gender = btn.dataset.gender;
+  document.querySelectorAll('#genderPresets .chip').forEach(c => c.classList.toggle('active', c.dataset.gender === state.gender));
+  const defName = GENDER_NAMES[state.gender][0];
+  state.giantName = defName;
+  document.getElementById('giantNameInput').value = defName;
+  renderNamePresets();
+  saveState();
+  updateUI();
+});
+
+document.getElementById('giantNameInput').addEventListener('input', e => {
+  state.giantName = e.target.value.trim() || '김지수';
+  document.querySelectorAll('#namePresets .chip').forEach(c => c.classList.toggle('active', c.dataset.name === state.giantName));
+  saveState();
+  updateDialogue();
+});
+
+document.getElementById('namePresets').addEventListener('click', e => {
+  const btn = e.target.closest('.chip');
+  if (!btn) return;
+  state.giantName = btn.dataset.name;
+  document.getElementById('giantNameInput').value = state.giantName;
+  document.querySelectorAll('#namePresets .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  saveState();
+  updateDialogue();
+});
+
+function setHeight(val) {
+  const h = Math.max(10, Math.min(100000, Number(val) || 300));
+  state.heightM = h;
+  document.getElementById('heightNumInput').value = h;
+  document.getElementById('heightSlider').value = Math.min(50000, h);
+  document.querySelectorAll('#heightPresets .chip').forEach(c => c.classList.toggle('active', Number(c.dataset.h) === h));
+  saveState();
+  updateUI();
+}
+
+document.getElementById('heightSlider').addEventListener('input', e => setHeight(e.target.value));
+document.getElementById('heightNumInput').addEventListener('change', e => setHeight(e.target.value));
+document.getElementById('heightPresets').addEventListener('click', e => {
+  const btn = e.target.closest('.chip');
+  if (btn) setHeight(btn.dataset.h);
+});
+
+document.getElementById('countrySelect').addEventListener('change', e => {
+  state.countryId = e.target.value;
+  const c = getAllCountries().find(x => x.id === state.countryId);
+  if (c && c.cities[0]) {
+    state.cityId = c.cities[0].id;
+    state.aimX = c.cities[0].x || 400;
+    state.aimY = c.cities[0].y || 200;
+  }
+  saveState();
+  updateUI();
+});
+
+document.getElementById('citySelect').addEventListener('change', e => {
+  state.cityId = e.target.value;
+  const { city } = getCurrentTarget();
+  state.aimX = city.x || 400;
+  state.aimY = city.y || 200;
+  saveState();
+  updateUI();
+});
+
+document.getElementById('addCustomTargetBtn').addEventListener('click', () => {
+  const cname = document.getElementById('customCountryName').value.trim();
+  const ctname = document.getElementById('customCityName').value.trim();
+  const popMan = Math.max(1, Number(document.getElementById('customCityPop').value) || 300);
+  if (!cname || !ctname) return;
+
+  const cid = 'custom_c_' + Date.now();
+  const ctid = 'custom_ct_' + Date.now();
+  state.customCountries.push({
+    id: cid,
+    name: '📍 ' + cname,
+    cities: [{ id: ctid, name: ctname, pop: popMan * 10000, density: '사용자 지정 구역', x: state.aimX, y: state.aimY }]
+  });
+  state.countryId = cid;
+  state.cityId = ctid;
+  document.getElementById('customCountryName').value = '';
+  document.getElementById('customCityName').value = '';
+  saveState();
+  updateUI();
+});
+
+document.getElementById('radarBox').addEventListener('click', e => {
+  if (e.target.closest('.map-controls')) return;
+  const svg = document.getElementById('radarSvg');
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX;
+  pt.y = e.clientY;
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return;
+  const loc = pt.matrixTransform(ctm.inverse());
+  const z = state.mapZoom || 1;
+  let wx = loc.x;
+  let wy = loc.y;
+  if (z > 1) {
+    const tx = 400 - state.aimX * z;
+    const ty = 200 - state.aimY * z;
+    wx = (loc.x - tx) / z;
+    wy = (loc.y - ty) / z;
+  }
+  state.aimX = Math.max(10, Math.min(790, Math.round(wx)));
+  state.aimY = Math.max(10, Math.min(390, Math.round(wy)));
+
+  // 클릭한 좌표에서 가장 가까운 도시 자동 선택
+  let bestDist = Infinity;
+  let bestC = null;
+  let bestCt = null;
+  getAllCountries().forEach(c => {
+    c.cities.forEach(ct => {
+      const dx = (ct.x || 400) - state.aimX;
+      const dy = (ct.y || 200) - state.aimY;
+      const d = dx * dx + dy * dy;
+      if (d < bestDist) { bestDist = d; bestC = c; bestCt = ct; }
+    });
+  });
+  if (bestC && bestCt) {
+    state.countryId = bestC.id;
+    state.cityId = bestCt.id;
+  }
+  state.zoneIdx = Math.floor((state.aimX / 800) * ZONES.length) % ZONES.length;
+  saveState();
+  updateUI();
+});
+
+document.getElementById('zoomInBtn').addEventListener('click', () => {
+  state.mapZoom = Math.min(4, (state.mapZoom || 1) + 0.75);
+  saveState();
+  updateUI();
+});
+document.getElementById('zoomOutBtn').addEventListener('click', () => {
+  state.mapZoom = Math.max(1, (state.mapZoom || 1) - 0.75);
+  saveState();
+  updateUI();
+});
+document.getElementById('zoomResetBtn').addEventListener('click', () => {
+  state.mapZoom = 1;
+  saveState();
+  updateUI();
+});
+
+document.getElementById('actionTabs').addEventListener('click', e => {
+  const btn = e.target.closest('.act-tab');
+  if (!btn) return;
+  state.actionType = btn.dataset.type;
+  document.querySelectorAll('.act-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  saveState();
+  updateUI();
+});
+
+const EAT_QUOTES = {
+  '도로 위 자동차와 버스': [
+    (n, h, c) => `"야 ${c} 도로 위에 기어가는 장난감 차들 좀 봐. 손가락으로 집어서 입에 넣으면 바삭바삭할 것 같네? 안에 탄 벌레들째로 씹어 먹어줄게."`,
+    (n, h, c) => `"버스 타고 도망치면 뭐 해? 내 ${fmtNum(h)}m짜리 손아귀엔 그냥 땅콩 한 알 크기인데. 통째로 입에 털어 넣고 어금니로 깨물어버려야지."`,
+    (n, h, c) => `"신호등 앞에 줄 서 있는 차들, 꼬치에 꽂힌 과자 같아서 한 번에 싹 쓸어 입에 넣어줄게."`,
+    (n, h, c) => `"클랙슨 울려봤자 내 입안에선 그냥 바삭한 소리밖에 안 나. 씹을 때마다 안에서 톡톡 터지는 게 재밌네."`,
+    (n, h, c) => `"운전석에서 벌벌 떨고 있는 거 다 보여. 차 문 뜯어서 안에 있는 놈부터 혀로 꺼내 먹을까?"`
+  ],
+  '아파트·빌딩 통째로': [
+    (n, h, c) => `"${c} 아파트 한 동 뜯어내니까 안에 바퀴벌레들이 우르르 떨어지네? 이대로 입에 털어 넣으면 바삭한 과자 같겠다."`,
+    (n, h, c) => `"너희가 평생 빚내서 산 빌딩이 내 한입거리 간식이네. 철골이랑 콘크리트째로 씹어서 뱃속에 넣어줄게."`,
+    (n, h, c) => `"창문마다 불 켜진 빌딩이 꼭 케이크 같네? 꼭대기 층부터 한 입씩 베어 먹어 줄게."`,
+    (n, h, c) => `"엘리베이터 타고 내려가면 살 것 같아? 내가 이 건물 통째로 입안에 털어 넣을 건데."`,
+    (n, h, c) => `"아파트 단지 하나 통째로 뽑아서 씹어 먹으니까 배가 좀 차네. 다음엔 어느 동 먹어볼까?"`
+  ],
+  '도망치는 시민 한 움큼': [
+    (n, h, c) => `"바닥에서 흩어져 도망치는 꼴이 너무 귀엽고 하찮네. 손바닥으로 싹 쓸어 담아 입에 넣고 혀로 굴리다가 꿀꺽 삼켜줄게."`,
+    (n, h, c) => `"살려달라고 끽끽대 봤자 내 혀 위에 올라오면 침에 젖어서 소리도 안 들려. 내 뱃속에서 똥으로 변할 준비나 해."`,
+    (n, h, c) => `"서로 밀치고 넘어지면서 도망치는 거 봐. 그래봤자 내 손가락 두 개 사이에서 빠져나갈 수 있을 것 같아?"`,
+    (n, h, c) => `"손바닥 위에 올려놓고 보니까 진짜 먼지 같네. 후 불어서 입안으로 날려버려야지."`,
+    (n, h, c) => `"한 움큼 집어서 씹지도 않고 삼켜줄게. 내 위장 속에서 녹아서 흔적도 없이 사라져 봐."`
+  ],
+  '지하철 열차 한 칸': [
+    (n, h, c) => `"땅 파고 기어들어간 지하철 열차, 손가락으로 쏙 뽑아 올렸어! 소시지처럼 통째로 입에 물고 깨물어 터뜨려 줄게."`,
+    (n, h, c) => `"열차 안에 꽉 찬 벌레들아, 지금부터 내 목구멍을 타고 위장으로 가는 급행열차 출발한다?"`,
+    (n, h, c) => `"지하철역 지붕 뜯어내고 열차 한 통 꺼내니까 안에서 비명 소리가 들리네? 너무 바삭해 보여서 참을 수가 없다."`,
+    (n, h, c) => `"출근길 만원 지하철이라 꽉 차 있어서 먹기 좋네. 한 번에 수백 명씩 꿀꺽 삼켜줄게."`,
+    (n, h, c) => `"철길째로 뽑아서 면치기하듯 후루룩 빨아들여 볼까? 꼴좋다, 인간들아."`
+  ],
+  '항구 화물선·유조선': [
+    (n, h, c) => `"바다 위에서 둥둥 떠다니는 배들, 꼭 수프 위 크루통 같네. 손으로 건져서 기름이랑 같이 꿀꺽 삼켜버려야지."`,
+    (n, h, c) => `"${fmtNum(h)}m 거인 입속에선 유조선도 그냥 짭짤한 젤리 한 조각이야. 뱃속에서 소화 잘 되겠네."`,
+    (n, h, c) => `"선원들이 갑판에서 소리 지르는 거 보니까 너무 웃기네. 뱃속에 들어가서도 그렇게 떠들어 봐."`,
+    (n, h, c) => `"화물선이랑 컨테이너 통째로 씹어 먹으니까 딱딱한 게 꽤 씹는 맛이 있네?"`,
+    (n, h, c) => `"항구째로 혀로 핥아서 삼켜줄게. 바닷물이랑 같이 꿀꺽 넘어가면 끝이지 뭐."`
+  ]
+};
+
+document.getElementById('foodBtns').addEventListener('click', e => {
+  const btn = e.target.closest('.chip');
+  if (!btn) return;
+  const { country, city } = getCurrentTarget();
+  state.pressure = Math.min(100, state.pressure + Number(btn.dataset.p));
+  state.toxicity = Math.min(100, state.toxicity + Number(btn.dataset.t));
+
+  const scale = Math.max(0.4, Math.pow(state.heightM / 100, 0.9));
+  const eatenDead = Math.max(5, Math.round(Number(btn.dataset.kill || 500) * scale));
+  state.cityDamage[city.id] = Math.min(city.pop, (state.cityDamage[city.id] || 0) + eatenDead);
+  state.deadTotal += eatenDead;
+  state.hope = Math.max(0, state.hope - 1.5);
+
+  const eatLabel = btn.dataset.eat || '구조물';
+  const qList = EAT_QUOTES[eatLabel] || EAT_QUOTES['도망치는 시민 한 움큼'];
+  const qText = qList[Math.floor(Math.random() * qList.length)](state.giantName, state.heightM, city.name);
+  const isM = state.gender === 'male';
+  const gWord = isM ? '남자' : '여자';
+
+  document.getElementById('tickerText').textContent = `[속보] ${state.giantName}(${fmtNum(state.heightM)}m)이 ${country.name} ${city.name}의 ${eatLabel}을 집어삼켜 ${fmtNum(eatenDead)}명 사망!`;
+  document.getElementById('dialogueQuote').textContent = qText;
+  document.getElementById('reportTimeTag').textContent = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('reportMeta').innerHTML = `
+    <span class="report-badge" style="background:#be185d">🍽️ 도시 포식</span>
+    <span>타겟: <b>${country.name} ${city.name}</b></span>
+    <span>거인: <b>${state.giantName} (${fmtNum(state.heightM)}m)</b></span>`;
+  document.getElementById('reportNums').style.display = 'grid';
+  document.getElementById('rnDirect').textContent = fmtNum(eatenDead) + '명';
+  document.getElementById('rnSecondary').textContent = '0명';
+  document.getElementById('rnInjured').textContent = fmtNum(Math.round(eatenDead * 0.2)) + '명';
+  const pct = Math.min(100, ((state.cityDamage[city.id] || 0) / city.pop) * 100);
+  document.getElementById('rnDestruct').textContent = pct.toFixed(1) + '%';
+  document.getElementById('reportBody').textContent = `💬 ${state.giantName} (${fmtNum(state.heightM)}m): ${qText}\n\n■ 현장 포식 상황\n${fmtNum(state.heightM)}m의 거대한 ${gWord} 거인이 허리를 숙여 ${city.name}의 ${eatLabel}을(를) 그대로 집어 들어 입안으로 털어 넣었습니다. 뱃속 압력과 독성이 급격히 상승하며 ${fmtNum(eatenDead)}명이 즉사했습니다.`;
+
+  const eatCitizen = {
+    tag: `[${city.name} · ${fmtNum(state.heightM)}m] 📱 현장 목격자`,
+    text: `"미친!! 저 거대한 ${gWord} 거인이 갑자기 허리를 숙이더니 ${eatLabel}을(를) 손으로 뜯어서 입에 넣고 씹어 삼켰어!! 뱃속에서 꾸르륵거리는 소리가 땅까지 울린다 살려줘!!"`
+  };
+  state.witnessLogs = [eatCitizen, ...(state.witnessLogs || [])].slice(0, 60);
+  document.getElementById('witnessBox').style.display = 'block';
+  document.getElementById('witnessCountTag').textContent = `누적 ${state.witnessLogs.length}개 · 아래로 스크롤`;
+  document.getElementById('witnessList').innerHTML = state.witnessLogs.map(c =>
+    `<div style="background:#0f131c; border-left:3px solid #ec4899; padding:8px 10px; border-radius:6px;">
+      <div style="font-size:11px; font-weight:800; color:#f472b6; margin-bottom:3px;">${c.tag}</div>
+      <div>${c.text}</div>
+    </div>`
+  ).join('');
+
+  state.logs.unshift({
+    badge: '🍽️ 포식',
+    city: `${city.name} (${fmtNum(state.heightM)}m)`,
+    totalDead: eatenDead,
+    summary: `${eatLabel} 집어삼킴 · 뱃속 압력 +${btn.dataset.p}%`,
+    time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+    narrative: document.getElementById('reportBody').textContent,
+    citizens: [eatCitizen]
+  });
+  if (state.logs.length > 50) state.logs.pop();
+
+  saveState();
+  updateUI();
+});
+
+document.getElementById('intensityChips').addEventListener('click', e => {
+  const btn = e.target.closest('.chip');
+  if (!btn) return;
+  state.intensity = Number(btn.dataset.int);
+  document.querySelectorAll('#intensityChips .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  saveState();
+  updateUI();
+});
+
+document.getElementById('rerollDialogueBtn').addEventListener('click', () => {
+  currentDialogueIdx++;
+  updateDialogue();
+});
+
+document.getElementById('execActionBtn').addEventListener('click', () => executeAction(false));
+
+let warnTimer = null;
+document.getElementById('warnBtn').addEventListener('click', () => {
+  const btn = document.getElementById('warnBtn');
+  if (warnTimer) {
+    clearInterval(warnTimer);
+    warnTimer = null;
+    btn.classList.remove('counting');
+    btn.textContent = '📢 예고(5초)';
+    return;
+  }
+  let sec = 5;
+  btn.classList.add('counting');
+  btn.textContent = `⏳ ${sec}초...`;
+  document.getElementById('tickerText').textContent = `[긴급경보] ${state.giantName}(${fmtNum(state.heightM)}m)이 행동 직전 경고를 날렸습니다! 시민들은 즉시 대피하십시오!`;
+  warnTimer = setInterval(() => {
+    sec--;
+    if (sec <= 0) {
+      clearInterval(warnTimer);
+      warnTimer = null;
+      btn.classList.remove('counting');
+      btn.textContent = '📢 예고(5초)';
+      executeAction(true);
+    } else {
+      btn.textContent = `⏳ ${sec}초...`;
+    }
+  }, 1000);
+});
+
+document.getElementById('resetWorldBtn').addEventListener('click', () => {
+  state.deadTotal = 0;
+  state.airPollution = 0;
+  state.hope = 85;
+  state.cityDamage = {};
+  state.scars = [];
+  state.logs = [];
+  document.getElementById('fxLayer').innerHTML = '';
+  document.getElementById('reportNums').style.display = 'none';
+  document.getElementById('witnessBox').style.display = 'none';
+  document.getElementById('reportBody').textContent = '새로운 지구가 복구되었습니다. 다시 거인의 크기와 타겟을 정해 실행해 보세요.';
+  document.getElementById('tickerText').textContent = '평행 우주의 새 지구가 로드되었습니다. 현재 대기 및 인구 정상.';
+  saveState();
+  updateUI();
+});
+
+// 초기 렌더링
+document.querySelectorAll('#genderPresets .chip').forEach(c => c.classList.toggle('active', c.dataset.gender === state.gender));
+renderNamePresets();
+document.getElementById('giantNameInput').value = state.giantName;
+document.getElementById('heightNumInput').value = state.heightM;
+document.getElementById('heightSlider').value = Math.min(50000, state.heightM);
+document.querySelectorAll('.act-tab').forEach(t => t.classList.toggle('active', t.dataset.type === state.actionType));
+document.getElementById('crosshair').setAttribute('transform', `translate(${state.aimX}, ${state.aimY})`);
+document.getElementById('radarZoneLabel').textContent = ZONES[state.zoneIdx].name;
+updateUI();
+</script>
+</body>
+</html>
