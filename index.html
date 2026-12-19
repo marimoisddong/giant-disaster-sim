@@ -1240,6 +1240,10 @@
           <div id="actionTabAfterSpeaker" style="font-size:11.5px; font-weight:800; color:#a5b4fc; margin-bottom:4px;">💬 거인의 행동 후 한마디</div>
           <div id="actionTabAfterBody" style="font-size:13px; color:#e0e7ff; font-weight:700; line-height:1.55;">아직 행동 전이야 — 아래 버튼을 누르면 행동 후 한마디가 여기에 떠!</div>
         </div>
+        <div id="actionTabPovBox" style="margin-top:8px; padding:10px 12px; border-radius:10px; background:rgba(157,23,77,0.12); border:1px solid rgba(244,114,182,0.35);">
+          <div style="font-size:11.5px; font-weight:800; color:#f472b6; margin-bottom:4px;">👁️ 직격 지점 1인칭 피해자 시점</div>
+          <div id="actionTabPovBody" style="font-size:12.5px; color:#fce7f3; line-height:1.65; white-space:pre-line;">행동 버튼을 누르면 피해자(설정 탭에서 이름·위치 변경 가능)의 1인칭 시점이 여기에 자세히 떠!</div>
+        </div>
       </div>
 
       <!-- 강도 선택: 버튼 위 한 줄 바 -->
@@ -3267,6 +3271,9 @@ function executeAction(warned, chargeMult = 1.0) {
     : (isMNow ? '굳은살과 깊은 주름, 땀방울이 박힌 두꺼운 맨발바닥' : '부드럽고 길쭉한 맨발바닥, 발가락 사이 땀과 붉은 발뒤꿈치');
 
   // 1인칭 피해자 시점 (최후의 3초) 생성
+  const vName = (state.victimName || '').trim();
+  const vSpot = state.victimSpot || '🏢 빌딩 옥상';
+  const duoTag = state.duoMode ? ` (파트너 ${state.partnerName} 합동)` : '';
   let povText = '';
   if (isWatch) {
     povText = state.heightM >= 100000000
@@ -3298,20 +3305,30 @@ function executeAction(warned, chargeMult = 1.0) {
   } else if (isPlanet) {
     povText = `하늘이 아닌 우주 전체를 꽉 채운 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 신체가 지구를 품에 안듯 덮쳤다. ${city.name}를 넘어 대륙판과 태평양 전체가 거인의 신체 부위와 배설물 아래 한꺼번에 깔려 들며, 지각이 갈라지고 전 세계에서 수십억 명이 동시에 빛을 잃었다.`;
   } else if (state.actionType === 'poop') {
-    povText = `고개를 꺾어 하늘을 올려다보자, 구름과 빌딩을 통째로 가린 ${state.giantName}(${fmtNum(state.heightM)}m)의 ${hipDesc}가 시야를 꽉 채웠다. 지상 ${fmtNum(phy.squatDropM)}m 위 허벅지 사이로 어둡고 거대한 괄약근이 천천히 벌어지며 뜨거운 김과 함께 지독한 장내 열기가 얼굴에 덮쳐왔다. 위에서 내려다보는 거인의 비웃음 소리가 고막을 울리는 찰나, 굵고 검갈색의 거대한 똥 덩어리가 정확히 내 머리 위를 향해 떨어져 내리며 시야가 순식간에 암흑과 악취에 잠겼다.`;
+    povText = `${vSpot} 난간에 서서 고개를 꺾어 하늘을 올려다보자, 구름과 빌딩을 통째로 가린 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 ${hipDesc}가 시야를 꽉 채웠다. ` +
+      `지상 ${fmtNum(phy.squatDropM)}m 위 허벅지 사이로 어둡고 거대한 괄약근과 항문 주름이 천천히 벌어지며, 뜨거운 김과 함께 숨이 턱 막히는 지독한 장내 열기가 ${vSpot}까지 훅 덮쳐왔다. ` +
+      `위에서 내려다보는 거인의 목소리가 천둥처럼 고막을 울리는 찰나, 뱃속 깊은 곳에서 꾸르륵거리는 굉음과 함께 검갈색의 거대하고 진득한 똥 덩어리가 정확히 내 머리 위를 향해 떨어져 내렸다. ` +
+      `피할 틈도 없이 낙하 충격풍에 몸이 바닥으로 내동댕이쳐졌고, 뜨끈하고 묵직한 배설물이 주변 건물과 내 몸을 통째로 덮어버리며 시야가 순식간에 암흑과 악취에 잠겼다.`;
   } else if (state.actionType === 'pee') {
-    povText = `건물 옥상에서 올려다본 하늘에는 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 하체가 우뚝 서 있었다. 지상 ${fmtNum(phy.standDropM)}m 상공의 요도구에서 시뻘건 노란빛 거품 줄기가 뿜어져 나오는 순간, 37도의 뜨겁고 짠내 나는 급류가 천둥소리와 함께 빌딩 유리창을 깨고 밀려들었다. 숨 쉴 틈도 없이 거대한 오줌 홍수에 휩쓸리며, 거인의 체취와 지린내 속에서 발버둥 치는 것밖에 할 수 없었다.`;
+    povText = `${vSpot}에서 올려다본 하늘에는 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 하체가 우뚝 서 있었다. ` +
+      `지상 ${fmtNum(phy.standDropM)}m 상공의 요도구가 열리며 시뻘건 노란빛 거품 줄기가 뿜어져 나오는 순간, 37도의 뜨겁고 짠내 나는 급류가 천둥소리와 함께 ${vSpot} 유리창과 구조물을 박살 내며 밀려들었다. ` +
+      `거인의 체온이 그대로 실린 오줌 방울 하나하나가 어른 몸통만 해서 몸을 가눌 수조차 없었고, 거품과 짙은 지린내가 코와 입을 꽉 채우는 가운데 거대한 노란 홍수에 속수무책으로 휩쓸려 내려갔다.`;
   } else if (state.actionType === 'fart') {
-    povText = `하늘 위에서 ${state.giantName}(${fmtNum(state.heightM)}m)의 엉덩이 살이 부르르 떨리는 게 보였다. 곧바로 방공호 사이렌보다 큰 저음의 진동이 대지를 흔들며, 항문에서 뿜어져 나온 뜨겁고 역한 독가스 열풍이 빌딩 사이 골목을 모래폭풍처럼 들이닥쳤다. 숨을 들이마시자마자 눈과 목이 타들어 가듯 매워지며, 주변 사람들이 한꺼번에 도로 위로 쓰러졌다.`;
+    povText = `하늘 위에서 ${state.giantName}(${fmtNum(state.heightM)}m)의 엉덩이 살이 부르르 떨리는 게 보였다. ` +
+      `곧바로 방공호 사이렌보다 큰 저음의 진동이 ${vSpot} 바닥을 흔들며, 항문에서 뿜어져 나온 뜨겁고 역한 독가스 열풍이 빌딩 사이 골목을 모래폭풍처럼 들이닥쳤다. ` +
+      `거인의 엉덩이 골에서 날아온 뜨거운 바람에 창문이 산산조각 나고, 숨을 들이마시자마자 눈과 목이 타들어 가듯 매워지며 주변 사람들과 함께 그대로 도로 위로 고꾸라졌다.`;
   } else if (state.actionType === 'stomp') {
     const fwDetail = state.footWear === 'stocking'
-      ? `축축하게 땀에 젖은 ${isMNow ? '양말' : '스타킹'} 천 너머로 거인의 발가락 윤곽과 짙은 발 냄새가 공기를 꽉 채웠다.`
+      ? `축축하게 땀에 젖은 ${isMNow ? '양말' : '스타킹'} 천 너머로 거인의 발가락 윤곽과 짙은 발 냄새가 ${vSpot} 공기를 꽉 채웠다.`
       : state.footWear === 'shoe'
       ? `산더미만 한 신발 밑창의 홈 사이에 먼지처럼 낀 잔해들이 떨어져 내리며 지면을 짓눌렀다.`
       : `맨발바닥의 깊은 주름과 발가락 사이로 맺힌 땀방울, 살결의 무늬까지 선명하게 보일 만큼 거대한 발이 눈앞까지 내려왔다.`;
-    povText = `태양이 갑자기 사라져 위를 보니, ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 발바닥(${phy.footM.toFixed(1)}m)이 하늘 전체를 뒤덮은 채 내려오고 있었다. ${fwDetail} 거인이 발가락을 살짝 까딱거리자 주변 차량들이 폭풍에 날리듯 튕겨 나갔고, 발뒤꿈치가 내 머리 위 아스팔트를 향해 내려꽂히는 마지막 1초 동안 숨 막히는 체취와 압력이 온몸을 집어삼켰다.`;
+    povText = `태양이 갑자기 사라져 위를 보니, ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 발바닥(${phy.footM.toFixed(1)}m)이 하늘 전체를 뒤덮은 채 ${vSpot} 위로 내려오고 있었다. ` +
+      `${fwDetail} 거인이 발가락을 살짝 까딱거리자 주변 차량들이 폭풍에 날리듯 튕겨 나갔고, 발뒤꿈치가 내 머리 위를 향해 내려꽂히는 마지막 1초 동안 숨 막히는 체취와 압력이 온몸을 집어삼키며 시야가 새까맣게 찌그러졌다.`;
   } else if (state.actionType === 'sit') {
-    povText = `${state.giantName}(${fmtNum(state.heightM)}m)이 무릎을 굽히자, 거대한 ${hipDesc}가 산맥처럼 시야 전체를 집어삼켰다. 빛이 완전히 차단되면서 따뜻하고 축축한 거인의 살결과 엉덩이 골 특유의 짙은 체취가 좁은 틈새로 밀려들었다. 건물이 종잇장처럼 찌그러지는 소리 속에서 거대한 살덩어리의 무게가 전신을 짓누르며 꼼짝없이 깔려 들어갔다.`;
+    povText = `${state.giantName}(${fmtNum(state.heightM)}m)이 무릎을 굽히자, 거대한 ${hipDesc}가 산맥처럼 ${vSpot} 시야 전체를 집어삼켰다. ` +
+      `빛이 완전히 차단되면서 37도의 따뜻하고 축축한 거인의 살결과 엉덩이 골 특유의 짙은 체취가 좁은 틈새로 밀려들었다. ` +
+      `철근과 콘크리트가 종잇장처럼 찌그러지는 비명 소리 속에서, 거대한 엉덩이 살덩어리가 푹신하지만 피할 수 없는 무게로 전신을 짓누르며 어둠 속으로 깔려 들어갔다.`;
   } else {
     povText = `거대한 손가락 끝이 빌딩 벽면을 뜯어내더니 내 몸을 종이 인형처럼 집어 올렸다. 정신을 차려보니 ${state.giantName}(${fmtNum(state.heightM)}m)의 숨결이 태풍처럼 불어오는 거대한 입술 바로 앞이었다. 붉고 축축한 혀의 돌기와 하얀 어금니, 어두운 목젖이 눈앞에 펼쳐지더니 뜨거운 침과 함께 입안으로 던져졌고, 거인의 웃음소리 너머로 삼켜지는 소리만 울려 퍼졌다.`;
   }
@@ -3567,9 +3584,6 @@ function executeAction(warned, chargeMult = 1.0) {
     });
   }
 
-  const vName = (state.victimName || '').trim();
-  const vSpot = state.victimSpot || '🏢 빌딩 옥상';
-  const duoTag = state.duoMode ? ` (파트너 ${state.partnerName} 합동)` : '';
   if (povText && !isCosmic && !isPlanet) {
     const vIntro = vName ? `[${vName}의 시점 · ${vSpot}${duoTag}] ` : `[${vSpot}${duoTag}] `;
     povText = vIntro + povText;
@@ -3592,6 +3606,7 @@ function executeAction(warned, chargeMult = 1.0) {
     if (povText) {
       povBox.style.display = 'block';
       document.getElementById('povBody').textContent = povText;
+      document.getElementById('actionTabPovBody').textContent = povText;
     } else {
       povBox.style.display = 'none';
     }
@@ -4020,7 +4035,9 @@ document.getElementById('foodBtns').addEventListener('click', e => {
     povBox.style.display = 'none';
   } else {
     povBox.style.display = 'block';
-    document.getElementById('povBody').textContent = `거대한 ${gWord} 손끝이 ${eatLabel}을(를) 통째로 집어 올리더니 ${state.giantName}(${fmtNum(state.heightM)}m)의 숨결이 불어오는 입술 바로 앞으로 가져갔다. 붉고 축축한 혀의 돌기와 하얀 어금니가 시야를 가득 채우는 순간, 뜨거운 침과 함께 입안으로 던져져 한입에 삼켜졌다.`;
+    const eatPov = `[${(state.victimName || '').trim() ? state.victimName.trim() + '의 시점 · ' : ''}${state.victimSpot || '🏢 빌딩 옥상'}] 거대한 ${gWord} 손끝이 ${eatLabel}을(를) 통째로 집어 올리더니 ${state.giantName}(${fmtNum(state.heightM)}m)의 숨결이 불어오는 입술 바로 앞으로 가져갔다. 붉고 축축한 혀의 돌기와 하얀 어금니가 시야를 가득 채우는 순간, 뜨거운 침과 함께 입안으로 던져져 혀끝에 굴려지다가 목젖 너머 어둠 속으로 한입에 삼켜졌다.`;
+    document.getElementById('povBody').textContent = eatPov;
+    document.getElementById('actionTabPovBody').textContent = eatPov;
   }
   document.getElementById('reportTimeTag').textContent = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   document.getElementById('reportMeta').innerHTML = `
@@ -4204,6 +4221,7 @@ document.getElementById('resetWorldBtn').addEventListener('click', () => {
   document.getElementById('afterQuoteBox').style.display = 'none';
   document.getElementById('actionTabAfterSpeaker').textContent = '💬 거인의 행동 후 한마디';
   document.getElementById('actionTabAfterBody').textContent = '아직 행동 전이야 — 아래 버튼을 누르면 행동 후 한마디가 여기에 떠!';
+  document.getElementById('actionTabPovBody').textContent = '행동 버튼을 누르면 피해자(설정 탭에서 이름·위치 변경 가능)의 1인칭 시점이 여기에 자세히 떠!';
   document.getElementById('povBox').style.display = 'none';
   document.getElementById('witnessBox').style.display = 'none';
   document.getElementById('reportBody').textContent = '';
