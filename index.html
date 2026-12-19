@@ -461,6 +461,7 @@
   .exec-btn.fart { background: linear-gradient(135deg, #4d7c0f, #3f6212); box-shadow: 0 4px 16px var(--fart-glow); }
   .exec-btn.stomp { background: linear-gradient(135deg, #dc2626, #991b1b); box-shadow: 0 4px 16px rgba(220, 38, 38, 0.35); }
   .exec-btn.sit { background: linear-gradient(135deg, #db2777, #9d174d); box-shadow: 0 4px 16px rgba(219, 39, 119, 0.35); }
+  .exec-btn.stash { background: linear-gradient(135deg, #ec4899, #be185d); box-shadow: 0 4px 16px rgba(236, 72, 153, 0.35); }
   .exec-btn.eat { background: linear-gradient(135deg, #9333ea, #6b21a8); box-shadow: 0 4px 16px rgba(147, 51, 234, 0.35); }
 
   .warn-btn {
@@ -1175,6 +1176,10 @@
         <button class="act-tab" type="button" data-type="sit">
           <span>🍑 깔아뭉개기</span>
           <span class="small">체중 전체 압착</span>
+        </button>
+        <button class="act-tab" type="button" data-type="stash">
+          <span>🩲 속옷 안에 넣기</span>
+          <span class="small">빌딩·사람 포획</span>
         </button>
         <button class="act-tab" type="button" data-type="watch">
           <span>👀 구경하기</span>
@@ -2908,6 +2913,24 @@ const FINE_SCALE_AFTER = {
 
 function pickAfterDialogue(actionType, cityName) {
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  if (actionType === 'stash') {
+    const uw = getUnderWearMeta(state.underWear);
+    const uwName = state.underWear === 'none' ? '겉옷 안쪽' : uw.name;
+    if (state.attitude === 'shy') return pick([
+      `"으앙, ${uwName} 안에서 빌딩 모서리가 콕콕 찔러서 간지럽고 너무 부끄러워요… 거기 계신 분들 제발 가만히 있어 주세요…!"`,
+      `"걸을 때마다 ${uwName} 안쪽에서 사람들이 흔들리는 게 느껴져서 심장이 터질 것 같아요… 미안해요…!"`
+    ]);
+    if (state.attitude === 'urgent') return pick([
+      `"아, ${uwName} 안에 넣어둔 게 걸을 때마다 자꾸 흔들리네… 일단 급한 대로 데리고 다니자!"`
+    ]);
+    if (state.attitude === 'bored') return pick([
+      `"${uwName} 안쪽이 좀 묵직해졌네. 장난감 주머니 생긴 셈 치지 뭐."`
+    ]);
+    return pick([
+      `"내 ${uwName} 안에 갇힌 ${cityName} 빌딩이랑 인간들 꼴 좀 봐. 따뜻하고 축축한 내 체취 속에서 영원히 못 나올 줄 알아."`,
+      `"한 걸음 걸을 때마다 ${uwName} 천이랑 내 살결 사이에 끼여서 비명 지르는 느낌 꽤 재밌는데?"`
+    ]);
+  }
   if (state.heightM >= 100000000) {
     if (state.attitude === 'shy') return pick([
       `"어떡해… 태양계 한복판에서 이런 일이 벌어졌는데 제 몸이 너무 커서 수습할 방법이 없어요… 정말 죄송해요…"`,
@@ -3246,6 +3269,26 @@ const HUGE_BY_ATT = {
 
 function updateDialogue() {
   const { city } = getCurrentTarget();
+  if (state.actionType === 'stash') {
+    const uw = getUnderWearMeta(state.underWear);
+    const uwName = state.underWear === 'none' ? '겉옷 허리춤·주머니 안쪽' : uw.name;
+    let q = '';
+    if (state.attitude === 'shy') {
+      q = `"저, 저기… ${city.name} 빌딩이랑 사람들을 내 ${uwName} 안에 넣어버리다니 너무 부끄러운데… 떨어지지 않게 잠깐만 거기 얌전히 있어 주세요…!"`;
+    } else if (state.attitude === 'urgent') {
+      q = `"아 몰라, 손에 잡히는 대로 ${uwName} 안에 다 쑤셔 박아 두고 빨리 움직여야겠어!! 안에서 움직이지 마!!"`;
+    } else if (state.attitude === 'bored') {
+      q = `"하암… 들고 다니기 귀찮으니까 그냥 ${uwName} 안에 대충 꽂아 넣고 걸어갈까. 안에서 땀 좀 배겠네."`;
+    } else {
+      q = `"${city.name}에서 제일 큰 빌딩이랑 인간들 통째로 뽑아서 내 ${uwName} 안에 쏙 집어넣어 줄까? 내가 한 걸음 걸을 때마다 내 체온이랑 땀 냄새에 갇혀서 발버둥 쳐 봐."`;
+    }
+    if (state.duoMode) q += getPartnerLine('before', 'stash', city.name);
+    const gIcon = state.gender === 'male' ? '👨' : '👩';
+    const attMap = { dom: '😈 지배자', urgent: '🥵 급함', bored: '🥱 무관심', shy: '🥺 소심함' };
+    document.getElementById('dialogueSpeaker').textContent = `${gIcon} ${state.giantName} (${fmtNum(state.heightM)}m · ${attMap[state.attitude] || '😈 지배자'})의 행동 전 한마디`;
+    document.getElementById('dialogueQuote').textContent = q;
+    return;
+  }
   const tier = getSizeTier(state.heightM);
   const group = DIALOGUES[state.actionType] || DIALOGUES.poop;
   const baseList = group[tier] || group.mid;
@@ -3515,6 +3558,7 @@ function updateUI(opts = {}) {
     fart: '💨 지금 바로 방귀 폭발!',
     stomp: '🦶 지금 바로 발로 짓밟기!',
     sit: '🍑 지금 바로 깔아뭉개기!',
+    stash: '🩲 지금 바로 속옷 안에 넣기!',
     eat: '👄 지금 바로 먹어버리기!',
     watch: '👀 가만히 내려다보기!'
   };
@@ -3797,7 +3841,7 @@ function executeAction(warned, chargeMult = 1.0) {
 
   let narrative = `💬 ${state.giantName} (${fmtNum(state.heightM)}m): ${usedDialogue}\n\n`;
   let tickerMsg = '';
-  const badgeMap = { poop:'💩 똥 투하', pee:'💦 오줌 홍수', fart:'💨 방귀 폭발', stomp:'🦶 발로 짓밟기', sit:'🍑 깔아뭉개기', eat:'👄 먹어버리기', watch:'👀 구경하기' };
+  const badgeMap = { poop:'💩 똥 투하', pee:'💦 오줌 홍수', fart:'💨 방귀 폭발', stomp:'🦶 발로 짓밟기', sit:'🍑 깔아뭉개기', stash:'🩲 속옷 안에 넣기', eat:'👄 먹어버리기', watch:'👀 구경하기' };
   let badgeText = badgeMap[state.actionType] || '💥 생체 재난';
 
   const isMNow = state.gender === 'male';
@@ -3876,6 +3920,12 @@ function executeAction(warned, chargeMult = 1.0) {
       sit: `우주에서 내려앉은 ${state.giantName}(${fmtNum(state.heightM)}m)의 ${hipDesc}가 지구 북반구 전체를 품에 안듯 깔아뭉개며 지구의 자전축까지 흔들어버렸다. 대륙들이 거인의 살결 아래 종잇장처럼 가라앉았다.`
     };
     povText = planetActionMap[state.actionType] || planetActionMap.poop;
+  } else if (state.actionType === 'stash') {
+    const uwTxt = state.underWear === 'none' ? '노팬티 상태라 거인의 바지·치마 안쪽 맨살 틈' : `${uwMeta.name} 고무줄을 젖히고 안쪽`;
+    povText = pickRand([
+      `${vSpot}에서 ${vProp}을 붙잡고 있던 순간, ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 손이 건물째로 우리를 통째로 뽑아 올렸다. 하늘 높이 끌려 올라가더니 거인의 ${uwTxt}으로 쏙 떨어져 들어갔고, ${uwMeta.sit}과 37도의 후끈한 체온·짙은 땀 냄새에 갇힌 채 거인이 한 걸음 걸을 때마다 거대한 살결과 천 사이에서 사방으로 흔들리며 깔려 들어갔다.`,
+      `갑자기 빌딩 전체가 뿌리째 뽑혀 하늘로 들려 올라갔다. 비명이 채 끝나기도 전에 ${state.giantName}(${fmtNum(state.heightM)}m)이 ${uwTxt}을 살짝 벌려 우리를 안쪽으로 밀어 넣었고, 빛 한 줄기 들어오지 않는 눅눅하고 뜨거운 속옷 주머니 속에서 거인의 숨소리와 심장 소리가 천둥처럼 울려 퍼졌다.`
+    ]);
   } else if (isHuge && state.heightM <= 8000 && state.actionType === 'poop') {
     povText = pickRand([
       `${vSpot}에서 ${vProp}을 붙잡고 위를 올려다보니, 구름층에 허리가 걸린 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 ${hipDesc}가 하늘을 꽉 채우고 있었다. 지상 ${fmtNum(phy.squatDropM)}m 상공에서 괄약근이 열리며 산봉우리만 한 배설물이 구름을 뚫고 떨어져 내려 ${vSpot}과 도시 구역을 통째로 덮어버렸다.`,
@@ -3995,6 +4045,12 @@ function executeAction(warned, chargeMult = 1.0) {
       `발바닥이 ${city.name} 한복판을 향해 떨어지며 강한 하강 기류가 불어닥쳤고, 지면을 강타한 순간 진도 ${mag}의 인공 지진과 함께 발바닥 아래 ${targetScaleObj}들이 1초도 버티지 못하고 수직으로 압축 붕괴했습니다.\n\n` +
       `■ 잔혹 피해 상세\n` +
       `발바닥 피부 주름과 발가락 틈새에 끼인 차량·인파 ${fmtNum(directDead)}명이 거대한 체중과 땀기에 짓눌려 즉사·압사했습니다. 발뒤꿈치가 닿은 지점에서는 지반이 깊게 함몰되면서 지하 구조물이 무너져 내렸고, 잔해 속에 갇힌 ${fmtNum(secondaryDead)}명이 2차 붕괴로 목숨을 잃었습니다.`;
+  } else if (state.actionType === 'stash') {
+    badgeText = '🩲 속옷 안에 넣기';
+    tickerMsg = `[긴급속보] ${country.name} ${city.name} 도심 빌딩·시민, ${fmtNum(state.heightM)}m 거인 ${state.giantName}의 ${state.underWear === 'none' ? '의복 안쪽' : uwMeta.name} 안에 통째로 포획돼…`;
+    narrative += `■ 속옷 안 포획 · 보관 상세 (${zone.name})\n` +
+      `${state.giantName}(${fmtNum(state.heightM)}m)이 ${city.name}의 주요 ${targetScaleObj}과 시민들을 통째로 뜯어 올려 자신의 ${state.underWear === 'none' ? '겉옷 안쪽 맨살 틈' : uwMeta.name + ' 안쪽'}에 집어넣었습니다. ` +
+      `거인이 걸음을 옮길 때마다 37도의 체온과 땀 습기, 거대한 살결의 마찰력에 의해 갇힌 구조물들이 차례로 찌그러지며 ${fmtNum(directDead)}명이 압사·질식했고, ${fmtNum(secondaryDead)}명이 내부 붕괴로 매몰되었습니다.`;
   } else if (state.actionType === 'sit') {
     badgeText = '🍑 깔아뭉개기';
     const hipW = Math.round(state.heightM * 0.22);
@@ -4133,6 +4189,15 @@ function executeAction(warned, chargeMult = 1.0) {
     citizens.push({
       tag: '📻 현장 구조대 무전',
       text: `"여기는 ${city.name}! ${gAdult}의 발바닥이 ${stompDesc}! 아스팔트가 종이처럼 찢어졌고, 발바닥 땀기에 달라붙어 발가락 틈새에 끼여 있던 차량들이 흔적도 없이 뭉개졌다! 생존자 신호가 잡히지 않는다!!"`
+    });
+  } else if (state.actionType === 'stash') {
+    citizens.push({
+      tag: '📱 실시간 커뮤니티 (접속 끊김)',
+      text: `"미친... 방금 우리 옆 30층짜리 빌딩이 통째로 뽑히더니 ${state.giantName}의 ${state.underWear === 'none' ? '치마·바지' : uwMeta.name} 안으로 쏙 들어가 버렸어!! 안쪽에서 사람들이 폰 불빛 흔드는 거 같은데 거인이 한 걸음 걸을 때마다 천이 팽팽하게 당겨지면서 비명 소리도 안 들려!!"`
+    });
+    citizens.push({
+      tag: '📻 현장 구조대 무전',
+      text: `"긴급! 도심 랜드마크와 차량 다수가 거인의 ${state.underWear === 'none' ? '의복 내부' : uwMeta.name + ' 안쪽'}으로 포획됐다! 갇힌 시민들이 37도 고온 다습한 체취 속에 고립되어 있어 외부 접근이 불가능하다!!"`
     });
   } else if (state.actionType === 'sit') {
     citizens.push({
