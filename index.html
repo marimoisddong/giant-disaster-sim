@@ -377,6 +377,7 @@
   .act-tab.active[data-type="stomp"] { border-color: #ef4444; background: rgba(239, 68, 68, 0.2); }
   .act-tab.active[data-type="sit"] { border-color: #ec4899; background: rgba(236, 72, 153, 0.2); }
   .act-tab.active[data-type="eat"] { border-color: #a855f7; background: rgba(168, 85, 247, 0.22); }
+  .act-tab.active[data-type="watch"] { border-color: #38bdf8; background: rgba(56, 189, 248, 0.2); }
   .act-tab span.small { font-size: 10px; color: var(--muted); font-weight: 600; }
 
   .gauge-box {
@@ -1086,6 +1087,10 @@
           <span>👄 먹어버리기</span>
           <span class="small">통째로 삼키기</span>
         </button>
+        <button class="act-tab" type="button" data-type="watch">
+          <span>👀 구경하기</span>
+          <span class="small">숨결·시선 공포</span>
+        </button>
       </div>
 
       <!-- 얇은 프로그레스 바: 압력 · 독성 -->
@@ -1734,6 +1739,24 @@ const DIALOGUES = {
   }
 };
 
+DIALOGUES.watch = {
+  small: [
+    (n, h, c) => `"어머, ${c} 도로 위에서 다들 바퀴벌레처럼 흩어지네? 아직 밟지도 않았는데 왜 저렇게 호들갑이야."`,
+    (n, h, c) => `"손가락 끝으로 툭 건드리기 전에 좀 구경이나 하자. 저기 아파트 옥상에서 나 쳐다보는 애, 다리 풀려서 주저앉았네?"`,
+    (n, h, c) => `"하아— 하고 숨만 내쉬어도 가로수가 휘청거리네. 너희 진짜 장난감처럼 귀엽다."`
+  ],
+  mid: [
+    (n, h, c) => `"허리 숙여서 ${c} 빌딩숲 좀 들여다볼까. 내 눈동자 하나가 너희 백화점보다 큰데, 눈 마주치니까 다들 비명 지르네?"`,
+    (n, h, c) => `"아직 아무것도 안 했어. 그냥 턱 괴고 너희가 도망가는 꼴 구경하는 중이야. 뭘 먼저 할지 고민되네."`,
+    (n, h, c) => `"콧바람만 불어도 차들이 밀려나는데, 내가 진짜 밟거나 싸면 어쩌려고 저렇게 꾸물거릴까."`
+  ],
+  huge: [
+    (n, h, c) => `"구름 아래서 개미 떼처럼 바글거리는 거 봐. ${c} 전체가 내 시야 한 켠에 다 들어가네."`,
+    (n, h, c) => `"내가 숨 한 번 들이마시면 태풍이고, 내쉬면 폭풍이야. 그냥 쳐다만 보고 있는데도 도시 전체가 마비됐네?"`,
+    (n, h, c) => `"아직 안 건드릴게, 실컷 도망쳐 봐. 어차피 내 발바닥 그늘 밖으로도 못 나가는 벌레들인데 뭐."`
+  ]
+};
+
 let currentDialogueIdx = 0;
 
 function getSizeTier(h) {
@@ -1778,6 +1801,10 @@ const EXTRA_ATTITUDE_DIALOGUES = {
     eat: [
       (n, h, c) => `"손가락 끝에 먼지처럼 묻은 애들 봐. 내 혀끝으로 슥 핥아 넘기면 씹을 것도 없이 목구멍으로 직행이네? 뱃속으로 들어가서 내 똥이나 돼."`,
       (n, h, c) => `"입 벌리고 숨 한 번 들이마셔 볼까? 너희 건물째로 내 침에 젖어서 어금니 사이에 껴 버릴 텐데, 발버둥 쳐 봤자 혀에 쓸려 삼켜질 뿐이야."`
+    ],
+    watch: [
+      (n, h, c) => `"도망치는 꼴이 꽤 재밌네? 아직 손도 안 댔는데 내 시선 하나에 다들 얼어붙어서 울고불고 난리야."`,
+      (n, h, c) => `"내 거대한 얼굴이 하늘 꽉 채우니까 이제야 내가 누군지 알겠지? 어떤 걸로 끝내줄지 천천히 골라 볼게."`
     ]
   },
   urgent: {
@@ -1800,6 +1827,9 @@ const EXTRA_ATTITUDE_DIALOGUES = {
     ],
     eat: [
       (n, h, c) => `"배고파서 눈 돌아갈 것 같아… 거기 기어 다니는 것들 한 움큼 집어서 입에 털어 넣어야겠다. 아작아작 씹어 삼키면 좀 낫겠지."`
+    ],
+    watch: [
+      (n, h, c) => `"하아… 지금 당장 싸고 싶은데 어디다 싸야 제일 잘 보이나 위치 좀 고르는 중이야. 밑에서 떨고 있는 거 다 보여."`
     ]
   },
   bored: {
@@ -1821,6 +1851,9 @@ const EXTRA_ATTITUDE_DIALOGUES = {
     ],
     eat: [
       (n, h, c) => `"심심한데 간식이나 집어 먹을까. 손끝에 잡히는 대로 입에 넣으면 젤리처럼 씹히는 게 꽤 괜찮네."`
+    ],
+    watch: [
+      (n, h, c) => `"하암… 딱히 할 거 없어서 ${c} 애들 기어 다니는 거나 멍하니 구경 중. 밟을까 말까 귀찮네."`
     ]
   }
 };
@@ -1868,6 +1901,10 @@ const PLANET_DIALOGUES = {
     (n, h, c) => `"대륙 하나 떼어내서 혀 위에 올려놓으니까 사람들이 개미 떼처럼 기어 다니며 발버둥 치네. 침으로 싹 훑어 삼켜버릴까."`,
     (n, h, c) => `"지구 반죽 뜯어먹는 느낌이야. 마그마까지 씹어 삼키면 뱃속에서 소화돼서 내 똥으로 나오겠네."`,
     (n, h, c) => `"바닷물 채로 입에 들이부었더니 짭짤한 수프 같네. 고래고 사람이고 어금니 사이에서 다 으스러져."`
+  ],
+  watch: [
+    (n, h, c) => `"어항 들여다보듯 지구 구경하는 중이야. 80억 마리가 조그만 구슬 위에서 바글거리는 게 신기하네."`,
+    (n, h, c) => `"내 눈동자 하나에 지구 반쪽이 비치네? 콧바람 한 번 불면 구름이 싹 걷힐 텐데 가만히 보기만 해 줄게."`
   ]
 };
 
@@ -1915,6 +1952,10 @@ const COSMIC_DIALOGUES = {
     (n, h, c) => `"태양계 행성들 샐러드처럼 한 움큼 집어서 입에 털어 넣었어. 지구는 제일 작고 촉촉해서 혀끝에 닿자마자 녹아 없어졌네."`,
     (n, h, c) => `"입술 살짝 핥았는데 공전하던 지구랑 달이 한꺼번에 침에 휩쓸려 뱃속으로 들어왔네? 어차피 내 위산에 0.1초 만에 녹을 먼지들이야."`,
     (n, h, c) => `"지구 통째로 삼키고 트림 한 번 했더니 끝났네. 인류 80억이 내 식도 지나가는 느낌조차 안 나."`
+  ],
+  watch: [
+    (n, h, c) => `"어디 보자… 손바닥 위에 올린 이 작은 파란 먼지 알갱이가 지구 맞지? 눈 찌푸려야 겨우 보이네."`,
+    (n, h, c) => `"태양계 어항 속 먼지 구경 중이야. 숨만 크게 쉬어도 공전 궤도가 흔들릴 텐데, 잠깐 살려둘까?"`
   ]
 };
 
@@ -2084,7 +2125,8 @@ function updateUI() {
     fart: '💨 지금 바로 방귀 폭발!',
     stomp: '🦶 지금 바로 발로 짓밟기!',
     sit: '🍑 지금 바로 깔아뭉개기!',
-    eat: '👄 지금 바로 먹어버리기!'
+    eat: '👄 지금 바로 먹어버리기!',
+    watch: '👀 가만히 내려다보기!'
   };
   execBtn.textContent = btnLabels[state.actionType] || '실행!';
 
@@ -2274,10 +2316,14 @@ function executeAction(warned) {
 
   let directDead = 0;
   let secondaryDead = 0;
-  const isCosmic = state.heightM >= 100000000;
-  const isPlanet = state.heightM >= 1000000 && !isCosmic;
+  const isWatch = state.actionType === 'watch';
+  const isCosmic = !isWatch && state.heightM >= 100000000;
+  const isPlanet = !isWatch && state.heightM >= 1000000 && !isCosmic;
 
-  if (isCosmic) {
+  if (isWatch) {
+    directDead = 0;
+    secondaryDead = 0;
+  } else if (isCosmic) {
     // 태양계 크기: 지구가 먼지 알갱이 수준 -> 지구 전체 생존 인류 즉시 전멸!
     const worldRemain = Math.max(0, WORLD_INIT - state.deadTotal);
     directDead = Math.round(worldRemain * 0.85);
@@ -2335,7 +2381,7 @@ function executeAction(warned) {
 
   let narrative = `💬 ${state.giantName} (${fmtNum(state.heightM)}m): ${usedDialogue}\n\n`;
   let tickerMsg = '';
-  const badgeMap = { poop:'💩 똥 투하', pee:'💦 오줌 홍수', fart:'💨 방귀 폭발', stomp:'🦶 발로 짓밟기', sit:'🍑 깔아뭉개기', eat:'👄 먹어버리기' };
+  const badgeMap = { poop:'💩 똥 투하', pee:'💦 오줌 홍수', fart:'💨 방귀 폭발', stomp:'🦶 발로 짓밟기', sit:'🍑 깔아뭉개기', eat:'👄 먹어버리기', watch:'👀 구경하기' };
   let badgeText = badgeMap[state.actionType] || '💥 생체 재난';
 
   const isMNow = state.gender === 'male';
@@ -2349,7 +2395,17 @@ function executeAction(warned) {
 
   // 1인칭 피해자 시점 (최후의 3초) 생성
   let povText = '';
-  if (isCosmic) {
+  if (isWatch) {
+    povText = state.heightM >= 100000000
+      ? `밤하늘 별빛이 한순간에 사라지더니, 태양계 전체를 감쌀 만큼 거대한 ${state.giantName}(${fmtNum(state.heightM)}m)의 두 눈동자가 어둠 속에서 지구를 내려다보고 있었다. 숨결 한 번에 구름과 바다가 일렁이며, 언제 손끝에 집혀 사라질지 모른다는 원초적 공포가 온 인류를 얼어붙게 만들었다.`
+      : state.heightM >= 1000000
+      ? `지평선 너머로 거대한 얼굴이 떠오르더니 ${state.giantName}(${fmtNum(state.heightM)}m)의 눈동자가 지구 반쪽을 비추며 가만히 내려다보고 있었다. 거인의 콧바람이 불어올 때마다 대륙 전체에 돌풍이 몰아쳤고, 모두가 다음 행동을 기다리며 숨을 죽였다.`
+      : `갑자기 하늘이 어두워져 고개를 드니, ${state.giantName}(${fmtNum(state.heightM)}m)이 허리를 숙여 ${city.name} 바로 위에서 우리를 가만히 내려다보고 있었다. 빌딩보다 큰 눈동자와 속눈썹이 움직일 때마다 거대한 그림자가 도시를 훑고 지나갔고, 거인의 따뜻한 숨결이 돌풍처럼 불어와 다리가 풀릴 정도의 압도감이 몰려왔다.`;
+    narrative += `■ 거인 관측 · 시선 공포 보고 (${zone.name})\n` +
+      `${heightCompare} 아직 물리적 파괴나 배설 없이 ${city.name} 일대를 내려다보며 반응을 구경하고 있습니다. ` +
+      `거인의 거대한 눈동자와 얼굴 윤곽이 하늘을 뒤덮었고, 숨을 내쉴 때마다 도심 전역에 시속 ${Math.min(180, Math.round(40 + Math.sqrt(state.heightM) * 3))}km의 돌풍이 불어 교통이 마비되고 시민들이 대피소로 몰리고 있습니다. (직접 사상자 0명)`;
+    tickerMsg = `[긴급경보] ${country.name} ${city.name} 상공, ${fmtNum(state.heightM)}m 거인 ${state.giantName} 초근접 관측 중… 숨결 돌풍에 도심 마비 (사상자 0명)`;
+  } else if (isCosmic) {
     const cosmicActionMap = {
       eat: `태양계 자체를 뒤덮은 ${state.giantName}(${fmtNum(state.heightM)}m)의 손가락 지문 틈새에 지구 전체가 먼지 알갱이처럼 끼어 들려 올라갔다. 하늘 전체가 거인의 붉은 입술과 침으로 뒤덮이더니, 달과 지구가 통째로 혀끝에 올려져 굴려지다가 어금니 사이에서 한입에 삼켜지며 인류 역사가 1초 만에 끝났다.`,
       poop: `우주 망원경에 잡힌 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 엉덩이와 항문이 태양계 절반을 가렸다. 지구보다 수만 배 거대한 똥 덩어리가 행성 공전 궤도를 향해 쏟아지자, 푸른 지구 전체가 검갈색 배설물 한가운데 먼지처럼 박혀 버리며 지각과 대기가 순식간에 증발했다.`,
@@ -2385,8 +2441,8 @@ function executeAction(warned) {
     povText = `거대한 손가락 끝이 빌딩 벽면을 뜯어내더니 내 몸을 종이 인형처럼 집어 올렸다. 정신을 차려보니 ${state.giantName}(${fmtNum(state.heightM)}m)의 숨결이 태풍처럼 불어오는 거대한 입술 바로 앞이었다. 붉고 축축한 혀의 돌기와 하얀 어금니, 어두운 목젖이 눈앞에 펼쳐지더니 뜨거운 침과 함께 입안으로 던져졌고, 거인의 웃음소리 너머로 삼켜지는 소리만 울려 퍼졌다.`;
   }
 
-  if (isCosmic) {
-    // 우주급은 위에서 narrative/tickerMsg/povText 완성됨
+  if (isCosmic || isWatch) {
+    // 우주급은 위에서, 구경하기도 위에서 완성됨
   } else if (state.actionType === 'poop') {
     badgeText = '💩 똥 투하';
     const massStr = fmtMass(phy.poopKg);
@@ -2456,7 +2512,7 @@ function executeAction(warned) {
 
   document.getElementById('tickerText').textContent = tickerMsg;
   document.getElementById('reportTimeTag').textContent = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  const badgeBgMap = { poop: '#8d5524', pee: '#ca8a04', fart: '#4d7c0f', stomp: '#dc2626', sit: '#db2777', eat: '#9333ea' };
+  const badgeBgMap = { poop: '#8d5524', pee: '#ca8a04', fart: '#4d7c0f', stomp: '#dc2626', sit: '#db2777', eat: '#9333ea', watch: '#0284c7' };
   document.getElementById('reportMeta').innerHTML = `
     <span class="report-badge" style="background:${badgeBgMap[state.actionType] || '#8d5524'}">${badgeText}</span>
     <span>타겟: <b>${country.name} ${city.name}</b></span>
@@ -2562,6 +2618,17 @@ function executeAction(warned) {
       tag: '📻 현장 구조대 무전',
       text: `"긴급 상황!! ${gAdult}이 ${city.name}의 ${targetScaleObj}을 통째로 뜯어서 입에 넣고 거대한 이빨로 씹어 삼켰다! 혀에 휩쓸려 땅이 통째로 파여 나갔고, 무전기에 침 튀는 소리랑 비명만 울리다가 전부 끊겼다! 이건 대응 자체가 불가능하다!!"`
     });
+  } else if (state.actionType === 'watch') {
+    citizens.push({
+      tag: '📱 실시간 커뮤니티 (접속 폭주)',
+      text: isM
+        ? `"야 지금 다들 하늘 올려다봐... ${state.giantName}(${fmtNum(state.heightM)}m)이 허리 숙여서 우리 쪽 빤히 내려다보고 있어!! 눈동자 하나가 빌딩만 하고 숨 한 번 내쉴 때마다 뜨거운 돌풍이 불어서 사람들이 길바닥에 주저앉아 우는 중이야... 언제 밟히거나 깔릴지 몰라서 숨이 안 쉬어져!!"`
+        : `"야 지금 다들 하늘 올려다봐... ${state.giantName}(${fmtNum(state.heightM)}m)이 턱 괴고 우리 쪽 가만히 내려다보고 있어!! 거대한 속눈썹이랑 눈동자가 움직일 때마다 도시 전체가 그림자에 잠기고, 숨결만 불어오는데도 다리가 풀려서 못 뛰겠어... 우리 보고 웃고 있는 거 같아 소름 돋아!!"`
+    });
+    citizens.push({
+      tag: '📻 현장 구조대 무전',
+      text: `"여기는 ${city.name}! 아직 직접 타격은 없으나 거인이 시선을 고정한 채 초근접 관측 중이다! 숨결 돌풍으로 도심 교통이 마비됐고, 시민들이 공황 상태에 빠졌다. 제발 자극하지 말고 대기하라!!"`
+    });
   } else {
     citizens.push({
       tag: '📱 실시간 커뮤니티 (접속 끊김)',
@@ -2633,9 +2700,11 @@ function executeAction(warned) {
   });
   if (state.scars.length > 60) state.scars.shift();
 
-  // 게이지 소모 (먹어버리기는 오히려 뱃속 압력 증가!)
+  // 게이지 소모 (먹어버리기는 오히려 뱃속 압력 증가, 구경하기는 게이지 유지!)
   if (state.actionType === 'eat') {
     state.pressure = Math.min(100, state.pressure + 25);
+  } else if (state.actionType === 'watch') {
+    // 구경하기는 압력·독성을 소모하지 않음
   } else {
     state.pressure = Math.max(20, Math.round(state.pressure * 0.55));
   }
