@@ -827,6 +827,7 @@
   .radar-hint { font-size: 10.5px; }
 
   .report-card { scroll-margin-top: 120px; }
+  .chip:disabled { opacity: 0.3; cursor: not-allowed; filter: grayscale(0.85); pointer-events: none; }
 </style>
 </head>
 <body>
@@ -1106,13 +1107,15 @@
       </div>
 
       <div class="food-block">
-        <div class="food-label">도시에서 집어먹기 (뱃속 압력↑ · 사망자 즉시 증가)</div>
+        <div class="food-label">도시·행성 집어먹기 (거인 키에 맞는 메뉴만 활성화 · 뱃속 압력↑)</div>
         <div class="chip-row" id="foodBtns">
-          <button class="chip" type="button" data-p="12" data-t="8" data-kill="350" data-eat="도로 위 자동차와 버스">🚗 자동차 집어먹기</button>
-          <button class="chip" type="button" data-p="22" data-t="14" data-kill="2500" data-eat="아파트·빌딩 통째로">🏢 건물 뜯어먹기</button>
-          <button class="chip" type="button" data-p="18" data-t="20" data-kill="1200" data-eat="도망치는 시민 한 움큼">👥 사람 집어먹기</button>
-          <button class="chip" type="button" data-p="28" data-t="22" data-kill="4000" data-eat="지하철 열차 한 칸">🚇 지하철 삼키기</button>
-          <button class="chip" type="button" data-p="32" data-t="28" data-kill="1800" data-eat="항구 화물선·유조선">🚢 배 씹어먹기</button>
+          <button class="chip" type="button" data-min="10" data-max="999999" data-p="18" data-t="20" data-kill="1200" data-eat="도망치는 시민 한 움큼">👥 사람 집어먹기</button>
+          <button class="chip" type="button" data-min="10" data-max="999999" data-p="12" data-t="8" data-kill="350" data-eat="도로 위 자동차와 버스">🚗 자동차 집어먹기</button>
+          <button class="chip" type="button" data-min="36" data-max="999999" data-p="22" data-t="14" data-kill="2500" data-eat="아파트·빌딩 통째로">🏢 건물 뜯어먹기</button>
+          <button class="chip" type="button" data-min="80" data-max="999999" data-p="28" data-t="22" data-kill="4000" data-eat="지하철 열차 한 칸">🚇 지하철 삼키기</button>
+          <button class="chip" type="button" data-min="100" data-max="999999" data-p="32" data-t="28" data-kill="1800" data-eat="항구 화물선·유조선">🚢 배 씹어먹기</button>
+          <button class="chip" type="button" data-min="1501" data-max="99999999" data-p="45" data-t="35" data-kill="500000" data-eat="도시 통째로">🏙️ 도시 통째로 먹기</button>
+          <button class="chip" type="button" data-min="1000000" data-max="100000000000000" data-p="100" data-t="100" data-kill="8266066589" data-eat="지구 행성 통째로">🌍 지구 통째로 먹기</button>
         </div>
       </div>
 
@@ -2097,6 +2100,11 @@ function updateUI() {
   const phy = getPhysics();
   document.querySelectorAll('#attitudePresets .chip').forEach(c => c.classList.toggle('active', c.dataset.att === state.attitude));
   document.querySelectorAll('#footPresets .chip').forEach(c => c.classList.toggle('active', c.dataset.foot === state.footWear));
+  document.querySelectorAll('#foodBtns .chip').forEach(c => {
+    const min = Number(c.dataset.min || 0);
+    const max = Number(c.dataset.max || 1e15);
+    c.disabled = !(state.heightM >= min && state.heightM <= max);
+  });
   document.getElementById('scaleDescTag').textContent = getScaleLabel(state.heightM);
   document.getElementById('phyWeight').textContent = fmtMass(phy.weightKg);
   document.getElementById('phyFoot').textContent = phy.footM.toFixed(1) + ' m';
@@ -2992,24 +3000,52 @@ const EAT_QUOTES = {
     (n, h, c) => `"선원들이 갑판에서 소리 지르는 거 보니까 너무 웃기네. 뱃속에 들어가서도 그렇게 떠들어 봐."`,
     (n, h, c) => `"화물선이랑 컨테이너 통째로 씹어 먹으니까 딱딱한 게 꽤 씹는 맛이 있네?"`,
     (n, h, c) => `"항구째로 혀로 핥아서 삼켜줄게. 바닷물이랑 같이 꿀꺽 넘어가면 끝이지 뭐."`
+  ],
+  '도시 통째로': [
+    (n, h, c) => `"${c} 지반째로 손바닥에 퍼 올려서 한입에 털어 넣었어. 빌딩 수천 채가 내 어금니 사이에서 모래처럼 바삭거리네."`,
+    (n, h, c) => `"도시 하나 통째로 혀 위에 올려놓고 굴리다가 꿀꺽 삼켰어. 수백만 명이 내 식도 타고 내려가는 기분 꽤 묵직하네?"`,
+    (n, h, c) => `"고층 빌딩이랑 지하철역까지 지반째 뜯어서 씹어 먹었어. 뱃속에서 도시 하나가 통째로 소화되는 중이야."`
+  ],
+  '지구 행성 통째로': [
+    (n, h, c) => `"푸른 지구 구슬을 손끝에 올려놓고 입 안으로 쏙 넣었어. 혀끝에서 한 번 굴리다가 80억 명째로 꿀꺽 삼켜버렸네."`,
+    (n, h, c) => `"입 벌리고 숨 한 번 들이마셨더니 지구가 달이랑 같이 내 입속으로 들어왔네? 씹을 것도 없이 삼켰으니 내 뱃속에서 영원히 녹아라."`,
+    (n, h, c) => `"지구 한 알 다 먹어버렸네. 인류 역사 수천 년이 내 위산 속에서 1초 만에 끝났어."`
   ]
 };
 
 document.getElementById('foodBtns').addEventListener('click', e => {
   const btn = e.target.closest('.chip');
-  if (!btn) return;
+  if (!btn || btn.disabled) return;
+  if (state.deadTotal >= WORLD_INIT) {
+    document.getElementById('tickerText').textContent = '지구 인류 전멸 상태 · 생존자 0명 (상단 세계 초기화를 누르세요)';
+    document.getElementById('witnessBox').style.display = 'none';
+    return;
+  }
   const { country, city } = getCurrentTarget();
   state.pressure = Math.min(100, state.pressure + Number(btn.dataset.p));
   state.toxicity = Math.min(100, state.toxicity + Number(btn.dataset.t));
 
-  const eatenDead = state.heightM <= 35
-    ? Math.max(1, Math.round((state.heightM / 10) * 2))
-    : Math.max(5, Math.round(Number(btn.dataset.kill || 500) * Math.max(0.4, Math.pow(state.heightM / 100, 0.9))));
-  state.cityDamage[city.id] = Math.min(city.pop, (state.cityDamage[city.id] || 0) + eatenDead);
-  state.deadTotal += eatenDead;
-  state.hope = Math.max(0, state.hope - 1.5);
-
   const eatLabel = btn.dataset.eat || '구조물';
+  let eatenDead = 0;
+  if (eatLabel === '지구 행성 통째로') {
+    eatenDead = Math.max(0, WORLD_INIT - state.deadTotal);
+    getAllCountries().forEach(cn => cn.cities.forEach(ct => { state.cityDamage[ct.id] = ct.pop; }));
+    state.deadTotal = WORLD_INIT;
+    state.hope = 0;
+  } else if (eatLabel === '도시 통째로') {
+    const remainCity = Math.max(0, city.pop - (state.cityDamage[city.id] || 0));
+    eatenDead = remainCity > 0 ? remainCity : Math.round(city.pop * 0.5);
+    state.cityDamage[city.id] = city.pop;
+    state.deadTotal = Math.min(WORLD_INIT, state.deadTotal + eatenDead);
+    state.hope = Math.max(0, state.hope - 15);
+  } else {
+    eatenDead = state.heightM <= 35
+      ? Math.max(1, Math.round((state.heightM / 10) * 2))
+      : Math.max(5, Math.round(Number(btn.dataset.kill || 500) * Math.max(0.4, Math.pow(state.heightM / 100, 0.9))));
+    state.cityDamage[city.id] = Math.min(city.pop, (state.cityDamage[city.id] || 0) + eatenDead);
+    state.deadTotal = Math.min(WORLD_INIT, state.deadTotal + eatenDead);
+    state.hope = Math.max(0, state.hope - 1.5);
+  }
   const qList = EAT_QUOTES[eatLabel] || EAT_QUOTES['도망치는 시민 한 움큼'];
   const qText = qList[Math.floor(Math.random() * qList.length)](state.giantName, state.heightM, city.name);
   const isM = state.gender === 'male';
