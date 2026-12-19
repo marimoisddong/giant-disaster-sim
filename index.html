@@ -828,6 +828,44 @@
 
   .report-card { scroll-margin-top: 120px; }
   .chip:disabled { opacity: 0.3; cursor: not-allowed; filter: grayscale(0.85); pointer-events: none; }
+@keyframes holdShake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-2px, 1px); }
+  50% { transform: translate(2px, -1px); }
+  75% { transform: translate(-1px, -2px); }
+}
+.hold-shake { animation: holdShake 0.12s infinite; }
+.visual-card {
+  background: linear-gradient(135deg, #121728 0%, #1a1326 100%);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.visual-grid {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+.body-stat-row { display:flex; flex-direction:column; gap:5px; }
+.body-stat-top { display:flex; justify-content:space-between; font-size:11px; color:#cbd5e1; font-weight:700; }
+.hold-charge-wrap {
+  margin-top: 8px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  height: 10px;
+  overflow: hidden;
+  display: none;
+}
+.hold-charge-wrap.active { display: block; }
+.hold-charge-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f59e0b, #ef4444, #ec4899);
+  transition: width 0.04s linear;
+}
 </style>
 </head>
 <body>
@@ -942,6 +980,42 @@
         <div class="phy-item"><div class="k">발 길이</div><div class="v" id="phyFoot">21.4 m</div></div>
         <div class="phy-item"><div class="k">1회 배변량</div><div class="v" id="phyPoop">328.7 톤</div></div>
         <div class="phy-item"><div class="k">1회 배뇨량</div><div class="v" id="phyPee">422.6 톤</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>👥 2인 합동 티키타카 · 👁️ 피해자 커스텀</span></div>
+      <div style="font-size:12px; font-weight:700; color:#94a3b8; margin-bottom:5px;">거인 인원수</div>
+      <div class="chip-row" id="duoModeBtns" style="margin-bottom:10px;">
+        <button class="chip active" type="button" data-duo="0">🧍 1명 단독</button>
+        <button class="chip" type="button" data-duo="1">👥 2명 합동 티키타카!</button>
+      </div>
+      <div id="duoPanel" style="display:none; background:#111726; border:1px solid #334155; border-radius:10px; padding:10px; margin-bottom:10px;">
+        <div class="row" style="margin-bottom:8px;">
+          <input type="text" id="partnerNameInput" value="강채린" placeholder="파트너 거인 이름" style="flex:1; min-width:100px;">
+          <div class="chip-row" id="partnerGenderBtns">
+            <button class="chip active" type="button" data-pg="female">👩 여성</button>
+            <button class="chip" type="button" data-pg="male">👨 남성</button>
+          </div>
+        </div>
+        <div style="font-size:11.5px; font-weight:700; color:#94a3b8; margin-bottom:4px;">파트너 성격</div>
+        <div class="chip-row" id="partnerAttBtns">
+          <button class="chip" type="button" data-pa="dom">😈 지배자</button>
+          <button class="chip" type="button" data-pa="urgent">🥵 급함</button>
+          <button class="chip" type="button" data-pa="bored">🥱 무관심</button>
+          <button class="chip active" type="button" data-pa="shy">🥺 소심함</button>
+        </div>
+      </div>
+
+      <div style="font-size:12px; font-weight:700; color:#94a3b8; margin-bottom:5px;">👁️ 1인칭 피해자 시점 커스텀</div>
+      <div class="row">
+        <input type="text" id="victimNameInput" placeholder="피해자 이름 (비우면 시민)" style="flex:1; min-width:110px;">
+        <select id="victimSpotSelect" style="flex:1; min-width:120px;">
+          <option value="🏢 빌딩 옥상">🏢 빌딩 옥상</option>
+          <option value="🚇 지하철 출구">🚇 지하철 출구</option>
+          <option value="🚗 횡단보도 차 안">🚗 횡단보도 차 안</option>
+          <option value="🏠 아파트 베란다">🏠 아파트 베란다</option>
+        </select>
       </div>
     </div>
 
@@ -1116,6 +1190,44 @@
         </div>
       </div>
 
+      <!-- 거인 vs 도시 크기 비교 비주얼 & 신체 상태 게이지 -->
+      <div class="visual-card" id="giantVisualCard">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:12px; font-weight:800; color:#f9a8d4;">🧍‍♀️ 거인 크기 비교 & 실시간 신체 상태</span>
+          <span id="visualScaleTag" style="font-size:11px; color:#93c5fd; font-weight:700;">사람의 88배</span>
+        </div>
+        <div class="visual-grid">
+          <svg id="scaleCompareSvg" viewBox="0 0 110 90" style="width:110px; height:90px; background:#090d16; border:1px solid #1e293b; border-radius:8px;">
+            <rect x="0" y="76" width="110" height="14" fill="#1e293b"/>
+            <g id="svgGiantGroup" fill="#ec4899" opacity="0.88">
+              <circle cx="34" cy="18" r="9"/>
+              <rect x="23" y="29" width="22" height="28" rx="7"/>
+              <rect x="23" y="57" width="9" height="19" rx="3"/>
+              <rect x="36" y="57" width="9" height="19" rx="3"/>
+            </g>
+            <g id="svgRefGroup" fill="#60a5fa">
+              <rect id="svgRefObj" x="72" y="50" width="18" height="26" rx="2"/>
+            </g>
+            <text id="svgRefLabel" x="81" y="86" text-anchor="middle" font-size="8" fill="#cbd5e1">빌딩</text>
+            <text id="svgGiantLabel" x="34" y="86" text-anchor="middle" font-size="8" fill="#f9a8d4">150m</text>
+          </svg>
+          <div class="body-stat-row">
+            <div>
+              <div class="body-stat-top"><span>🌡️ 체온 · 홍조</span><span id="statTempVal">37.2°C</span></div>
+              <div class="bar-bg thin"><div class="bar-fill" id="statTempBar" style="width:45%; background:#f43f5e;"></div></div>
+            </div>
+            <div>
+              <div class="body-stat-top"><span id="statSweatLabel">💦 발바닥 땀 · 습기</span><span id="statSweatVal">52%</span></div>
+              <div class="bar-bg thin"><div class="bar-fill" id="statSweatBar" style="width:52%; background:#38bdf8;"></div></div>
+            </div>
+            <div>
+              <div class="body-stat-top"><span>🎈 아랫배 팽창도</span><span id="statBloatVal">65%</span></div>
+              <div class="bar-bg thin"><div class="bar-fill" id="statBloatBar" style="width:65%; background:#a855f7;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- 사이즈 페티시 대사 박스 -->
       <div class="dialogue-box">
         <div class="dialogue-head">
@@ -1143,9 +1255,13 @@
 
       <!-- 실행 버튼 -->
       <div class="exec-row">
-        <button class="exec-btn poop" id="execActionBtn" type="button">💩 지금 바로 똥 투하!</button>
+        <button class="exec-btn poop" id="execActionBtn" type="button" style="touch-action:manipulation; user-select:none; -webkit-user-select:none;">💩 지금 바로 똥 투하!</button>
         <button class="warn-btn" id="warnBtn" type="button">📢 예고(5초)</button>
       </div>
+      <div class="hold-charge-wrap" id="holdChargeWrap">
+        <div class="hold-charge-fill" id="holdChargeFill"></div>
+      </div>
+      <div id="holdChargeHint" style="font-size:11px; color:#94a3b8; text-align:center; margin-top:5px;">💡 짧게 누르면 즉시 실행 · 꾹 누르면 힘 모아서 대폭발 (최대 2.5배)!</div>
 
       <!-- 인류 심리 게이지 -->
       <div>
@@ -1431,6 +1547,12 @@ let state = {
   attitude: 'dom',
   footWear: 'barefoot',
   heightM: 150,
+  duoMode: false,
+  partnerName: '강채린',
+  partnerGender: 'female',
+  partnerAtt: 'shy',
+  victimName: '',
+  victimSpot: '🏢 빌딩 옥상',
   countryId: 'kr',
   cityId: 'seoul_gn',
   actionType: 'poop',
@@ -2323,7 +2445,9 @@ function pickAfterDialogue(actionType, cityName) {
     || AFTER_DIALOGUES.dom[actionType]
     || AFTER_DIALOGUES.dom.poop;
   const fn = pick(pool);
-  return fn(state.giantName, state.heightM, cityName);
+  let res = fn(state.giantName, state.heightM, cityName);
+  if (state.duoMode) res += getPartnerLine('after', actionType, cityName);
+  return res;
 }
 
 const PLANET_SHY_DIALOGUES = {
@@ -2627,11 +2751,67 @@ function updateDialogue() {
     }
   }
   const fn = list[currentDialogueIdx % list.length];
-  const finalQuote = fn(state.giantName, state.heightM, city.name);
+  let finalQuote = fn(state.giantName, state.heightM, city.name);
+  if (state.duoMode) {
+    finalQuote += getPartnerLine('before', state.actionType, city.name);
+  }
   const gIcon = state.gender === 'male' ? '👨' : '👩';
   const attMap = { dom: '😈 지배자', urgent: '🥵 급함', bored: '🥱 무관심', shy: '🥺 소심함' };
-  document.getElementById('dialogueSpeaker').textContent = `${gIcon} ${state.giantName} (${fmtNum(state.heightM)}m · ${attMap[state.attitude] || '😈 지배자'})의 행동 전 한마디`;
+  const speakerTitle = state.duoMode
+    ? `${gIcon} ${state.giantName} & ${state.partnerGender === 'male' ? '👨' : '👩'} ${state.partnerName} (${fmtNum(state.heightM)}m 합동)의 행동 전 한마디`
+    : `${gIcon} ${state.giantName} (${fmtNum(state.heightM)}m · ${attMap[state.attitude] || '😈 지배자'})의 행동 전 한마디`;
+  document.getElementById('dialogueSpeaker').textContent = speakerTitle;
   document.getElementById('dialogueQuote').textContent = finalQuote;
+}
+
+function getPartnerLine(phase, actionType, cityName) {
+  const p = state.partnerName || '강채린';
+  if (phase === 'before') {
+    if (state.partnerAtt === 'shy') return `\n\n💬 ${p}: "저기 ${state.giantName} 님… 저도 같이 해야 하나요? ${cityName} 분들 보는데 너무 부끄러운데…"`;
+    if (state.partnerAtt === 'urgent') return `\n\n💬 ${p}: "야 ${state.giantName}, 나도 배 아파 뒤지겠으니까 자리 좀 비켜!! 같이 쏟아내자!!"`;
+    if (state.partnerAtt === 'bored') return `\n\n💬 ${p}: "하암… 나도 옆에서 대충 거들어 줄까? 빨리 끝내고 가자."`;
+    return `\n\n💬 ${p}: "좋지, ${state.giantName}. 내가 반대쪽 막아줄 테니까 ${cityName} 벌레들 한 명도 못 도망치게 밟아 버리자."`;
+  }
+  if (state.partnerAtt === 'shy') return `\n\n💬 ${p}: "으악, 둘이 같이 하니까 피해가 두 배가 됐어요… 정말 죄송해요…!"`;
+  if (state.partnerAtt === 'urgent') return `\n\n💬 ${p}: "후우… 둘이 시원하게 해결하니까 이제야 살 것 같네!!"`;
+  if (state.partnerAtt === 'bored') return `\n\n💬 ${p}: "둘이 하니까 금방 끝나긴 하네. 수고했어."`;
+  return `\n\n💬 ${p}: "둘이서 하니까 ${cityName} 흔적도 안 남았네? 다음엔 어느 도시로 갈까?"`;
+}
+
+function updateVisualPanel(chargeRatio = 0) {
+  const h = state.heightM;
+  const tag = document.getElementById('visualScaleTag');
+  const gLabel = document.getElementById('svgGiantLabel');
+  const rLabel = document.getElementById('svgRefLabel');
+  const rObj = document.getElementById('svgRefObj');
+  const gGroup = document.getElementById('svgGiantGroup');
+  if (tag && gLabel && rLabel && rObj && gGroup) {
+    tag.textContent = h >= 100000000 ? '지구의 78만배+' : h >= 1000000 ? `지구의 ${(h / 12742000).toFixed(2)}배` : `사람의 ${fmtNum(Math.round(h / 1.7))}배`;
+    gLabel.textContent = fmtNum(h) + 'm';
+    let refH = 26, refTxt = '빌딩';
+    if (h <= 35) { refH = 28; refTxt = '3층상가'; }
+    else if (h <= 300) { refH = Math.max(8, Math.round(50 / h * 58)); refTxt = '아파트'; }
+    else if (h <= 10000) { refH = 10; refTxt = '롯데타워'; }
+    else if (h < 1000000) { refH = 6; refTxt = '에베레스트'; }
+    else { refH = 14; refTxt = '지구'; }
+    rObj.setAttribute('y', String(76 - refH));
+    rObj.setAttribute('height', String(refH));
+    rLabel.textContent = refTxt;
+    const dropY = Math.round(chargeRatio * 6);
+    gGroup.setAttribute('transform', `translate(0, ${dropY})`);
+  }
+  const temp = (36.6 + (state.pressure / 100) * 1.4 + chargeRatio * 0.9).toFixed(1);
+  const tempPct = Math.min(100, Math.round(35 + state.pressure * 0.45 + chargeRatio * 20));
+  const sweatPct = Math.min(100, Math.round((state.footWear === 'stocking' ? 68 : 42) + state.pressure * 0.3 + chargeRatio * 25));
+  const bloatPct = Math.min(100, Math.round(state.pressure + chargeRatio * 25));
+  const fwTxt = state.footWear === 'stocking' ? '💦 스타킹 땀·습기' : state.footWear === 'shoe' ? '💦 신발 안쪽 땀' : '💦 발바닥 땀·습기';
+  const elT = document.getElementById('statTempVal'); if (elT) elT.textContent = `${temp}°C`;
+  const elTB = document.getElementById('statTempBar'); if (elTB) elTB.style.width = `${tempPct}%`;
+  const elSL = document.getElementById('statSweatLabel'); if (elSL) elSL.textContent = fwTxt;
+  const elSV = document.getElementById('statSweatVal'); if (elSV) elSV.textContent = `${sweatPct}%`;
+  const elSB = document.getElementById('statSweatBar'); if (elSB) elSB.style.width = `${sweatPct}%`;
+  const elBV = document.getElementById('statBloatVal'); if (elBV) elBV.textContent = `${bloatPct}%`;
+  const elBB = document.getElementById('statBloatBar'); if (elBB) elBB.style.width = `${bloatPct}%`;
 }
 
 function populateTargets() {
@@ -2894,6 +3074,19 @@ function updateUI(opts = {}) {
 
   populateTargets();
   if (!opts.keepDialogue) updateDialogue();
+  updateVisualPanel(0);
+  const duoBtns = document.querySelectorAll('#duoModeBtns .chip');
+  duoBtns.forEach(c => c.classList.toggle('active', c.dataset.duo === (state.duoMode ? '1' : '0')));
+  const duoP = document.getElementById('duoPanel');
+  if (duoP) duoP.style.display = state.duoMode ? 'block' : 'none';
+  const pNameIn = document.getElementById('partnerNameInput');
+  if (pNameIn && document.activeElement !== pNameIn) pNameIn.value = state.partnerName || '강채린';
+  document.querySelectorAll('#partnerGenderBtns .chip').forEach(c => c.classList.toggle('active', c.dataset.pg === state.partnerGender));
+  document.querySelectorAll('#partnerAttBtns .chip').forEach(c => c.classList.toggle('active', c.dataset.pa === state.partnerAtt));
+  const vNameIn = document.getElementById('victimNameInput');
+  if (vNameIn && document.activeElement !== vNameIn) vNameIn.value = state.victimName || '';
+  const vSpotSel = document.getElementById('victimSpotSelect');
+  if (vSpotSel && state.victimSpot) vSpotSel.value = state.victimSpot;
 }
 
 function playFx(type) {
@@ -2950,7 +3143,7 @@ function playFx(type) {
   root.classList.add('shake');
 }
 
-function executeAction(warned) {
+function executeAction(warned, chargeMult = 1.0) {
   if (state.deadTotal >= WORLD_INIT) {
     document.getElementById('tickerText').textContent = '지구 인류 전멸 상태 · 생존자 0명 (상단 세계 초기화를 누르세요)';
     document.getElementById('witnessBox').style.display = 'none';
@@ -2967,14 +3160,16 @@ function executeAction(warned) {
   const customLine = document.getElementById('customDialogueInput').value.trim();
   const usedDialogue = customLine || document.getElementById('dialogueQuote').textContent;
 
-  // 물리 피해 계산 (한 번에 도시가 0명이 되어버리지 않도록 균형 조정 + 전멸 시 주변 교외 피해 반영)
+  // 물리 피해 계산
   const sizeFactor = Math.pow(state.heightM / 100, 1.15);
   const pressFactor = 0.5 + state.pressure / 100;
   const toxFactor = 0.5 + state.toxicity / 100;
   const warnMult = warned ? 0.68 : 1.0;
+  const duoMult = state.duoMode ? 1.65 : 1.0;
+  const totalMult = state.intensity * (chargeMult || 1.0) * duoMult;
 
-  let directRatio = Math.min(0.45, 0.008 * sizeFactor * state.intensity * pressFactor * zone.mult * warnMult);
-  let secRatio = Math.min(0.55, 0.012 * sizeFactor * state.intensity * toxFactor * zone.mult * warnMult);
+  let directRatio = Math.min(0.45, 0.008 * sizeFactor * totalMult * pressFactor * zone.mult * warnMult);
+  let secRatio = Math.min(0.55, 0.012 * sizeFactor * totalMult * toxFactor * zone.mult * warnMult);
 
   if (state.heightM >= 5000) {
     directRatio = Math.min(0.75, directRatio * 1.3);
@@ -3370,6 +3565,14 @@ function executeAction(warned) {
       tag: '📻 현장 구조대 무전',
       text: `"전 대원 방독면 착용해!! ${hipM}m 폭의 ${isM ? '남성' : '여성'} 거인 똥구멍에서 뿜어져 나온 장내 가스가 골목마다 가득 찼다! 황화수소 농도 ${ppm}ppm 돌파, 엉덩이 열풍에 휩쓸린 시민들이 길바닥에 쓰러져서 피를 토하고 있어! 앞이 1m도 안 보인다!!"`
     });
+  }
+
+  const vName = (state.victimName || '').trim();
+  const vSpot = state.victimSpot || '🏢 빌딩 옥상';
+  const duoTag = state.duoMode ? ` (파트너 ${state.partnerName} 합동)` : '';
+  if (povText && !isCosmic && !isPlanet) {
+    const vIntro = vName ? `[${vName}의 시점 · ${vSpot}${duoTag}] ` : `[${vSpot}${duoTag}] `;
+    povText = vIntro + povText;
   }
 
   const wBox = document.getElementById('witnessBox');
@@ -3883,7 +4086,80 @@ document.getElementById('rerollDialogueBtn').addEventListener('click', () => {
   updateDialogue();
 });
 
-document.getElementById('execActionBtn').addEventListener('click', () => executeAction(false));
+(() => {
+  const execBtn = document.getElementById('execActionBtn');
+  const chargeWrap = document.getElementById('holdChargeWrap');
+  const chargeFill = document.getElementById('holdChargeFill');
+  let holdRaf = null;
+  let holdStart = 0;
+  let holding = false;
+
+  const endHold = (fire) => {
+    if (!holding) return;
+    holding = false;
+    cancelAnimationFrame(holdRaf);
+    execBtn.classList.remove('hold-shake');
+    document.body.classList.remove('hold-shake');
+    chargeWrap.classList.remove('active');
+    const elapsed = Date.now() - holdStart;
+    const ratio = elapsed < 220 ? 0 : Math.min(1, (elapsed - 220) / 1300);
+    const mult = 1 + ratio * 1.5;
+    chargeFill.style.width = '0%';
+    updateVisualPanel(0);
+    if (fire) executeAction(false, mult);
+  };
+
+  execBtn.addEventListener('pointerdown', (e) => {
+    if (e.button && e.button !== 0) return;
+    holding = true;
+    holdStart = Date.now();
+    const tick = () => {
+      if (!holding) return;
+      const elapsed = Date.now() - holdStart;
+      if (elapsed >= 220) {
+        const ratio = Math.min(1, (elapsed - 220) / 1300);
+        chargeWrap.classList.add('active');
+        chargeFill.style.width = `${Math.round(ratio * 100)}%`;
+        execBtn.classList.add('hold-shake');
+        if (ratio > 0.45) document.body.classList.add('hold-shake');
+        updateVisualPanel(ratio);
+      }
+      holdRaf = requestAnimationFrame(tick);
+    };
+    holdRaf = requestAnimationFrame(tick);
+  });
+  execBtn.addEventListener('pointerup', () => endHold(true));
+  execBtn.addEventListener('pointercancel', () => endHold(false));
+  execBtn.addEventListener('pointerleave', () => { if (holding) endHold(false); });
+})();
+
+document.getElementById('duoModeBtns').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  state.duoMode = b.dataset.duo === '1';
+  saveState(); updateUI();
+});
+document.getElementById('partnerNameInput').addEventListener('input', e => {
+  state.partnerName = e.target.value;
+  saveState(); updateDialogue();
+});
+document.getElementById('partnerGenderBtns').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  state.partnerGender = b.dataset.pg;
+  saveState(); updateUI();
+});
+document.getElementById('partnerAttBtns').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  state.partnerAtt = b.dataset.pa;
+  saveState(); updateUI();
+});
+document.getElementById('victimNameInput').addEventListener('input', e => {
+  state.victimName = e.target.value;
+  saveState();
+});
+document.getElementById('victimSpotSelect').addEventListener('change', e => {
+  state.victimSpot = e.target.value;
+  saveState();
+});
 
 let warnTimer = null;
 document.getElementById('warnBtn').addEventListener('click', () => {
