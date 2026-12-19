@@ -2020,6 +2020,31 @@ const MICRO_DIALOGUES = {
   ]
 };
 
+function stylizeByAttitude(rawQuote, att, h) {
+  if (!rawQuote || att === 'dom') return rawQuote;
+  const inner = rawQuote.replace(/^"|"$/g, '');
+  if (att === 'shy') {
+    const prefix = h >= 1000000
+      ? '어떡해… 제 몸이 행성보다 커져서 미치겠어요… 죄송해요, '
+      : '저, 정말 죄송해요… 너무 부끄러운데 어쩔 수가 없어요… ';
+    const softened = inner
+      .replace(/벌레들아|미물들아|개미들아|인간들아/g, '밑에 분들')
+      .replace(/죽어 봐|사라져 봐|쳐다봐|깔려 죽어|밟혀 터지는|영광인 줄 알아/g, '제발 피해주세요')
+      .replace(/해 줄게|줄게|버릴 거야|버릴게/g, '버릴 것 같아요… 죄송해요');
+    return `"${prefix}${softened}"`;
+  }
+  if (att === 'urgent') {
+    const prefix = h >= 1000000
+      ? '하아… 우주 한복판인데도 아랫배가 터질 것 같아서 더 못 참겠어… '
+      : '아 미친 진짜 한계야… 더 이상 못 참겠어, 비켜!! ';
+    return `"${prefix}${inner}"`;
+  }
+  if (att === 'bored') {
+    return `"하암… 귀찮아 죽겠네. ${inner} 별거 아니니까 대충 끝내자."`;
+  }
+  return rawQuote;
+}
+
 function updateDialogue() {
   const { city } = getCurrentTarget();
   const tier = getSizeTier(state.heightM);
@@ -2027,34 +2052,33 @@ function updateDialogue() {
   const baseList = group[tier] || group.mid;
   const extraList = (EXTRA_ATTITUDE_DIALOGUES[state.attitude] && EXTRA_ATTITUDE_DIALOGUES[state.attitude][state.actionType]) || [];
   let list;
-  if (state.attitude === 'shy') {
-    if (state.heightM >= 100000000) {
-      list = [
-        (n, h, c) => `"어떡해… 제 손끝에 지구랑 달이 먼지처럼 붙어버렸어요… 너무 작아서 어디 둬야 할지도 모르겠는데 부끄러워요…"`,
-        (n, h, c) => `"태양계 한복판에서 이렇게 큰 몸으로 서 있으려니까… 지구가 제 시선만 닿아도 떨고 있어서 미안해 죽겠어요…"`
-      ];
-    } else if (state.heightM >= 1000000) {
-      list = [
-        (n, h, c) => `"지구가 제 무릎 높이밖에 안 돼요… 움직일 때마다 대륙이 흔들려서 어떡해야 할지 모르겠어요, 죄송해요…"`,
-        (n, h, c) => `"행성 위에서 볼일 보는 건 너무 부끄러운데 도저히 참을 수가 없어요… 제발 보지 마세요…"`
-      ];
-    } else {
-      list = extraList.length ? extraList : baseList;
-    }
-  } else if (state.heightM >= 100000000) {
+  let alreadyStyled = false;
+  if (state.heightM >= 100000000) {
     list = COSMIC_DIALOGUES[state.actionType] || COSMIC_DIALOGUES.eat;
   } else if (state.heightM >= 1000000) {
     list = PLANET_DIALOGUES[state.actionType] || PLANET_DIALOGUES.poop;
   } else if (state.heightM <= 35) {
-    list = (state.attitude !== 'dom' && extraList.length) ? extraList : (MICRO_DIALOGUES[state.actionType] || MICRO_DIALOGUES.poop);
+    if (state.attitude !== 'dom' && extraList.length && currentDialogueIdx % 2 === 0) {
+      list = extraList;
+      alreadyStyled = true;
+    } else {
+      list = MICRO_DIALOGUES[state.actionType] || MICRO_DIALOGUES.poop;
+    }
   } else {
-    list = (state.attitude !== 'dom' && extraList.length) ? extraList : [...extraList, ...baseList];
+    if (state.attitude !== 'dom' && extraList.length) {
+      list = extraList;
+      alreadyStyled = true;
+    } else {
+      list = [...extraList, ...baseList];
+    }
   }
   const fn = list[currentDialogueIdx % list.length];
+  const raw = fn(state.giantName, state.heightM, city.name);
+  const finalQuote = alreadyStyled ? raw : stylizeByAttitude(raw, state.attitude, state.heightM);
   const gIcon = state.gender === 'male' ? '👨' : '👩';
   const attMap = { dom: '😈 지배자', urgent: '🥵 급함', bored: '🥱 무관심', shy: '🥺 소심함' };
   document.getElementById('dialogueSpeaker').textContent = `${gIcon} ${state.giantName} (${fmtNum(state.heightM)}m · ${attMap[state.attitude] || '😈 지배자'})의 행동 전 한마디`;
-  document.getElementById('dialogueQuote').textContent = fn(state.giantName, state.heightM, city.name);
+  document.getElementById('dialogueQuote').textContent = finalQuote;
 }
 
 function populateTargets() {
@@ -3119,7 +3143,8 @@ document.getElementById('foodBtns').addEventListener('click', e => {
     state.hope = Math.max(0, state.hope - 1.5);
   }
   const qList = EAT_QUOTES[eatLabel] || EAT_QUOTES['도망치는 시민 한 움큼'];
-  const qText = qList[Math.floor(Math.random() * qList.length)](state.giantName, state.heightM, city.name);
+  const rawEatQuote = qList[Math.floor(Math.random() * qList.length)](state.giantName, state.heightM, city.name);
+  const qText = stylizeByAttitude(rawEatQuote, state.attitude, state.heightM);
   const isM = state.gender === 'male';
   const gWord = isM ? '남자' : '여자';
 
