@@ -2093,7 +2093,7 @@ function showLogInReport(lg) {
   }
 }
 
-function updateUI() {
+function updateUI(opts = {}) {
   const phy = getPhysics();
   document.querySelectorAll('#attitudePresets .chip').forEach(c => c.classList.toggle('active', c.dataset.att === state.attitude));
   document.querySelectorAll('#footPresets .chip').forEach(c => c.classList.toggle('active', c.dataset.foot === state.footWear));
@@ -2270,7 +2270,7 @@ function updateUI() {
   }
 
   populateTargets();
-  updateDialogue();
+  if (!opts.keepDialogue) updateDialogue();
 }
 
 function playFx(type) {
@@ -3086,6 +3086,7 @@ document.getElementById('foodBtns').addEventListener('click', e => {
   const gWord = isM ? '남자' : '여자';
 
   document.getElementById('tickerText').textContent = `[속보] ${state.giantName}(${fmtNum(state.heightM)}m)이 ${country.name} ${city.name}의 ${eatLabel}을 집어삼켜 ${fmtNum(eatenDead)}명 사망!`;
+  document.getElementById('dialogueSpeaker').textContent = `🍽️ ${state.giantName} (${fmtNum(state.heightM)}m)의 포식 한마디`;
   document.getElementById('dialogueQuote').textContent = qText;
   const povBox = document.getElementById('povBox');
   if (state.deadTotal >= WORLD_INIT) {
@@ -3141,7 +3142,7 @@ document.getElementById('foodBtns').addEventListener('click', e => {
   state.unreadResults = Math.min(99, (state.unreadResults || 0) + 1);
 
   saveState();
-  updateUI();
+  updateUI({ keepDialogue: true });
 });
 
 document.getElementById('intensityChips').addEventListener('click', e => {
