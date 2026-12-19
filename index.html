@@ -1566,6 +1566,7 @@ let state = {
   partnerAtt: 'shy',
   victimName: '',
   victimSpot: 'RANDOM',
+  victimSpotRandMigrated: true,
   countryId: 'kr',
   cityId: 'seoul_gn',
   actionType: 'poop',
@@ -1594,6 +1595,10 @@ try {
     const parsed = JSON.parse(saved);
     state = { ...state, ...parsed };
     if (state.actionType === 'eat') state.actionType = 'poop';
+    if (!parsed.victimSpotRandMigrated) {
+      state.victimSpot = 'RANDOM';
+      state.victimSpotRandMigrated = true;
+    }
   }
 } catch (e) {}
 
