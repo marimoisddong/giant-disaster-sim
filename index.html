@@ -2916,19 +2916,29 @@ function pickAfterDialogue(actionType, cityName) {
   if (actionType === 'stash') {
     const uw = getUnderWearMeta(state.underWear);
     const uwName = state.underWear === 'none' ? '겉옷 안쪽' : uw.name;
-    if (state.attitude === 'shy') return pick([
-      `"으앙, ${uwName} 안에서 빌딩 모서리가 콕콕 찔러서 간지럽고 너무 부끄러워요… 거기 계신 분들 제발 가만히 있어 주세요…!"`,
-      `"걸을 때마다 ${uwName} 안쪽에서 사람들이 흔들리는 게 느껴져서 심장이 터질 것 같아요… 미안해요…!"`
+    const sm = getStashMeta(state.heightM);
+    const isTinyFeel = state.heightM >= 1501;
+    if (state.attitude === 'shy') return pick(isTinyFeel ? [
+      `"${sm.obj}을 ${uwName} 안에 넣었는데 너무 작아서 ${sm.feel}이에요… 혹시 어디 눌려서 다치신 건 아니죠…?"`,
+      `"분명히 ${cityName} 쪽을 넣었는데 거울을 봐도 티도 안 나요… 너무 무섭고 미안해요…"`
+    ] : [
+      `"으앙, ${uwName} 안에서 ${sm.obj}이 콕콕 찔러서 간지럽고 너무 부끄러워요… 거기 계신 분들 제발 가만히 있어 주세요…!"`,
+      `"걸을 때마다 ${uwName} 안쪽에서 ${sm.obj}이 흔들리는 게 느껴져서 심장이 터질 것 같아요… 미안해요…!"`
     ]);
     if (state.attitude === 'urgent') return pick([
-      `"아, ${uwName} 안에 넣어둔 게 걸을 때마다 자꾸 흔들리네… 일단 급한 대로 데리고 다니자!"`
+      `"아, ${uwName} 안에 ${sm.obj} 넣어둔 게 걸을 때마다 자꾸 흔들리네… 일단 급한 대로 데리고 다니자!"`
     ]);
-    if (state.attitude === 'bored') return pick([
+    if (state.attitude === 'bored') return pick(isTinyFeel ? [
+      `"${sm.obj} 넣었는데 별로 안 느껴지네 ㅋ 깜빡하고 잊어버릴 뻔."`
+    ] : [
       `"${uwName} 안쪽이 좀 묵직해졌네. 장난감 주머니 생긴 셈 치지 뭐."`
     ]);
-    return pick([
-      `"내 ${uwName} 안에 갇힌 ${cityName} 빌딩이랑 인간들 꼴 좀 봐. 따뜻하고 축축한 내 체취 속에서 영원히 못 나올 줄 알아."`,
-      `"한 걸음 걸을 때마다 ${uwName} 천이랑 내 살결 사이에 끼여서 비명 지르는 느낌 꽤 재밌는데?"`
+    return pick(isTinyFeel ? [
+      `"어라, ${sm.obj} 통째로 ${uwName} 안에 넣었는데 별로 안 느껴지네 ㅋ 진짜 개미만 한 것들이구나?"`,
+      `"${cityName} 전체가 내 ${uwName} 주름 한 칸에도 못 차네. 안에 들어가 있는 줄도 모르겠어 ㅋ"`
+    ] : [
+      `"내 ${uwName} 안에 갇힌 ${sm.obj} 꼴 좀 봐. 따뜻하고 축축한 내 체취 속에서 영원히 못 나올 줄 알아."`,
+      `"한 걸음 걸을 때마다 ${uwName} 천이랑 내 살결 사이에 끼여서 ${sm.obj}이 삐걱거리는 느낌 꽤 재밌는데?"`
     ]);
   }
   if (state.heightM >= 100000000) {
@@ -3267,20 +3277,39 @@ const HUGE_BY_ATT = {
   }
 };
 
+function getStashMeta(h) {
+  if (h <= 18) return { obj: '길 가던 행인들과 승용차', feel: '손바닥만 한 자동차와 사람들이 꼼지락거리는 느낌' };
+  if (h <= 60) return { obj: '시내버스와 5층 상가 건물', feel: '장난감 버스 정도가 묵직하게 들어온 느낌' };
+  if (h <= 350) return { obj: '30층짜리 빌딩과 지하철 열차', feel: '빌딩 모서리가 살짝 콕콕 찌르는 느낌' };
+  if (h <= 1500) return { obj: '초고층 마천루와 대형 경기장', feel: '작은 블록 하나 끼워 넣은 느낌' };
+  if (h <= 8000) return { obj: '도심 한 구역과 산봉우리', feel: '모래알 몇 개 들어간 것처럼 별로 안 느껴지는 수준' };
+  if (h < 1000000) return { obj: '도시 전체와 산맥 통째로', feel: '먼지 한 톨 낀 것 같아 거의 느껴지지도 않는 수준' };
+  if (h < 100000000) return { obj: '대륙 하나와 바다 통째로', feel: '조약돌 하나 들어간 것처럼 가벼운 수준' };
+  return { obj: '푸른 지구 행성 전체', feel: '미세한 모래알 하나 들어가서 있는지도 모르는 수준' };
+}
+
 function updateDialogue() {
   const { city } = getCurrentTarget();
   if (state.actionType === 'stash') {
     const uw = getUnderWearMeta(state.underWear);
     const uwName = state.underWear === 'none' ? '겉옷 허리춤·주머니 안쪽' : uw.name;
+    const sm = getStashMeta(state.heightM);
+    const isTinyFeel = state.heightM >= 1501;
     let q = '';
     if (state.attitude === 'shy') {
-      q = `"저, 저기… ${city.name} 빌딩이랑 사람들을 내 ${uwName} 안에 넣어버리다니 너무 부끄러운데… 떨어지지 않게 잠깐만 거기 얌전히 있어 주세요…!"`;
+      q = isTinyFeel
+        ? `"저기… ${city.name}의 ${sm.obj}을 제 ${uwName} 안에 넣어버리다니 너무 부끄러운데, 크기가 너무 커서 솔직히 ${sm.feel}이라 어디 계신지도 모르겠어요…"`
+        : `"저, 저기… ${city.name}의 ${sm.obj}을 내 ${uwName} 안에 넣어버리다니 너무 부끄러운데… 떨어지지 않게 잠깐만 거기 얌전히 있어 주세요…!"`;
     } else if (state.attitude === 'urgent') {
-      q = `"아 몰라, 손에 잡히는 대로 ${uwName} 안에 다 쑤셔 박아 두고 빨리 움직여야겠어!! 안에서 움직이지 마!!"`;
+      q = `"아 몰라, 손에 잡히는 ${sm.obj}부터 ${uwName} 안에 다 쑤셔 박아 두고 빨리 움직여야겠어!! 안에서 움직이지 마!!"`;
     } else if (state.attitude === 'bored') {
-      q = `"하암… 들고 다니기 귀찮으니까 그냥 ${uwName} 안에 대충 꽂아 넣고 걸어갈까. 안에서 땀 좀 배겠네."`;
+      q = isTinyFeel
+        ? `"하암… ${sm.obj} 통째로 ${uwName} 안에 넣었는데도 ${sm.feel}이네. 있는지도 모르겠어."`
+        : `"하암… 들고 다니기 귀찮으니까 그냥 ${sm.obj}째로 ${uwName} 안에 대충 꽂아 넣고 걸어갈까."`;
     } else {
-      q = `"${city.name}에서 제일 큰 빌딩이랑 인간들 통째로 뽑아서 내 ${uwName} 안에 쏙 집어넣어 줄까? 내가 한 걸음 걸을 때마다 내 체온이랑 땀 냄새에 갇혀서 발버둥 쳐 봐."`;
+      q = isTinyFeel
+        ? `"${city.name}의 ${sm.obj}을 통째로 뽑아서 내 ${uwName} 안에 집어넣었는데… ${sm.feel}밖에 안 되네? ㅋ 너희 나름 큰 건물들이었는데 나한텐 먼지 수준이구나?"`
+        : `"${city.name}의 ${sm.obj}을 통째로 뽑아서 내 ${uwName} 안에 쏙 집어넣어 줄까? 내가 한 걸음 걸을 때마다 내 체온이랑 땀 냄새에 갇혀서 발버둥 쳐 봐."`;
     }
     if (state.duoMode) q += getPartnerLine('before', 'stash', city.name);
     const gIcon = state.gender === 'male' ? '👨' : '👩';
@@ -3921,10 +3950,11 @@ function executeAction(warned, chargeMult = 1.0) {
     };
     povText = planetActionMap[state.actionType] || planetActionMap.poop;
   } else if (state.actionType === 'stash') {
+    const sm = getStashMeta(state.heightM);
     const uwTxt = state.underWear === 'none' ? '노팬티 상태라 거인의 바지·치마 안쪽 맨살 틈' : `${uwMeta.name} 고무줄을 젖히고 안쪽`;
     povText = pickRand([
-      `${vSpot}에서 ${vProp}을 붙잡고 있던 순간, ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 손이 건물째로 우리를 통째로 뽑아 올렸다. 하늘 높이 끌려 올라가더니 거인의 ${uwTxt}으로 쏙 떨어져 들어갔고, ${uwMeta.sit}과 37도의 후끈한 체온·짙은 땀 냄새에 갇힌 채 거인이 한 걸음 걸을 때마다 거대한 살결과 천 사이에서 사방으로 흔들리며 깔려 들어갔다.`,
-      `갑자기 빌딩 전체가 뿌리째 뽑혀 하늘로 들려 올라갔다. 비명이 채 끝나기도 전에 ${state.giantName}(${fmtNum(state.heightM)}m)이 ${uwTxt}을 살짝 벌려 우리를 안쪽으로 밀어 넣었고, 빛 한 줄기 들어오지 않는 눅눅하고 뜨거운 속옷 주머니 속에서 거인의 숨소리와 심장 소리가 천둥처럼 울려 퍼졌다.`
+      `${vSpot}에서 ${vProp}을 붙잡고 있던 순간, ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 손가락이 ${sm.obj}을 통째로 집어 올렸다. 하늘 높이 끌려 올라가더니 거인의 ${uwTxt}으로 쏙 떨어져 들어갔고, ${uwMeta.sit}과 37도의 후끈한 체온·짙은 땀 냄새에 갇힌 채 거인이 한 걸음 걸을 때마다 거대한 살결과 천 사이에서 사방으로 흔들리며 깔려 들어갔다.`,
+      `갑자기 ${sm.obj} 전체가 통째로 들려 하늘로 올라갔다. 비명이 채 끝나기도 전에 ${state.giantName}(${fmtNum(state.heightM)}m)이 ${uwTxt}을 살짝 벌려 우리를 안쪽으로 밀어 넣었고, 빛 한 줄기 들어오지 않는 눅눅하고 뜨거운 속옷 주머니 속에서 거인의 숨소리와 심장 소리가 천둥처럼 울려 퍼졌다.`
     ]);
   } else if (isHuge && state.heightM <= 8000 && state.actionType === 'poop') {
     povText = pickRand([
