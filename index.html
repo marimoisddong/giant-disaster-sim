@@ -2562,6 +2562,44 @@ const FINE_ACTION_BEFORE = {
   }
 };
 
+const PANTY_DIALOGUES = {
+  shy: [
+    (n, h, c) => `"앗, 잠깐만요!! 아래 ${c} 분들 하늘 올려다보면서 팬티 보지 마세요…!! 제발 고개 숙여 주세요, 너무 부끄러워요…!"`,
+    (n, h, c) => `"으앙, 키가 ${fmtNum(h)}m나 되니까 치마 밑이 다 보이나 봐요… 팬티 보지 마세요! 차라리 가려버릴래요…!"`,
+    (n, h, c) => `"아, 안 돼요! 지금 쪼그려 앉으려는데 밑에서 다 쳐다보고 있잖아요… 팬티 보지 말라고요… 흑…"`
+  ],
+  dom: [
+    (n, h, c) => `"야, ${c} 벌레들아. 지금 죽기 직전인데도 고개 쳐들고 내 팬티 구경할 정신은 있나 보네? 당장 눈 안 깔아?"`,
+    (n, h, c) => `"어머, 팬티 보지 마. 보고 싶으면 내 엉덩이 밑에 깔려서 마지막 1초 동안 실컷 구경하다 가든가."`,
+    (n, h, c) => `"밑에서 몰래 훔쳐보는 시선들 다 느껴지거든? 뻔뻔하게 팬티 쳐다본 대가는 내 발바닥 밑에서 치러야지."`
+  ],
+  urgent: [
+    (n, h, c) => `"야!! 지금 배 아파서 당장 내릴 건데 밑에서 팬티 보지 말고 다들 도망치라고!!"`,
+    (n, h, c) => `"아 창피해 죽겠네 진짜… 급해서 내리는 거니까 ${c} 놈들아 팬티 쳐다보지 마!!"`
+  ],
+  bored: [
+    (n, h, c) => `"뭐야, 밑에서 다들 하늘 보고 있네. 팬티 보지 마, 별것도 아닌 거 가지고."`,
+    (n, h, c) => `"하암… 팬티 보다가 그대로 깔려도 난 모른다. 알아서 피해."`
+  ]
+};
+
+const PANTY_AFTER = {
+  shy: [
+    `"아까 위에서 다 보였죠… 팬티 보지 말라고 했는데 다들 하늘만 보고 있어서 얼굴이 불타는 것 같아요…!"`,
+    `"너무 부끄러워서 그냥 주저앉아버렸는데 피해가 더 커졌어요… 팬티 본 사람들은 다 잊어주세요…!"`
+  ],
+  dom: [
+    `"팬티 훔쳐보던 놈들까지 한꺼번에 싹 깔아뭉개 버렸네. 시선 관리 안 한 죄야."`,
+    `"죽는 순간까지 위만 쳐다보던 꼴 진짜 웃기더라. 다음엔 눈부터 감고 있어."`
+  ],
+  urgent: [
+    `"하아… 팬티고 뭐고 급한 거 해결했으니 됐어. 본 놈들은 다 쓸려갔겠지 뭐!"`
+  ],
+  bored: [
+    `"뭐, 봤든 말든 이제 아무도 안 남았으니 상관없네."`
+  ]
+};
+
 function getFineScaleTag(h) {
   if (h <= 18) return 'villa';
   if (h <= 60) return 'apt';
@@ -2834,7 +2872,9 @@ function pickAfterDialogue(actionType, cityName) {
   if (state.heightM < 1000000 && Math.random() < 0.65) {
     const fTag = getFineScaleTag(state.heightM);
     const fPool = (FINE_SCALE_AFTER[fTag] && FINE_SCALE_AFTER[fTag][state.attitude]) || [];
-    if (fPool.length) return pick(fPool);
+    const pPool = PANTY_AFTER[state.attitude] || [];
+    const merged = Math.random() < 0.35 && pPool.length ? pPool : fPool;
+    if (merged.length) return pick(merged);
   }
   if (state.heightM <= 35) {
     if (state.attitude === 'shy') return pick([
@@ -3167,10 +3207,11 @@ function updateDialogue() {
     const fTag = getFineScaleTag(state.heightM);
     const fActList = (FINE_ACTION_BEFORE[fTag] && FINE_ACTION_BEFORE[fTag][state.actionType]) || [];
     const fAttList = (FINE_SCALE_BEFORE[fTag] && FINE_SCALE_BEFORE[fTag][state.attitude]) || [];
+    const pantyList = PANTY_DIALOGUES[state.attitude] || [];
     if (state.attitude === 'dom' && fActList.length) {
-      list = [...fActList, ...fAttList, ...list];
+      list = [...pantyList, ...fActList, ...fAttList, ...list];
     } else if (fAttList.length || fActList.length) {
-      list = [...fAttList, ...fActList, ...list];
+      list = [...pantyList, ...fAttList, ...fActList, ...list];
     }
   }
   const fn = list[currentDialogueIdx % list.length];
