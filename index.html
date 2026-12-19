@@ -895,15 +895,31 @@
       </div>
 
       <div>
+        <div style="font-size:12px; font-weight:700; color:#94a3b8; margin-bottom:5px;">거인 태도 · 상태</div>
+        <div class="chip-row" id="attitudePresets" style="margin-bottom:8px;">
+          <button class="chip active" type="button" data-att="dom">😈 비웃는 지배자</button>
+          <button class="chip" type="button" data-att="urgent">🥵 참다 터진 상태</button>
+          <button class="chip" type="button" data-att="bored">🥱 귀찮은 무관심</button>
+        </div>
+        <div style="font-size:12px; font-weight:700; color:#94a3b8; margin-bottom:5px;">발 · 하체 상태</div>
+        <div class="chip-row" id="footPresets">
+          <button class="chip active" type="button" data-foot="barefoot">🦶 맨발 (땀·발가락·주름)</button>
+          <button class="chip" type="button" data-foot="stocking">🧦 땀 찬 스타킹·양말</button>
+          <button class="chip" type="button" data-foot="shoe">👠 거대 신발 밑창</button>
+        </div>
+      </div>
+
+      <div>
         <div class="row" style="justify-content: space-between; margin-bottom: 4px;">
           <label for="heightNumInput" style="font-size:13px; font-weight:700;">거인 키</label>
           <div class="unit-input">
-            <input type="number" id="heightNumInput" min="10" max="100000" step="10" value="150" inputmode="numeric">
+            <input type="number" id="heightNumInput" min="10" max="100000000000000" step="10" value="150" inputmode="numeric">
             <span class="unit">m</span>
           </div>
         </div>
         <input type="range" id="heightSlider" min="10" max="50000" step="10" value="150" aria-label="거인 키 조절">
         <div class="chip-row" id="heightPresets">
+          <button class="chip" type="button" data-h="10">10m (3층)</button>
           <button class="chip" type="button" data-h="20">20m (7층)</button>
           <button class="chip" type="button" data-h="100">100m (아파트)</button>
           <button class="chip active" type="button" data-h="150">150m (마천루)</button>
@@ -911,7 +927,10 @@
           <button class="chip" type="button" data-h="555">555m (롯데타워)</button>
           <button class="chip" type="button" data-h="2000">2,000m (산악)</button>
           <button class="chip" type="button" data-h="10000">10,000m (구름 위)</button>
+          <button class="chip" type="button" data-h="30000">30,000m (고층 성층권)</button>
           <button class="chip" type="button" data-h="50000">50,000m (성층권)</button>
+          <button class="chip" type="button" data-h="12742000">🌍 지구 크기 (1,274만m)</button>
+          <button class="chip" type="button" data-h="10000000000000">🪐 태양계 크기 (10조m)</button>
         </div>
       </div>
 
@@ -1159,7 +1178,11 @@
           <div class="rn-item"><div class="k">도시 파괴율</div><div class="v" id="rnDestruct">0%</div></div>
         </div>
         <div class="report-body" id="reportBody"></div>
-        <div id="witnessBox" style="display:none; background:#161b26; border:1px solid #3b2d4a; border-radius:10px; padding:12px; margin-top:4px; max-height:340px; overflow-y:auto; -webkit-overflow-scrolling:touch;">
+        <div id="povBox" style="display:none; background:linear-gradient(135deg,#1d1228 0%,#141624 100%); border:1px solid #9d174d; border-radius:10px; padding:12px; margin-top:8px;">
+          <div style="font-size:12px; font-weight:800; color:#f472b6; margin-bottom:6px;">👁️ 직격 지점 1인칭 시점 (최후의 3초)</div>
+          <div id="povBody" style="font-size:13px; color:#fce7f3; line-height:1.65; white-space:pre-line;"></div>
+        </div>
+        <div id="witnessBox" style="display:none; background:#161b26; border:1px solid #3b2d4a; border-radius:10px; padding:12px; margin-top:8px; max-height:340px; overflow-y:auto; -webkit-overflow-scrolling:touch;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <span style="font-size:13px; font-weight:800; color:#f9a8d4;">현장 시민 · 목격자 실시간 반응</span>
             <span id="witnessCountTag" style="font-size:11px; color:#94a3b8;">스크롤 가능</span>
@@ -1392,6 +1415,8 @@ const WORLD_INIT = 8266066589;
 let state = {
   gender: 'female',
   giantName: '윤다솜',
+  attitude: 'dom',
+  footWear: 'barefoot',
   heightM: 150,
   countryId: 'kr',
   cityId: 'seoul_gn',
@@ -1448,8 +1473,12 @@ function fmtMass(kg) {
   if (kg < 1000) return fmtNum(kg) + ' kg';
   const ton = kg / 1000;
   if (ton < 10000) return ton.toFixed(1) + ' 톤';
-  if (ton < 100000000) return (ton / 10000).toFixed(1) + '만 톤';
-  return (ton / 100000000).toFixed(2) + '억 톤';
+  if (ton < 1e8) return (ton / 1e4).toFixed(1) + '만 톤';
+  if (ton < 1e12) return (ton / 1e8).toFixed(2) + '억 톤';
+  if (ton < 1e16) return (ton / 1e12).toFixed(2) + '조 톤';
+  if (ton < 1e20) return (ton / 1e16).toFixed(2) + '경 톤';
+  if (ton < 1e24) return (ton / 1e20).toFixed(2) + '해 톤';
+  return (ton / 1e24).toExponential(2) + ' 자 톤';
 }
 
 // 상단 컴팩트 요약 바용 숫자 포맷
@@ -1494,12 +1523,14 @@ function getPhysics() {
 }
 
 function getScaleLabel(h) {
-  if (h < 35) return '건물 저층급 (인간 20배)';
+  if (h < 35) return '건물 저층급 (인간 6~20배)';
   if (h < 150) return '고층 아파트급';
   if (h < 600) return '초고층 마천루급';
   if (h < 3000) return '거대 산맥급';
-  if (h < 15000) return '대기권 구름 위';
-  return '성층권 재난급';
+  if (h < 20000) return '대기권 구름 위';
+  if (h < 1000000) return '초거대 성층권·우주 경계급';
+  if (h < 1000000000) return '🌍 지구 행성급';
+  return '🪐 태양계 우주급';
 }
 
 const DIALOGUES = {
@@ -1719,14 +1750,92 @@ function renderNamePresets() {
   ).join('');
 }
 
+const EXTRA_ATTITUDE_DIALOGUES = {
+  dom: {
+    poop: [
+      (n, h, c) => `"${c} 벌레들아, 위 좀 쳐다봐. 지금 내 ${h >= 1000 ? '대륙만 한' : '아파트만 한'} 똥구멍이 너희 머리 바로 위에서 벌어지는 중이거든? 따끈한 내 똥에 파묻혀서 숨 막혀 죽어 봐."`,
+      (n, h, c) => `"내가 하루에 한 번 싸는 똥이 너희 도시 하나보다 묵직해. 개미처럼 기어 다니던 주제에 내 변기통 바닥이나 되다니, 영광인 줄 알아."`,
+      (n, h, c) => `"도망쳐 봤자 내 엉덩이 그늘 밖으로도 못 나가. 내 괄약근 힘 좀만 주면 너희 빌딩째로 진득한 똥 속에 처박히는 거 순식간이야."`
+    ],
+    pee: [
+      (n, h, c) => `"야, ${c} 미물들아. 내 체온 그대로 37도짜리 오줌 샤워 좀 맞아볼래? 노란 거품에 둥둥 떠내려가면서 내 지린내나 실컷 맡으라고."`,
+      (n, h, c) => `"내가 잠깐 서서 볼일만 봐도 너희 도시는 통째로 수몰이야. 하찮은 개미들아, 내 오줌 줄기 한 방에 쓸려가 봐."`,
+      (n, h, c) => `"어딜 도망가? 위에서 쏟아지는 내 오줌이 하늘을 꽉 채웠는데. 입 벌리고 마지막으로 내 몸에서 나온 거나 마시던가."`
+    ],
+    fart: [
+      (n, h, c) => `"${c} 쪽으로 엉덩이 좀 대줄까? 방금 먹은 거 소화되면서 뱃속에서 묵힌 방귀 한 번 뀌면 너희 유리창이랑 고막 다 터져 나갈 텐데."`,
+      (n, h, c) => `"내 엉덩이 골 사이에서 뿜어져 나오는 뜨거운 독가스 냄새 맡고 기절하지 마, 벌레들아. 난 그냥 뱃속 가스 좀 뺀 것뿐이니까."`
+    ],
+    stomp: [
+      (n, h, c) => `"${c} 도로 위에 기어 다니는 거 봐, 진짜 먼지보다 작네? 내 발가락 사이 땀에 쩔어 붙어 죽을지, 발뒤꿈치 굳은살에 갈려 죽을지 골라봐."`,
+      (n, h, c) => `"내 발바닥 주름 한 칸 안에 너희 집 수십 채가 통째로 들어간다? 지금 내려놓을 건데, 밟혀 터지는 소리라도 좀 들려줘 봐."`,
+      (n, h, c) => `"고개 꺾어 위 쳐다보니까 어때? 하늘을 다 가린 내 발바닥이 점점 가까워지니까 다리가 풀리지? 그대로 납작해져."`
+    ],
+    sit: [
+      (n, h, c) => `"아 다리 아파, 여기 ${c} 딱 앉기 좋네. 내 엉덩이 살에 꽉 눌려서 빛도 못 보고 질식해 버려, 벌레들아."`,
+      (n, h, c) => `"내 엉덩이 골 사이에 끼면 아무도 너희 못 찾아. 따뜻하고 축축한 내 살덩어리 밑에서 천천히 으스러지라고."`
+    ],
+    eat: [
+      (n, h, c) => `"손가락 끝에 먼지처럼 묻은 애들 봐. 내 혀끝으로 슥 핥아 넘기면 씹을 것도 없이 목구멍으로 직행이네? 뱃속으로 들어가서 내 똥이나 돼."`,
+      (n, h, c) => `"입 벌리고 숨 한 번 들이마셔 볼까? 너희 건물째로 내 침에 젖어서 어금니 사이에 껴 버릴 텐데, 발버둥 쳐 봤자 혀에 쓸려 삼켜질 뿐이야."`
+    ]
+  },
+  urgent: {
+    poop: [
+      (n, h, c) => `"아 미친 진짜 더 못 참겠다… ${c} 여기 사람 있든 말든 지금 당장 쪼그려 앉아서 다 쏟아내야 돼. 배 아파 뒤지겠네, 비켜!!"`,
+      (n, h, c) => `"하아… 아랫배 뒤틀려서 정신 나갈 것 같아. 괄약근 풀자마자 한꺼번에 터져 나올 텐데, 밑에 깔리든 말든 내 알 바 아니야."`
+    ],
+    pee: [
+      (n, h, c) => `"아 방광 터지겠어!! 화장실 찾을 시간도 없으니까 그냥 ${c} 한가운데서 다 싸버릴래. 밑에 있는 애들 다 젖든 잠기든 몰라… 하아, 나온다…!"`,
+      (n, h, c) => `"진짜 한계야, 옷 걷어 올릴 새도 없이 쏟아져 나와. 내 37도 오줌이 도시 덮치는 거 보니까 이제야 좀 살 것 같네."`
+    ],
+    fart: [
+      (n, h, c) => `"뱃속에 가스 꽉 차서 터질 것 같아… 윽, 진짜 지독하고 뜨거운 거 나온다. ${c} 쪽 사람들 숨 참아도 소용없을걸?"`
+    ],
+    stomp: [
+      (n, h, c) => `"급하게 뛰어가다가 ${c} 밟았나? 아 발바닥에 뭐 자꾸 바스락거리는데 땀 나서 미끄럽기만 하네, 대충 뭉개고 가야지."`
+    ],
+    sit: [
+      (n, h, c) => `"배 아파서 주저앉을 수밖에 없어… ${c} 빌딩이든 뭐든 일단 엉덩이 깔고 앉자. 밑에 깔린 애들 비명 소리 들릴 틈도 없을걸."`
+    ],
+    eat: [
+      (n, h, c) => `"배고파서 눈 돌아갈 것 같아… 거기 기어 다니는 것들 한 움큼 집어서 입에 털어 넣어야겠다. 아작아작 씹어 삼키면 좀 낫겠지."`
+    ]
+  },
+  bored: {
+    poop: [
+      (n, h, c) => `"하암… 화장실 가기 귀찮은데 그냥 여기 ${c} 위에 쪼그려 앉아서 해결할까. 어차피 벌레 몇십만 마리 치워지는 셈 치지 뭐."`,
+      (n, h, c) => `"별거 아니네. 나 그냥 속 좀 비웠는데 밑에서는 지진이니 매몰이니 난리가 났네. 시끄러워."`
+    ],
+    pee: [
+      (n, h, c) => `"목 마른 김에 물 좀 마셨더니 금방 마렵네. 대충 ${c} 쪽으로 쏴도 되겠지? 물청소 한 번 해 주는 셈 치자."`
+    ],
+    fart: [
+      (n, h, c) => `"어휴 나른해. 엉덩이 살짝 들고 방귀나 한 번 뀌었더니 도시 반쪽이 날아갔네. 약해 빠져선."`
+    ],
+    stomp: [
+      (n, h, c) => `"아 발바닥에 뭐 묻은 기분… ${c}인가? 대충 발가락으로 비벼서 털어내야겠다."`
+    ],
+    sit: [
+      (n, h, c) => `"서 있기 귀찮으니까 ${c} 빌딩 위에 엉덩이나 좀 붙이자. 삐걱거리는 게 방석보다 못하네."`
+    ],
+    eat: [
+      (n, h, c) => `"심심한데 간식이나 집어 먹을까. 손끝에 잡히는 대로 입에 넣으면 젤리처럼 씹히는 게 꽤 괜찮네."`
+    ]
+  }
+};
+
 function updateDialogue() {
   const { city } = getCurrentTarget();
   const tier = getSizeTier(state.heightM);
   const group = DIALOGUES[state.actionType] || DIALOGUES.poop;
-  const list = group[tier] || group.mid;
+  const baseList = group[tier] || group.mid;
+  const extraList = (EXTRA_ATTITUDE_DIALOGUES[state.attitude] && EXTRA_ATTITUDE_DIALOGUES[state.attitude][state.actionType]) || [];
+  const list = [...extraList, ...baseList];
   const fn = list[currentDialogueIdx % list.length];
   const gIcon = state.gender === 'male' ? '👨' : '👩';
-  document.getElementById('dialogueSpeaker').textContent = `${gIcon} ${state.giantName} (${fmtNum(state.heightM)}m)의 행동 전 한마디`;
+  const attMap = { dom: '😈 지배자', urgent: '🥵 급함', bored: '🥱 무관심' };
+  document.getElementById('dialogueSpeaker').textContent = `${gIcon} ${state.giantName} (${fmtNum(state.heightM)}m · ${attMap[state.attitude] || '😈 지배자'})의 행동 전 한마디`;
   document.getElementById('dialogueQuote').textContent = fn(state.giantName, state.heightM, city.name);
 }
 
@@ -1783,6 +1892,13 @@ function showLogInReport(lg) {
     numsEl.style.display = 'none';
   }
   document.getElementById('reportBody').textContent = lg.narrative;
+  const povBox = document.getElementById('povBox');
+  if (lg.pov) {
+    povBox.style.display = 'block';
+    document.getElementById('povBody').textContent = lg.pov;
+  } else {
+    povBox.style.display = 'none';
+  }
   if (lg.citizens && lg.citizens.length) {
     document.getElementById('witnessBox').style.display = 'block';
     document.getElementById('witnessList').innerHTML = lg.citizens.map(c =>
@@ -1799,6 +1915,8 @@ function showLogInReport(lg) {
 
 function updateUI() {
   const phy = getPhysics();
+  document.querySelectorAll('#attitudePresets .chip').forEach(c => c.classList.toggle('active', c.dataset.att === state.attitude));
+  document.querySelectorAll('#footPresets .chip').forEach(c => c.classList.toggle('active', c.dataset.foot === state.footWear));
   document.getElementById('scaleDescTag').textContent = getScaleLabel(state.heightM);
   document.getElementById('phyWeight').textContent = fmtMass(phy.weightKg);
   document.getElementById('phyFoot').textContent = phy.footM.toFixed(1) + ' m';
@@ -2077,8 +2195,16 @@ function executeAction(warned) {
   const tier = getSizeTier(state.heightM);
   const gNoun = state.gender === 'male' ? '남자' : '여자';
   const gAdult = state.gender === 'male' ? '거대 남성' : '거대 여성';
-  const targetScaleObj = tier === 'small' ? '승용차와 5층 상가 건물' : tier === 'mid' ? '초고층 마천루와 환승역' : '도시 전체와 산맥';
-  const heightCompare = tier === 'small' ? `${fmtNum(state.heightM)}m 높이의 거인이 아파트 단지를 내려다보며` : tier === 'mid' ? `${fmtNum(state.heightM)}m 거구의 머리가 구름층에 닿은 채` : `${fmtNum(state.heightM)}m의 대륙급 거구가 성층권 아래까지 솟구쳐`;
+  const targetScaleObj = state.heightM >= 1000000000 ? '지구 전체와 태양계 궤도' : state.heightM >= 1000000 ? '대륙판과 해양 전체' : tier === 'small' ? '승용차와 5층 상가 건물' : tier === 'mid' ? '초고층 마천루와 환승역' : '도시 전체와 산맥';
+  const heightCompare = state.heightM >= 1000000000
+    ? `${fmtNum(state.heightM)}m의 태양계급 거구가 행성들을 먼지처럼 곁에 둔 채`
+    : state.heightM >= 1000000
+    ? `${fmtNum(state.heightM)}m의 지구 행성급 거구가 지구 표면을 한 손에 쥔 채`
+    : tier === 'small'
+    ? `${fmtNum(state.heightM)}m 높이의 거인이 아파트 단지를 내려다보며`
+    : tier === 'mid'
+    ? `${fmtNum(state.heightM)}m 거구의 머리가 구름층에 닿은 채`
+    : `${fmtNum(state.heightM)}m의 대륙급 거구가 성층권 아래까지 솟구쳐`;
 
   let narrative = `💬 ${state.giantName} (${fmtNum(state.heightM)}m): ${usedDialogue}\n\n`;
   let tickerMsg = '';
@@ -2087,7 +2213,32 @@ function executeAction(warned) {
   const isMNow = state.gender === 'male';
   const bodySkin = isMNow ? '거칠고 굵은 체모가 난 두꺼운' : '매끈하고 거대한';
   const hipDesc = isMNow ? '단단하고 넓은 남성 엉덩이' : '둥글고 풍만한 여성 엉덩이';
-  const footDesc = isMNow ? '굳은살과 깊은 주름이 박힌 두꺼운 발바닥' : '부드럽고 길쭉한 발바닥과 붉은 발뒤꿈치';
+  const footDesc = state.footWear === 'stocking'
+    ? (isMNow ? '땀과 체취가 배어 축축한 거대 양말을 신은 발바닥' : '땀에 젖어 피부에 찰싹 달라붙은 거대 스타킹 발바닥')
+    : state.footWear === 'shoe'
+    ? (isMNow ? '진흙과 땀 냄새가 밴 거대 운동화 밑창' : '아찔한 높이의 거대 하이힐·구두 밑창')
+    : (isMNow ? '굳은살과 깊은 주름, 땀방울이 박힌 두꺼운 맨발바닥' : '부드럽고 길쭉한 맨발바닥, 발가락 사이 땀과 붉은 발뒤꿈치');
+
+  // 1인칭 피해자 시점 (최후의 3초) 생성
+  let povText = '';
+  if (state.actionType === 'poop') {
+    povText = `고개를 꺾어 하늘을 올려다보자, 구름과 빌딩을 통째로 가린 ${state.giantName}(${fmtNum(state.heightM)}m)의 ${hipDesc}가 시야를 꽉 채웠다. 지상 ${fmtNum(phy.squatDropM)}m 위 허벅지 사이로 어둡고 거대한 괄약근이 천천히 벌어지며 뜨거운 김과 함께 지독한 장내 열기가 얼굴에 덮쳐왔다. 위에서 내려다보는 거인의 비웃음 소리가 고막을 울리는 찰나, 굵고 검갈색의 거대한 똥 덩어리가 정확히 내 머리 위를 향해 떨어져 내리며 시야가 순식간에 암흑과 악취에 잠겼다.`;
+  } else if (state.actionType === 'pee') {
+    povText = `건물 옥상에서 올려다본 하늘에는 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 하체가 우뚝 서 있었다. 지상 ${fmtNum(phy.standDropM)}m 상공의 요도구에서 시뻘건 노란빛 거품 줄기가 뿜어져 나오는 순간, 37도의 뜨겁고 짠내 나는 급류가 천둥소리와 함께 빌딩 유리창을 깨고 밀려들었다. 숨 쉴 틈도 없이 거대한 오줌 홍수에 휩쓸리며, 거인의 체취와 지린내 속에서 발버둥 치는 것밖에 할 수 없었다.`;
+  } else if (state.actionType === 'fart') {
+    povText = `하늘 위에서 ${state.giantName}(${fmtNum(state.heightM)}m)의 엉덩이 살이 부르르 떨리는 게 보였다. 곧바로 방공호 사이렌보다 큰 저음의 진동이 대지를 흔들며, 항문에서 뿜어져 나온 뜨겁고 역한 독가스 열풍이 빌딩 사이 골목을 모래폭풍처럼 들이닥쳤다. 숨을 들이마시자마자 눈과 목이 타들어 가듯 매워지며, 주변 사람들이 한꺼번에 도로 위로 쓰러졌다.`;
+  } else if (state.actionType === 'stomp') {
+    const fwDetail = state.footWear === 'stocking'
+      ? `축축하게 땀에 젖은 ${isMNow ? '양말' : '스타킹'} 천 너머로 거인의 발가락 윤곽과 짙은 발 냄새가 공기를 꽉 채웠다.`
+      : state.footWear === 'shoe'
+      ? `산더미만 한 신발 밑창의 홈 사이에 먼지처럼 낀 잔해들이 떨어져 내리며 지면을 짓눌렀다.`
+      : `맨발바닥의 깊은 주름과 발가락 사이로 맺힌 땀방울, 살결의 무늬까지 선명하게 보일 만큼 거대한 발이 눈앞까지 내려왔다.`;
+    povText = `태양이 갑자기 사라져 위를 보니, ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 발바닥(${phy.footM.toFixed(1)}m)이 하늘 전체를 뒤덮은 채 내려오고 있었다. ${fwDetail} 거인이 발가락을 살짝 까딱거리자 주변 차량들이 폭풍에 날리듯 튕겨 나갔고, 발뒤꿈치가 내 머리 위 아스팔트를 향해 내려꽂히는 마지막 1초 동안 숨 막히는 체취와 압력이 온몸을 집어삼켰다.`;
+  } else if (state.actionType === 'sit') {
+    povText = `${state.giantName}(${fmtNum(state.heightM)}m)이 무릎을 굽히자, 거대한 ${hipDesc}가 산맥처럼 시야 전체를 집어삼켰다. 빛이 완전히 차단되면서 따뜻하고 축축한 거인의 살결과 엉덩이 골 특유의 짙은 체취가 좁은 틈새로 밀려들었다. 건물이 종잇장처럼 찌그러지는 소리 속에서 거대한 살덩어리의 무게가 전신을 짓누르며 꼼짝없이 깔려 들어갔다.`;
+  } else {
+    povText = `거대한 손가락 끝이 빌딩 벽면을 뜯어내더니 내 몸을 종이 인형처럼 집어 올렸다. 정신을 차려보니 ${state.giantName}(${fmtNum(state.heightM)}m)의 숨결이 태풍처럼 불어오는 거대한 입술 바로 앞이었다. 붉고 축축한 혀의 돌기와 하얀 어금니, 어두운 목젖이 눈앞에 펼쳐지더니 뜨거운 침과 함께 입안으로 던져졌고, 거인의 웃음소리 너머로 삼켜지는 소리만 울려 퍼졌다.`;
+  }
 
   if (state.actionType === 'poop') {
     badgeText = '💩 똥 투하';
@@ -2281,6 +2432,13 @@ function executeAction(warned) {
     text: c.text
   }));
   state.witnessLogs = [...stamped, ...(state.witnessLogs || [])].slice(0, 60);
+  const povBox = document.getElementById('povBox');
+  if (povText) {
+    povBox.style.display = 'block';
+    document.getElementById('povBody').textContent = povText;
+  } else {
+    povBox.style.display = 'none';
+  }
   wBox.style.display = 'block';
   document.getElementById('witnessCountTag').textContent = `누적 ${state.witnessLogs.length}개 · 아래로 스크롤`;
   wList.innerHTML = state.witnessLogs.map(c =>
@@ -2301,6 +2459,7 @@ function executeAction(warned) {
     summary: `파괴율 ${cityDestructPct.toFixed(1)}% · 직격 ${fmtNum(directDead)} / 2차 ${fmtNum(secondaryDead)}`,
     time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
     narrative,
+    pov: povText,
     citizens,
     ticker: tickerMsg,
     nums: { direct: directDead, secondary: secondaryDead, injured, destruct: cityDestructPct.toFixed(1) }
@@ -2362,8 +2521,26 @@ document.getElementById('namePresets').addEventListener('click', e => {
   updateDialogue();
 });
 
+document.getElementById('attitudePresets').addEventListener('click', e => {
+  const btn = e.target.closest('.chip');
+  if (!btn) return;
+  state.attitude = btn.dataset.att;
+  document.querySelectorAll('#attitudePresets .chip').forEach(c => c.classList.toggle('active', c === btn));
+  currentDialogueIdx = 0;
+  saveState();
+  updateDialogue();
+});
+
+document.getElementById('footPresets').addEventListener('click', e => {
+  const btn = e.target.closest('.chip');
+  if (!btn) return;
+  state.footWear = btn.dataset.foot;
+  document.querySelectorAll('#footPresets .chip').forEach(c => c.classList.toggle('active', c === btn));
+  saveState();
+});
+
 function setHeight(val) {
-  const h = Math.max(10, Math.min(100000, Number(val) || 300));
+  const h = Math.max(10, Math.min(100000000000000, Number(val) || 300));
   state.heightM = h;
   document.getElementById('heightNumInput').value = h;
   document.getElementById('heightSlider').value = Math.min(50000, h);
@@ -2654,6 +2831,7 @@ document.getElementById('resetWorldBtn').addEventListener('click', () => {
   state.unreadResults = 0;
   document.getElementById('fxLayer').innerHTML = '';
   document.getElementById('reportNums').style.display = 'none';
+  document.getElementById('povBox').style.display = 'none';
   document.getElementById('witnessBox').style.display = 'none';
   document.getElementById('reportBody').textContent = '';
   document.getElementById('reportMeta').innerHTML = '';
