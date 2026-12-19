@@ -2378,10 +2378,13 @@ function executeAction(warned) {
     secondaryDead = Math.max(0, planetLoss - directDead);
     state.cityDamage[city.id] = city.pop;
   } else if (isMicro) {
-    // 10~35m: 상가 골목·횡단보도·버스 정류장 수준 피해 (수명~수십명)
-    const cap = Math.max(4, Math.round((state.heightM / 10) * 18 * state.intensity * zone.mult * warnMult));
+    // 10~35m: 상가 골목·횡단보도 앞 수준 현실 피해 (10m 기준 1~8명대)
+    const baseMicro = state.actionType === 'eat' ? 1.5 : (state.actionType === 'stomp' ? 2.5 : 4.0);
+    const cap = Math.max(1, Math.round(Math.pow(state.heightM / 10, 1.35) * baseMicro * state.intensity * Math.min(1.3, zone.mult) * warnMult));
     directDead = Math.min(remainCity, cap);
-    secondaryDead = Math.min(Math.max(0, remainCity - directDead), Math.round(cap * 0.45));
+    secondaryDead = state.actionType === 'eat' || state.actionType === 'stomp'
+      ? Math.min(Math.max(0, remainCity - directDead), Math.floor(cap * 0.25))
+      : Math.min(Math.max(0, remainCity - directDead), Math.round(cap * 0.4));
   } else if (remainCity > 0) {
     directDead = Math.min(remainCity, Math.max(12, Math.round(remainCity * directRatio + 380 * sizeFactor * state.intensity)));
     const leftAfterDirect = Math.max(0, remainCity - directDead);
@@ -2392,7 +2395,7 @@ function executeAction(warned) {
     secondaryDead = Math.max(30, Math.round(800 * sizeFactor * state.intensity));
   }
   const totalDead = directDead + secondaryDead;
-  const injured = isCosmic ? 0 : Math.round(totalDead * 0.45 + 90 * sizeFactor);
+  const injured = isCosmic || isWatch ? 0 : isMicro ? Math.max(1, Math.round(totalDead * 0.7 + 2)) : Math.round(totalDead * 0.45 + 90 * sizeFactor);
 
   if (!isCosmic && !isPlanet) {
     state.cityDamage[city.id] = Math.min(city.pop, (state.cityDamage[city.id] || 0) + totalDead);
@@ -2999,8 +3002,9 @@ document.getElementById('foodBtns').addEventListener('click', e => {
   state.pressure = Math.min(100, state.pressure + Number(btn.dataset.p));
   state.toxicity = Math.min(100, state.toxicity + Number(btn.dataset.t));
 
-  const scale = Math.max(0.4, Math.pow(state.heightM / 100, 0.9));
-  const eatenDead = Math.max(5, Math.round(Number(btn.dataset.kill || 500) * scale));
+  const eatenDead = state.heightM <= 35
+    ? Math.max(1, Math.round((state.heightM / 10) * 2))
+    : Math.max(5, Math.round(Number(btn.dataset.kill || 500) * Math.max(0.4, Math.pow(state.heightM / 100, 0.9))));
   state.cityDamage[city.id] = Math.min(city.pop, (state.cityDamage[city.id] || 0) + eatenDead);
   state.deadTotal += eatenDead;
   state.hope = Math.max(0, state.hope - 1.5);
