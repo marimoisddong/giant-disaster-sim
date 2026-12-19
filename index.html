@@ -1634,11 +1634,32 @@ function getAllCountries() {
   return [...BASE_COUNTRIES, ...state.customCountries];
 }
 
+function getContinentName(countryId) {
+  const map = {
+    kr: '동아시아 대륙', jp: '동아시아 대륙', cn: '아시아 대륙', tw: '동아시아 대륙',
+    vn: '동남아 대륙', th: '동남아 대륙', id: '동남아 대륙', ph: '동남아 대륙',
+    in: '남아시아 대륙', sa: '중동·서아시아 대륙', tr: '유라시아 대륙',
+    us: '북미 대륙', ca: '북미 대륙', mx: '북중미 대륙',
+    br: '남미 대륙', ar: '남미 대륙',
+    gb: '유럽 대륙', fr: '유럽 대륙', de: '유럽 대륙', it: '유럽 대륙', es: '유럽 대륙', ru: '유라시아 대륙',
+    au: '오세아니아 대륙', eg: '아프리카 대륙', za: '아프리카 대륙', ng: '아프리카 대륙'
+  };
+  return map[countryId] || '유라시아·인접 대륙';
+}
+
+function getEffectiveUnitName(h, country, city) {
+  if (h >= 10000000) return '지구 전체';
+  if (h >= 1000000) return getContinentName(country.id);
+  if (h >= 15001) return country.name.replace(/^[^\uAC00-\uD7A3a-zA-Z0-9]+/, '').trim();
+  return city.name;
+}
+
 function getCurrentTarget() {
   const countries = getAllCountries();
   const c = countries.find(x => x.id === state.countryId) || countries[0];
   const city = c.cities.find(x => x.id === state.cityId) || c.cities[0];
-  return { country: c, city };
+  const unitName = getEffectiveUnitName(state.heightM, c, city);
+  return { country: c, city, unitName };
 }
 
 function fmtNum(n) {
@@ -3306,7 +3327,8 @@ function getStashMeta(h) {
 }
 
 function updateDialogue() {
-  const { city } = getCurrentTarget();
+  const { city: origCity, unitName } = getCurrentTarget();
+  const city = { ...origCity, name: unitName };
   if (state.actionType === 'stash') {
     const uw = getUnderWearMeta(state.underWear);
     const uwName = state.underWear === 'none' ? '겉옷 허리춤·주머니 안쪽' : uw.name;
@@ -3494,8 +3516,10 @@ function populateTargets() {
 
   const deadHere = state.cityDamage[city.id] || 0;
   const remainHere = Math.max(0, city.pop - deadHere);
-  const shortCity = city.name.split('·')[0];
-  document.getElementById('targetMain').textContent = `${shortCity} · 인구 ${fmtPop(city.pop)}`;
+  const { unitName } = getCurrentTarget();
+  const shortCity = unitName.split('·')[0];
+  const targetSub = state.heightM >= 10000000 ? '행성 단위 타겟' : state.heightM >= 1000000 ? '대륙 단위 타겟' : state.heightM >= 15001 ? '나라 단위 타겟' : `인구 ${fmtPop(city.pop)}`;
+  document.getElementById('targetMain').textContent = `${shortCity} · ${targetSub}`;
   document.getElementById('targetSub').textContent = `${country.name} · 생존 ${fmtNum(remainHere)}명 · ${city.density || '도심'}`;
 }
 
@@ -3806,7 +3830,8 @@ function executeAction(warned, chargeMult = 1.0) {
     setActiveTab('result');
     return;
   }
-  const { country, city } = getCurrentTarget();
+  const { country, city: origCity, unitName } = getCurrentTarget();
+  const city = { ...origCity, name: unitName };
   const phy = getPhysics();
   const zone = ZONES[state.zoneIdx];
   const remainCity = Math.max(0, city.pop - (state.cityDamage[city.id] || 0));
