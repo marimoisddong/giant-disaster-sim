@@ -948,6 +948,14 @@
           <button class="chip" type="button" data-foot="stocking">🧦 땀 찬 스타킹·양말</button>
           <button class="chip" type="button" data-foot="shoe">👠 거대 신발 밑창</button>
         </div>
+        <div style="font-size:12px; font-weight:700; color:#94a3b8; margin:8px 0 5px;">속옷 설정</div>
+        <div class="chip-row" id="underWearPresets">
+          <button class="chip active" type="button" data-uw="lace">🎀 흰색 레이스</button>
+          <button class="chip" type="button" data-uw="tback">🖤 검은 티팬티</button>
+          <button class="chip" type="button" data-uw="cotton">🧸 귀여운 면팬티</button>
+          <button class="chip" type="button" data-uw="boxer">🩲 사각 드로즈</button>
+          <button class="chip" type="button" data-uw="none">🚫 노팬티</button>
+        </div>
       </div>
 
       <div>
@@ -1559,6 +1567,7 @@ let state = {
   giantName: '윤다솜',
   attitude: 'dom',
   footWear: 'barefoot',
+  underWear: 'lace',
   heightM: 150,
   duoMode: false,
   partnerName: '강채린',
@@ -2562,41 +2571,107 @@ const FINE_ACTION_BEFORE = {
   }
 };
 
+function getUnderWearMeta(uw) {
+  const map = {
+    lace: {
+      name: '흰색 레이스 팬티',
+      look: '하늘을 뒤덮은 거대한 흰색 레이스 팬티와 얇은 천 자락',
+      sit: '레이스 무늬가 찍힌 얇고 축축한 팬티 천'
+    },
+    tback: {
+      name: '검은색 티팬티',
+      look: '허벅지 사이로 팽팽하게 파고든 거대한 검은색 티팬티 라인',
+      sit: '엉덩이 골 사이로 깊게 끼인 검은색 티팬티 끈과 맨살'
+    },
+    cotton: {
+      name: '귀여운 캐릭터 면팬티',
+      look: '하늘을 꽉 채운 파스텔 톤 귀여운 캐릭터 면팬티',
+      sit: '땀에 젖어 따뜻해진 부드러운 면팬티 천'
+    },
+    boxer: {
+      name: '사각 드로즈',
+      look: '허벅지를 꽉 감싼 채 아래로 내려오는 거대한 사각 드로즈',
+      sit: '탄력 있고 땀 냄새 배인 두꺼운 드로즈 천'
+    },
+    none: {
+      name: '노팬티 상태',
+      look: '속옷 한 겹 없이 적나라하게 드러난 거대한 맨살과 은밀한 굴곡',
+      sit: '아무것도 걸치지 않은 뜨겁고 축축한 37도 맨살'
+    }
+  };
+  return map[uw || 'lace'] || map.lace;
+}
+
 const PANTY_DIALOGUES = {
   shy: [
-    (n, h, c) => `"앗, 잠깐만요!! 아래 ${c} 분들 하늘 올려다보면서 팬티 보지 마세요…!! 제발 고개 숙여 주세요, 너무 부끄러워요…!"`,
-    (n, h, c) => `"으앙, 키가 ${fmtNum(h)}m나 되니까 치마 밑이 다 보이나 봐요… 팬티 보지 마세요! 차라리 가려버릴래요…!"`,
-    (n, h, c) => `"아, 안 돼요! 지금 쪼그려 앉으려는데 밑에서 다 쳐다보고 있잖아요… 팬티 보지 말라고요… 흑…"`
+    (n, h, c) => {
+      const uw = getUnderWearMeta(state.underWear);
+      if (state.underWear === 'none') return `"앗, 잠깐만요!! 저 오늘 속옷도 안 입었는데 아래 ${c}에서 다 보잖아요…!! 제발 고개 숙여 주세요, 진짜 미치겠어요…!"`;
+      if (state.underWear === 'cotton') return `"으앙!! 오늘 하필 귀여운 면팬티 입었는데 ${c} 사람들이 다 하늘만 보고 있어요… 유치하다고 놀리지 마세요…!"`;
+      if (state.underWear === 'tback') return `"저기… 오늘 검은 티팬티 입어서 가려지는 게 없는데… 아래에서 팬티 보지 마세요… 너무 부끄러워서 못 움직이겠어요…!"`;
+      return `"앗, 잠깐만요!! 아래 ${c} 분들 하늘 올려다보면서 제 ${uw.name} 보지 마세요…!! 제발 눈 감아 주세요…!"`;
+    },
+    (n, h, c) => {
+      const uw = getUnderWearMeta(state.underWear);
+      return state.underWear === 'none'
+        ? `"아, 안 돼요! 노팬티라 가릴 것도 없는데 밑에서 다 쳐다보고 있잖아요… 너무 민망해서 주저앉을 것 같아요… 흑…"`
+        : `"키가 ${fmtNum(h)}m나 되니까 치마 밑 ${uw.name}까지 다 보이나 봐요… 팬티 보지 마세요! 얼른 가리고 싶어요…!"`;
+    }
   ],
   dom: [
-    (n, h, c) => `"야, ${c} 벌레들아. 지금 죽기 직전인데도 고개 쳐들고 내 팬티 구경할 정신은 있나 보네? 당장 눈 안 깔아?"`,
-    (n, h, c) => `"어머, 팬티 보지 마. 보고 싶으면 내 엉덩이 밑에 깔려서 마지막 1초 동안 실컷 구경하다 가든가."`,
-    (n, h, c) => `"밑에서 몰래 훔쳐보는 시선들 다 느껴지거든? 뻔뻔하게 팬티 쳐다본 대가는 내 발바닥 밑에서 치러야지."`
+    (n, h, c) => {
+      const uw = getUnderWearMeta(state.underWear);
+      if (state.underWear === 'none') return `"야, ${c} 벌레들아. 오늘 내가 노팬티인 것까지 훔쳐보고 죽으려니까 횡재한 기분이니? 눈 돌리기 전에 밟아줄게."`;
+      if (state.underWear === 'tback') return `"어머, 내 검은 티팬티 구경하다가 깔려 죽으니까 만족스럽니? 시선 못 떼는 꼴이 진짜 가관이네."`;
+      return `"야, ${c} 벌레들아. 죽기 직전인데도 고개 쳐들고 내 ${uw.name} 구경할 정신은 있나 보네? 당장 눈 안 깔아?"`;
+    },
+    (n, h, c) => {
+      const uw = getUnderWearMeta(state.underWear);
+      return state.underWear === 'none'
+        ? `"노팬티인 거 눈치챈 놈들 다 내 발아래 깔려. 본 대가는 목숨으로 치러야지."`
+        : `"${uw.name} 보지 마. 그렇게 보고 싶으면 내 엉덩이 밑에 깔려서 마지막 1초 동안 실컷 구경하다 가든가."`;
+    }
   ],
   urgent: [
-    (n, h, c) => `"야!! 지금 배 아파서 당장 내릴 건데 밑에서 팬티 보지 말고 다들 도망치라고!!"`,
-    (n, h, c) => `"아 창피해 죽겠네 진짜… 급해서 내리는 거니까 ${c} 놈들아 팬티 쳐다보지 마!!"`
+    (n, h, c) => {
+      const uw = getUnderWearMeta(state.underWear);
+      return state.underWear === 'none'
+        ? `"야!! 나 오늘 속옷도 안 입어서 내리기만 하면 끝인데 밑에서 쳐다보지 말고 다들 도망치라고!!"`
+        : `"야!! 지금 배 아파서 ${uw.name} 당장 내릴 건데 밑에서 보지 말고 다들 비키라고!!"` ;
+    }
   ],
   bored: [
-    (n, h, c) => `"뭐야, 밑에서 다들 하늘 보고 있네. 팬티 보지 마, 별것도 아닌 거 가지고."`,
-    (n, h, c) => `"하암… 팬티 보다가 그대로 깔려도 난 모른다. 알아서 피해."`
+    (n, h, c) => {
+      const uw = getUnderWearMeta(state.underWear);
+      return state.underWear === 'none'
+        ? `"뭐야, 밑에서 다들 노팬티라고 수군거리네. 보든 말든 어차피 다 깔릴 건데 뭐."`
+        : `"하암… 밑에서 내 ${uw.name} 구경하다가 그대로 깔려도 난 모른다. 알아서 피해."`;
+    }
   ]
 };
 
 const PANTY_AFTER = {
   shy: [
-    `"아까 위에서 다 보였죠… 팬티 보지 말라고 했는데 다들 하늘만 보고 있어서 얼굴이 불타는 것 같아요…!"`,
-    `"너무 부끄러워서 그냥 주저앉아버렸는데 피해가 더 커졌어요… 팬티 본 사람들은 다 잊어주세요…!"`
+    () => {
+      const uw = getUnderWearMeta(state.underWear);
+      return state.underWear === 'none'
+        ? `"노팬티인 거 들켜서 너무 부끄러운 나머지 그대로 주저앉아 버렸어요… 본 사람들은 다 잊어주세요…!"`
+        : `"제 ${uw.name} 보지 말라고 했는데 다들 하늘만 보고 있어서 얼굴이 불타는 것 같아요…!"`;
+    }
   ],
   dom: [
-    `"팬티 훔쳐보던 놈들까지 한꺼번에 싹 깔아뭉개 버렸네. 시선 관리 안 한 죄야."`,
-    `"죽는 순간까지 위만 쳐다보던 꼴 진짜 웃기더라. 다음엔 눈부터 감고 있어."`
+    () => {
+      const uw = getUnderWearMeta(state.underWear);
+      return state.underWear === 'none'
+        ? `"노팬티 훔쳐보던 놈들까지 한꺼번에 싹 깔아뭉개 버렸네. 시선 관리 안 한 죄야."`
+        : `"내 ${uw.name} 훔쳐보던 벌레들 다 밟아 뭉개 버렸어. 다음엔 눈부터 감고 있어."`;
+    }
   ],
   urgent: [
-    `"하아… 팬티고 뭐고 급한 거 해결했으니 됐어. 본 놈들은 다 쓸려갔겠지 뭐!"`
+    () => `"하아… 속옷 내리고 급한 거 다 해결했으니 됐어. 본 놈들은 다 쓸려갔겠지 뭐!"`
   ],
   bored: [
-    `"뭐, 봤든 말든 이제 아무도 안 남았으니 상관없네."`
+    () => `"뭐, 봤든 말든 이제 아무도 안 남았으니 상관없네."`
   ]
 };
 
@@ -2873,8 +2948,11 @@ function pickAfterDialogue(actionType, cityName) {
     const fTag = getFineScaleTag(state.heightM);
     const fPool = (FINE_SCALE_AFTER[fTag] && FINE_SCALE_AFTER[fTag][state.attitude]) || [];
     const pPool = PANTY_AFTER[state.attitude] || [];
-    const merged = Math.random() < 0.35 && pPool.length ? pPool : fPool;
-    if (merged.length) return pick(merged);
+    if (Math.random() < 0.35 && pPool.length) {
+      const picked = pick(pPool);
+      return typeof picked === 'function' ? picked() : picked;
+    }
+    if (fPool.length) return pick(fPool);
   }
   if (state.heightM <= 35) {
     if (state.attitude === 'shy') return pick([
@@ -3364,6 +3442,7 @@ function updateUI(opts = {}) {
   const phy = getPhysics();
   document.querySelectorAll('#attitudePresets .chip').forEach(c => c.classList.toggle('active', c.dataset.att === state.attitude));
   document.querySelectorAll('#footPresets .chip').forEach(c => c.classList.toggle('active', c.dataset.foot === state.footWear));
+  document.querySelectorAll('#underWearPresets .chip').forEach(c => c.classList.toggle('active', c.dataset.uw === (state.underWear || 'lace')));
   document.querySelectorAll('#foodBtns .chip').forEach(c => {
     const min = Number(c.dataset.min || 0);
     const max = Number(c.dataset.max || 1e15);
@@ -3757,6 +3836,7 @@ function executeAction(warned, chargeMult = 1.0) {
   const vSpot = vSpotRaw.replace(/^[^\uAC00-\uD7A3a-zA-Z0-9]+/, '').trim();
   const vProp = SPOT_PROPS[vSpot] || `${vSpot} 주변 구조물`;
   const isHuge = state.heightM >= 1501 && state.heightM < 1000000;
+  const uwMeta = getUnderWearMeta(state.underWear);
   const duoTag = state.duoMode ? ` (파트너 ${state.partnerName} 합동)` : '';
   const pickRand = arr => arr[Math.floor(Math.random() * arr.length)];
   let povText = '';
@@ -3873,8 +3953,8 @@ function executeAction(warned, chargeMult = 1.0) {
     ]);
   } else if (state.actionType === 'sit') {
     povText = pickRand([
-      `${state.giantName}(${fmtNum(state.heightM)}m)이 무릎을 굽히자, 거대한 ${hipDesc}가 산맥처럼 ${vSpot} 시야 전체를 집어삼켰다. 빛이 완전히 차단되면서 37도의 따뜻하고 축축한 거인의 살결과 엉덩이 골 특유의 짙은 체취가 밀려들었고, ${vProp}이 찌그러지는 소리 속에서 전신이 짓눌렸다.`,
-      `위에서 묵직한 그림자가 내려앉더니 하늘이 거인의 엉덩이 살결로 꽉 막혔다. 따뜻하고 습한 체온이 ${vSpot}까지 훅 퍼지는 순간, 거대한 무게가 내려앉으며 어둠 속으로 뭉개져 들어갔다.`
+      `${state.giantName}(${fmtNum(state.heightM)}m)이 무릎을 굽히자, ${uwMeta.look} 너머 거대한 ${hipDesc}가 산맥처럼 ${vSpot} 시야 전체를 집어삼켰다. 빛이 완전히 차단되면서 37도의 따뜻하고 축축한 ${uwMeta.sit}과 엉덩이 골 특유의 짙은 체취가 밀려들었고, ${vProp}이 찌그러지는 소리 속에서 전신이 짓눌렸다.`,
+      `위에서 묵직한 그림자가 내려앉더니 하늘이 ${uwMeta.look}으로 꽉 막혔다. 따뜻하고 습한 체온과 ${uwMeta.sit}의 감촉이 ${vSpot}까지 훅 퍼지는 순간, 거대한 무게가 내려앉으며 어둠 속으로 뭉개져 들어갔다.`
     ]);
   } else {
     povText = `거대한 손가락 끝이 빌딩 벽면을 뜯어내더니 내 몸을 종이 인형처럼 집어 올렸다. 정신을 차려보니 ${state.giantName}(${fmtNum(state.heightM)}m)의 숨결이 태풍처럼 불어오는 거대한 입술 바로 앞이었다. 붉고 축축한 혀의 돌기와 하얀 어금니, 어두운 목젖이 눈앞에 펼쳐지더니 뜨거운 침과 함께 입안으로 던져졌고, 거인의 웃음소리 너머로 삼켜지는 소리만 울려 퍼졌다.`;
@@ -4268,6 +4348,15 @@ document.getElementById('footPresets').addEventListener('click', e => {
   state.footWear = btn.dataset.foot;
   document.querySelectorAll('#footPresets .chip').forEach(c => c.classList.toggle('active', c === btn));
   saveState();
+});
+
+document.getElementById('underWearPresets').addEventListener('click', e => {
+  const btn = e.target.closest('.chip');
+  if (!btn) return;
+  state.underWear = btn.dataset.uw;
+  document.querySelectorAll('#underWearPresets .chip').forEach(c => c.classList.toggle('active', c === btn));
+  saveState();
+  updateDialogue();
 });
 
 function setHeight(val) {
