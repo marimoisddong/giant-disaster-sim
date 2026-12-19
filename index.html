@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>거대 인체 생체 재난 시뮬레이터</title>
 <style>
   :root {
@@ -29,7 +29,7 @@
     background: var(--bg);
     color: var(--text);
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
     line-height: 1.45;
   }
 
@@ -238,6 +238,7 @@
     background: #2f1b28;
     border-color: var(--accent);
     color: #fda4af;
+    border-width: 2px;
   }
   .chip:active { transform: scale(0.96); }
 
@@ -562,124 +563,398 @@
     transform: translateX(-50%);
     transition: left 0.3s ease;
   }
+
+  /* ===== UI/UX 개편: 상단 고정 요약 · 3탭 · 접근성 ===== */
+  [hidden] { display: none !important; }
+  button, input, select { font-family: inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+
+  .page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 2px 0;
+  }
+  .title-wrap h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+  .title-wrap .sub { font-size: 12px; color: var(--muted); }
+
+  .sticky-top {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    margin: -12px -12px 0;
+    padding: 8px 12px;
+    background: rgba(11, 14, 20, 0.95);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .summary-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .sum-item { min-width: 0; }
+  .sum-k { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .sum-v { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+  .sum-v.danger { color: #f87171; }
+  .sum-v.warn { color: #fbbf24; }
+  .sum-v.ok { color: #4ade80; }
+
+  .main-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .main-tab {
+    position: relative;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 4px;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .main-tab.active {
+    background: #2b1a22;
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .main-tab.active::after {
+    content: '✓';
+    position: absolute;
+    top: 3px;
+    right: 5px;
+    font-size: 10px;
+    font-weight: 900;
+    color: #fda4af;
+  }
+  .tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 99px;
+    background: var(--danger);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .tab-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+  .ticker.idle { background: var(--panel); border-color: var(--border); }
+  .ticker.idle .ticker-badge { display: none; }
+  .ticker.idle .ticker-marquee { height: auto; overflow: visible; }
+  .ticker.idle .ticker-text {
+    position: static;
+    left: auto;
+    animation: none;
+    white-space: normal;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .chip { border-width: 2px; }
+  .chip.active::before { content: '✓'; font-weight: 900; margin-right: 3px; }
+
+  .act-tab { position: relative; }
+  .act-tab.active::after {
+    content: '✓';
+    position: absolute;
+    top: 4px;
+    right: 5px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .unit-input {
+    display: inline-flex;
+    align-items: center;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding-right: 10px;
+  }
+  .unit-input:focus-within { border-color: var(--accent); }
+  .unit-input input[type="number"] {
+    width: 104px;
+    border: none;
+    background: transparent;
+    text-align: right;
+    font-weight: 800;
+    min-height: 38px;
+    padding: 4px 6px 4px 10px;
+  }
+  .unit-input input[type="number"]:focus { outline: none; border: none; }
+  .unit-input .unit { font-size: 13px; font-weight: 700; color: var(--muted); }
+
+  .target-card {
+    background: linear-gradient(135deg, #172033, #121926);
+    border: 1px solid #334a6b;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .tc-kicker { font-size: 11px; font-weight: 800; color: #93c5fd; }
+  .tc-main { font-size: 16px; font-weight: 800; color: #fff; }
+  .tc-sub { font-size: 12px; color: var(--muted); }
+
+  .gauges {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+  }
+  .gauge-row { display: flex; flex-direction: column; gap: 4px; }
+  .gauge-top { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: #cbd5e1; }
+  .bar-bg.thin { height: 6px; }
+
+  .food-block { display: flex; flex-direction: column; gap: 6px; }
+  .food-label { font-size: 12px; font-weight: 700; color: #c084fc; }
+
+  .intensity-wrap {
+    display: grid;
+    grid-template-columns: auto 0.85fr 0.85fr 1fr 1.3fr;
+    align-items: center;
+    gap: 5px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 8px;
+  }
+  .intensity-k { font-size: 10.5px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .intensity-chips { display: contents; }
+  .intensity-chips .chip {
+    position: relative;
+    min-height: 40px;
+    padding: 5px 2px;
+    font-size: 11.5px;
+    border-radius: 8px;
+    white-space: nowrap;
+    letter-spacing: -0.4px;
+    min-width: 0;
+  }
+  .intensity-chips .chip.active { background: #3a2a12; border-color: #f59e0b; color: #fde68a; }
+  .intensity-chips .chip.active::before { position: absolute; top: 1px; right: 3px; margin: 0; font-size: 9px; }
+
+  .recent-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    width: 100%;
+    text-align: left;
+    background: #141c2b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 12.5px;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .recent-result:active { transform: scale(0.99); }
+  .rr-label { font-size: 10.5px; font-weight: 800; color: #93c5fd; background: rgba(59, 130, 246, 0.15); border: 1px solid #2b4a75; border-radius: 6px; padding: 2px 6px; }
+  .rr-text { flex: 1; min-width: 0; font-weight: 700; color: #e2e8f0; }
+  .rr-arrow { font-size: 11.5px; font-weight: 800; color: #fda4af; white-space: nowrap; }
+
+  .empty-state {
+    background: var(--panel);
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    padding: 28px 14px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .sort-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 2px;
+    min-height: 28px;
+    white-space: nowrap;
+  }
+  .sort-btn:active { color: var(--text); }
+  .hint { font-size: 11px; color: var(--muted); }
+  .count-inline { color: var(--muted); font-weight: 700; font-size: 12px; }
+
+  .map-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 20px;
+    border-radius: 10px;
+  }
+  .map-controls { gap: 6px; }
+  .radar-wrap { min-height: 220px; touch-action: manipulation; }
+  .radar-hint { font-size: 10.5px; }
+
+  .report-card { scroll-margin-top: 120px; }
 </style>
 </head>
 <body>
 <div class="app" id="appRoot">
-  <!-- 상단 관제 현황 -->
-  <div class="topbar">
-    <div class="topbar-head">
-      <div class="title-wrap">
-        <h1>☣️ 거대 인체 생체 재난 시뮬레이터</h1>
-        <div class="sub">똥 · 오줌 · 방귀 물리 재난 &amp; 사이즈 페티시</div>
+  <header class="page-head">
+    <div class="title-wrap">
+      <h1>거대 인체 생체 재난 시뮬레이터</h1>
+      <div class="sub">똥 · 오줌 · 방귀 물리 재난 &amp; 사이즈 페티시</div>
+    </div>
+    <button class="reset-btn" id="resetWorldBtn" type="button">지구 초기화</button>
+  </header>
+
+  <div class="sticky-top" id="stickyTop">
+    <div class="summary-bar" aria-label="세계 현황 요약">
+      <div class="sum-item">
+        <div class="sum-k">남은 인구</div>
+        <div class="sum-v ok" id="statAlive" title="8,266,066,589명">82.66억</div>
       </div>
-      <button class="reset-btn" id="resetWorldBtn">🔄 지구 초기화</button>
+      <div class="sum-item">
+        <div class="sum-k">누적 사상자</div>
+        <div class="sum-v danger" id="statDead">0</div>
+      </div>
+      <div class="sum-item">
+        <div class="sum-k">대기 오염</div>
+        <div class="sum-v warn" id="statAir">0.0%</div>
+      </div>
+      <div class="sum-item">
+        <div class="sum-k">궤멸 국가</div>
+        <div class="sum-v" id="statRuined">0개국</div>
+      </div>
     </div>
 
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div class="stat-label">🌍 남은 세계 인구</div>
-        <div class="stat-val ok" id="statAlive">8,266,066,589</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">💀 누적 사상자</div>
-        <div class="stat-val danger" id="statDead">0</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">🌫️ 대기 오염 / 악취</div>
-        <div class="stat-val warn" id="statAir">0.0%</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">🏳️ 궤멸 국가</div>
-        <div class="stat-val" id="statRuined">0개국</div>
-      </div>
-    </div>
+    <nav class="main-tabs" id="mainTabs" role="tablist" aria-label="화면 전환">
+      <button class="main-tab active" type="button" role="tab" data-tab="setup" aria-selected="true" aria-controls="panel-setup">⚙️ 설정</button>
+      <button class="main-tab" type="button" role="tab" data-tab="action" aria-selected="false" aria-controls="panel-action">💥 행동</button>
+      <button class="main-tab" type="button" role="tab" data-tab="result" aria-selected="false" aria-controls="panel-result">📊 결과<span class="tab-badge" id="resultTabBadge" hidden>0</span></button>
+    </nav>
+  </div>
 
-    <div class="ticker">
-      <span class="ticker-badge">긴급속보</span>
-      <div class="ticker-marquee">
-        <div class="ticker-text" id="tickerText">상공에서 정체불명의 거대 인체가 관측되었습니다. 각국 재난본부는 즉시 경계 태세에 돌입하십시오.</div>
-      </div>
+  <div class="ticker idle" id="tickerBar">
+    <span class="ticker-badge" id="tickerBadge">긴급속보</span>
+    <div class="ticker-marquee">
+      <div class="ticker-text" id="tickerText">대기 중 · 아직 재난이 발생하지 않았어요.</div>
     </div>
   </div>
 
-  <div class="grid-2">
-    <!-- 좌측: 거인 프로필 & 타겟 설정 -->
+  <!-- ⚙️ 설정 탭 -->
+  <section class="tab-panel" id="panel-setup" data-panel="setup" role="tabpanel" aria-labelledby="tab-setup">
     <div class="card">
       <div class="card-title">
-        <span>👤 거인 프로필 &amp; 크기(m)</span>
-        <span class="tag" id="scaleDescTag">고층 빌딩급</span>
+        <span>거인 프로필</span>
+        <span class="tag" id="scaleDescTag">초고층 마천루급</span>
       </div>
 
       <div class="row">
         <div class="chip-row" id="genderPresets">
-          <button class="chip active" data-gender="female">👩 여성</button>
-          <button class="chip" data-gender="male">👨 남성</button>
+          <button class="chip active" type="button" data-gender="female">👩 여성</button>
+          <button class="chip" type="button" data-gender="male">👨 남성</button>
         </div>
-        <input type="text" id="giantNameInput" class="flex-1" placeholder="거인 이름" value="김지수" maxlength="12">
+        <input type="text" id="giantNameInput" class="flex-1" placeholder="거인 이름" value="윤다솜" maxlength="12" aria-label="거인 이름">
       </div>
       <div class="chip-row" id="namePresets">
-        <button class="chip active" data-name="김지수">김지수</button>
-        <button class="chip" data-name="정하은">정하은</button>
-        <button class="chip" data-name="박민지">박민지</button>
-        <button class="chip" data-name="최유진">최유진</button>
+        <button class="chip active" type="button" data-name="윤다솜">윤다솜</button>
+        <button class="chip" type="button" data-name="강채린">강채린</button>
+        <button class="chip" type="button" data-name="한서윤">한서윤</button>
+        <button class="chip" type="button" data-name="노아린">노아린</button>
       </div>
 
       <div>
         <div class="row" style="justify-content: space-between; margin-bottom: 4px;">
-          <span style="font-size:13px; font-weight:700;">거인 키 (미터)</span>
-          <div class="row" style="gap:4px;">
-            <input type="number" id="heightNumInput" min="10" max="100000" step="10" value="300" style="width:105px; min-height:34px; padding:4px 8px; text-align:right; font-weight:800;">
-            <span style="font-size:13px; font-weight:700;">m</span>
+          <label for="heightNumInput" style="font-size:13px; font-weight:700;">거인 키</label>
+          <div class="unit-input">
+            <input type="number" id="heightNumInput" min="10" max="100000" step="10" value="150" inputmode="numeric">
+            <span class="unit">m</span>
           </div>
         </div>
-        <input type="range" id="heightSlider" min="10" max="50000" step="10" value="300">
+        <input type="range" id="heightSlider" min="10" max="50000" step="10" value="150" aria-label="거인 키 조절">
         <div class="chip-row" id="heightPresets">
-          <button class="chip" data-h="20">20m (7층)</button>
-          <button class="chip" data-h="100">100m (아파트)</button>
-          <button class="chip active" data-h="300">300m (초고층)</button>
-          <button class="chip" data-h="555">555m (롯데타워)</button>
-          <button class="chip" data-h="2000">2,000m (산악)</button>
-          <button class="chip" data-h="10000">10,000m (구름 위)</button>
-          <button class="chip" data-h="50000">50,000m (성층권)</button>
+          <button class="chip" type="button" data-h="20">20m (7층)</button>
+          <button class="chip" type="button" data-h="100">100m (아파트)</button>
+          <button class="chip active" type="button" data-h="150">150m (마천루)</button>
+          <button class="chip" type="button" data-h="300">300m (초고층)</button>
+          <button class="chip" type="button" data-h="555">555m (롯데타워)</button>
+          <button class="chip" type="button" data-h="2000">2,000m (산악)</button>
+          <button class="chip" type="button" data-h="10000">10,000m (구름 위)</button>
+          <button class="chip" type="button" data-h="50000">50,000m (성층권)</button>
         </div>
       </div>
 
       <div class="physics-grid">
-        <div class="phy-item"><div class="k">추정 체중</div><div class="v" id="phyWeight">-</div></div>
-        <div class="phy-item"><div class="k">발 길이</div><div class="v" id="phyFoot">-</div></div>
-        <div class="phy-item"><div class="k">1회 배변량 (💩)</div><div class="v" id="phyPoop">-</div></div>
-        <div class="phy-item"><div class="k">1회 배뇨량 (💦)</div><div class="v" id="phyPee">-</div></div>
+        <div class="phy-item"><div class="k">추정 체중</div><div class="v" id="phyWeight">4.1만 톤</div></div>
+        <div class="phy-item"><div class="k">발 길이</div><div class="v" id="phyFoot">21.4 m</div></div>
+        <div class="phy-item"><div class="k">1회 배변량</div><div class="v" id="phyPoop">328.7 톤</div></div>
+        <div class="phy-item"><div class="k">1회 배뇨량</div><div class="v" id="phyPee">422.6 톤</div></div>
       </div>
+    </div>
 
-      <div class="card-title" style="margin-top:4px;">
-        <span>🌏 타겟 나라 · 도시 자유 설정</span>
-        <span class="tag" id="targetPopTag">인구 950만명</span>
+    <div class="card">
+      <div class="card-title"><span>타겟 나라 · 도시</span></div>
+
+      <div class="target-card" id="targetCard">
+        <div class="tc-kicker">현재 타겟</div>
+        <div class="tc-main" id="targetMain">서울 강남 · 인구 950만</div>
+        <div class="tc-sub" id="targetSub">🇰🇷 대한민국 · 생존 9,500,000명 · 초고밀도 빌딩숲</div>
       </div>
 
       <div class="row">
-        <select id="countrySelect" class="flex-1"></select>
-        <select id="citySelect" class="flex-1"></select>
+        <select id="countrySelect" class="flex-1" aria-label="나라 선택"></select>
+        <select id="citySelect" class="flex-1" aria-label="도시 선택"></select>
       </div>
 
       <div class="custom-country-box">
-        <div style="font-size:12px; font-weight:700; color:#93c5fd;">➕ 원하는 나라/도시 직접 추가하기</div>
+        <div style="font-size:12px; font-weight:700; color:#93c5fd;">원하는 나라/도시 직접 추가하기</div>
         <div class="row">
           <input type="text" id="customCountryName" placeholder="나라 (예: 스페인)" style="flex:1; min-width:90px;">
           <input type="text" id="customCityName" placeholder="도시 (예: 마드리드)" style="flex:1; min-width:90px;">
           <input type="number" id="customCityPop" placeholder="인구(만명)" value="330" min="1" max="50000" style="width:95px;">
-          <button class="btn-sm" id="addCustomTargetBtn">추가</button>
+          <button class="btn-sm" id="addCustomTargetBtn" type="button">추가</button>
         </div>
       </div>
 
       <!-- 인터랙티브 세계지도 -->
       <div class="radar-wrap" id="radarBox">
-        <div class="radar-hint">🌍 세계지도를 클릭해 타겟 위치를 찍으세요</div>
-        <div class="radar-zone" id="radarZoneLabel">🇰🇷 서울 강남</div>
+        <div class="radar-hint">지도를 탭해 타겟 위치 선택</div>
+        <div class="radar-zone" id="radarZoneLabel">🇰🇷 대한민국 · 서울 강남</div>
         <div class="map-controls">
-          <button class="map-btn" id="zoomInBtn" title="확대">+</button>
-          <button class="map-btn" id="zoomOutBtn" title="축소">−</button>
-          <button class="map-btn" id="zoomResetBtn" title="전체 지도">↺</button>
+          <button class="map-btn" id="zoomInBtn" type="button" title="확대" aria-label="지도 확대">+</button>
+          <button class="map-btn" id="zoomOutBtn" type="button" title="축소" aria-label="지도 축소">−</button>
+          <button class="map-btn" id="zoomResetBtn" type="button" title="전체 지도" aria-label="지도 초기화">↺</button>
         </div>
         <svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet" id="radarSvg">
           <defs>
@@ -737,14 +1012,19 @@
             <g id="cityPinsLayer"></g>
             <!-- 현재 거인 그림자/범위 -->
             <g id="giantShadow" opacity="0.32">
-              <circle cx="674" cy="136" r="18" fill="#f472b6"/>
+              <circle cx="674" cy="132" r="16" fill="#f472b6"/>
             </g>
             <!-- 조준점 -->
-            <g id="crosshair" transform="translate(674, 136)">
+            <g id="crosshair" transform="translate(674, 132)">
               <circle r="18" fill="rgba(239, 68, 68, 0.16)" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3"/>
               <circle r="4.5" fill="#ef4444"/>
               <line x1="-24" y1="0" x2="24" y2="0" stroke="#ef4444" stroke-width="1.2"/>
               <line x1="0" y1="-24" x2="0" y2="24" stroke="#ef4444" stroke-width="1.2"/>
+            </g>
+            <!-- 타겟 핀 마커 -->
+            <g id="targetPin" transform="translate(674, 132)" pointer-events="none">
+              <path d="M0,0 C-6,-8 -11,-13 -11,-20 A11,11 0 1 1 11,-20 C11,-13 6,-8 0,0 Z" fill="#ef4444" stroke="#fff" stroke-width="1.8"/>
+              <circle cx="0" cy="-20" r="4.2" fill="#fff"/>
             </g>
             <!-- 실시간 이펙트 레이어 -->
             <g id="fxLayer"></g>
@@ -752,137 +1032,159 @@
         </svg>
       </div>
     </div>
+  </section>
 
-    <!-- 우측: 배설 액션 & 사이즈 페티시 대사 -->
+  <!-- 💥 행동 탭 -->
+  <section class="tab-panel" id="panel-action" data-panel="action" role="tabpanel" aria-labelledby="tab-action" hidden>
     <div class="card">
       <div class="card-title">
-        <span>💥 생체 재난 실행 &amp; 대사</span>
-        <span class="tag" id="humanMoodTag">🇺🇳 인류: 공포 확산</span>
+        <span>생체 재난 실행</span>
+        <span class="tag" id="humanMoodTag">인류: 대피·경계 태세</span>
       </div>
 
       <div class="action-tabs" id="actionTabs">
-        <button class="act-tab active" data-type="poop">
+        <button class="act-tab active" type="button" data-type="poop">
           <span>💩 똥 투하</span>
           <span class="small">고형물 압사·매몰</span>
         </button>
-        <button class="act-tab" data-type="pee">
+        <button class="act-tab" type="button" data-type="pee">
           <span>💦 오줌 홍수</span>
           <span class="small">고압 수해·침수</span>
         </button>
-        <button class="act-tab" data-type="fart">
+        <button class="act-tab" type="button" data-type="fart">
           <span>💨 방귀 폭발</span>
           <span class="small">충격파·독가스 질식</span>
         </button>
-        <button class="act-tab" data-type="stomp">
+        <button class="act-tab" type="button" data-type="stomp">
           <span>🦶 발로 짓밟기</span>
           <span class="small">발바닥 압사·지진</span>
         </button>
-        <button class="act-tab" data-type="sit">
+        <button class="act-tab" type="button" data-type="sit">
           <span>🍑 깔아뭉개기</span>
           <span class="small">체중 전체 압착</span>
         </button>
-        <button class="act-tab" data-type="eat">
+        <button class="act-tab" type="button" data-type="eat">
           <span>👄 먹어버리기</span>
           <span class="small">통째로 삼키기</span>
         </button>
       </div>
 
-      <!-- 강도 및 음식 게이지 -->
-      <div class="gauge-box">
-        <div class="gauge-head">
-          <span id="pressureLabel">장내 압력 / 배설량: 65%</span>
-          <span id="toxicityLabel">독성/악취: 45%</span>
+      <!-- 얇은 프로그레스 바: 압력 · 독성 -->
+      <div class="gauges">
+        <div class="gauge-row">
+          <div class="gauge-top"><span>장내 압력 / 배설량</span><span id="pressureLabel">65%</span></div>
+          <div class="bar-bg thin"><div class="bar-fill" id="pressureBar" style="width:65%; background:#8d5524;"></div></div>
         </div>
-        <div class="bar-bg">
-          <div class="bar-fill" id="pressureBar" style="width:65%; background:#a16207;"></div>
+        <div class="gauge-row">
+          <div class="gauge-top"><span>독성 / 악취</span><span id="toxicityLabel">45%</span></div>
+          <div class="bar-bg thin"><div class="bar-fill" id="toxicityBar" style="width:45%; background:#d97706;"></div></div>
         </div>
-        <div style="font-size:12px; font-weight:700; color:#c084fc; margin-top:2px;">🍽️ 도시에서 집어먹기 (뱃속 압력↑ · 사망자 즉시 증가)</div>
+      </div>
+
+      <div class="food-block">
+        <div class="food-label">도시에서 집어먹기 (뱃속 압력↑ · 사망자 즉시 증가)</div>
         <div class="chip-row" id="foodBtns">
-          <button class="chip" data-p="12" data-t="8" data-kill="350" data-eat="도로 위 자동차와 버스">🚗 자동차 집어먹기</button>
-          <button class="chip" data-p="22" data-t="14" data-kill="2500" data-eat="아파트·빌딩 통째로">🏢 건물 뜯어먹기</button>
-          <button class="chip" data-p="18" data-t="20" data-kill="1200" data-eat="도망치는 시민 한 움큼">👥 사람 집어먹기</button>
-          <button class="chip" data-p="28" data-t="22" data-kill="4000" data-eat="지하철 열차 한 칸">🚇 지하철 삼키기</button>
-          <button class="chip" data-p="32" data-t="28" data-kill="1800" data-eat="항구 화물선·유조선">🚢 배 씹어먹기</button>
-        </div>
-        <div class="row" style="justify-content:space-between; margin-top:2px;">
-          <span style="font-size:12px; color:var(--muted);">강도 선택</span>
-          <div class="chip-row" id="intensityChips">
-            <button class="chip" data-int="0.45">살짝</button>
-            <button class="chip active" data-int="1.0">보통</button>
-            <button class="chip" data-int="1.8">대폭발</button>
-            <button class="chip" data-int="3.0">전부 비우기</button>
-          </div>
+          <button class="chip" type="button" data-p="12" data-t="8" data-kill="350" data-eat="도로 위 자동차와 버스">🚗 자동차 집어먹기</button>
+          <button class="chip" type="button" data-p="22" data-t="14" data-kill="2500" data-eat="아파트·빌딩 통째로">🏢 건물 뜯어먹기</button>
+          <button class="chip" type="button" data-p="18" data-t="20" data-kill="1200" data-eat="도망치는 시민 한 움큼">👥 사람 집어먹기</button>
+          <button class="chip" type="button" data-p="28" data-t="22" data-kill="4000" data-eat="지하철 열차 한 칸">🚇 지하철 삼키기</button>
+          <button class="chip" type="button" data-p="32" data-t="28" data-kill="1800" data-eat="항구 화물선·유조선">🚢 배 씹어먹기</button>
         </div>
       </div>
 
       <!-- 사이즈 페티시 대사 박스 -->
       <div class="dialogue-box">
         <div class="dialogue-head">
-          <span class="dialogue-speaker" id="dialogueSpeaker">💬 김지수 (300m)의 행동 전 한마디</span>
-          <button class="chip" id="rerollDialogueBtn" style="min-height:28px; padding:4px 9px;">🎲 대사 바꾸기</button>
+          <span class="dialogue-speaker" id="dialogueSpeaker">👩 윤다솜 (150m)의 행동 전 한마디</span>
+          <button class="chip" id="rerollDialogueBtn" type="button" style="min-height:32px; padding:4px 10px;">🎲 대사 바꾸기</button>
         </div>
         <div class="dialogue-quote" id="dialogueQuote"></div>
         <input type="text" id="customDialogueInput" placeholder="원하는 대사가 있으면 직접 써도 돼 (비워두면 위 대사 사용)">
       </div>
 
+      <!-- 강도 선택: 버튼 위 한 줄 바 -->
+      <div class="intensity-wrap" role="group" aria-label="강도 선택">
+        <span class="intensity-k">강도</span>
+        <div class="intensity-chips" id="intensityChips">
+          <button class="chip" type="button" data-int="0.45">살짝</button>
+          <button class="chip active" type="button" data-int="1.0">보통</button>
+          <button class="chip" type="button" data-int="1.8">대폭발</button>
+          <button class="chip" type="button" data-int="3.0">전부 비우기</button>
+        </div>
+      </div>
+
       <!-- 실행 버튼 -->
       <div class="exec-row">
-        <button class="exec-btn poop" id="execActionBtn">💩 지금 바로 똥 투하!</button>
-        <button class="warn-btn" id="warnBtn">📢 예고(5초)</button>
+        <button class="exec-btn poop" id="execActionBtn" type="button">💩 지금 바로 똥 투하!</button>
+        <button class="warn-btn" id="warnBtn" type="button">📢 예고(5초)</button>
       </div>
 
       <!-- 인류 심리 게이지 -->
       <div>
         <div class="row" style="justify-content:space-between; font-size:12px; margin-bottom:6px;">
-          <span>🖤 절망</span>
-          <span id="hopeText">인류 희망도 82%</span>
-          <span>희망 💚</span>
+          <span>절망</span>
+          <span id="hopeText">인류 희망도 85%</span>
+          <span>희망</span>
         </div>
         <div class="human-bar">
-          <div class="human-marker" id="hopeMarker" style="left:82%;"></div>
+          <div class="human-marker" id="hopeMarker" style="left:85%;"></div>
+        </div>
+      </div>
+
+      <!-- 최근 결과 1줄 피드백 -->
+      <button class="recent-result" id="actionRecentResult" type="button" hidden>
+        <span class="rr-label">최근 결과</span>
+        <span class="rr-text" id="actionRecentText"></span>
+        <span class="rr-arrow">리포트 보기 →</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 📊 결과 탭 -->
+  <section class="tab-panel" id="panel-result" data-panel="result" role="tabpanel" aria-labelledby="tab-result" hidden>
+    <div class="empty-state" id="resultsEmpty">아직 기록이 없어요</div>
+
+    <div id="resultsContent" hidden>
+      <!-- 실시간 상세 재난 리포트 -->
+      <div class="report-card" id="latestReportCard">
+        <div class="card-title">
+          <span>현장 상세 재난 리포트</span>
+          <span class="tag" id="reportTimeTag">대기 중</span>
+        </div>
+        <div class="report-meta" id="reportMeta"></div>
+        <div class="report-nums" id="reportNums" style="display:none;">
+          <div class="rn-item"><div class="k">직격 사망</div><div class="v" id="rnDirect">0</div></div>
+          <div class="rn-item"><div class="k">질식·익사·매몰</div><div class="v" id="rnSecondary">0</div></div>
+          <div class="rn-item"><div class="k">부상·실종</div><div class="v" id="rnInjured">0</div></div>
+          <div class="rn-item"><div class="k">도시 파괴율</div><div class="v" id="rnDestruct">0%</div></div>
+        </div>
+        <div class="report-body" id="reportBody"></div>
+        <div id="witnessBox" style="display:none; background:#161b26; border:1px solid #3b2d4a; border-radius:10px; padding:12px; margin-top:4px; max-height:340px; overflow-y:auto; -webkit-overflow-scrolling:touch;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:13px; font-weight:800; color:#f9a8d4;">현장 시민 · 목격자 실시간 반응</span>
+            <span id="witnessCountTag" style="font-size:11px; color:#94a3b8;">스크롤 가능</span>
+          </div>
+          <div id="witnessList" style="display:flex; flex-direction:column; gap:8px; font-size:13px; color:#e2e8f0; line-height:1.55;"></div>
+        </div>
+      </div>
+
+      <!-- 피해 로그 & 국가 현황 -->
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="card">
+          <div class="card-title"><span>최근 재난 기록 <span class="count-inline" id="logCountTag">· 0건</span></span></div>
+          <div class="hint">기록을 누르면 당시 리포트가 열립니다</div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span>국가별 피해 현황</span>
+            <button class="sort-btn" id="countrySortBtn" type="button">▾ 생존율 낮은 순</button>
+          </div>
+          <div class="history-list" id="countryStatusList"></div>
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- 실시간 상세 재난 리포트 -->
-  <div class="report-card" id="latestReportCard">
-    <div class="card-title">
-      <span>📰 현장 상세 재난 리포트</span>
-      <span class="tag" id="reportTimeTag">대기 중</span>
-    </div>
-    <div class="report-meta" id="reportMeta">
-      <span>타겟을 고르고 거인의 크기(m)를 맞춘 뒤 행동을 실행하면 물리·현장 묘사가 상세히 기록됩니다.</span>
-    </div>
-    <div class="report-nums" id="reportNums" style="display:none;">
-      <div class="rn-item"><div class="k">직격 사망</div><div class="v" id="rnDirect">0</div></div>
-      <div class="rn-item"><div class="k">질식·익사·매몰</div><div class="v" id="rnSecondary">0</div></div>
-      <div class="rn-item"><div class="k">부상·실종</div><div class="v" id="rnInjured">0</div></div>
-      <div class="rn-item"><div class="k">도시 파괴율</div><div class="v" id="rnDestruct">0%</div></div>
-    </div>
-    <div class="report-body" id="reportBody">아직 재난이 발생하지 않았습니다. 위에서 거인의 이름, 키(m), 나라·도시, 그리고 똥·오줌·방귀 중 하나를 선택해 보세요.</div>
-    <div id="witnessBox" style="display:none; background:#161b26; border:1px solid #3b2d4a; border-radius:10px; padding:12px; margin-top:4px; max-height:340px; overflow-y:auto; -webkit-overflow-scrolling:touch;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:13px; font-weight:800; color:#f9a8d4;">📱 현장 시민 · 목격자 실시간 반응</span>
-        <span id="witnessCountTag" style="font-size:11px; color:#94a3b8;">스크롤 가능</span>
-      </div>
-      <div id="witnessList" style="display:flex; flex-direction:column; gap:8px; font-size:13px; color:#e2e8f0; line-height:1.55;"></div>
-    </div>
-  </div>
-
-  <!-- 피해 로그 & 국가 현황 -->
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-title"><span>📜 최근 재난 기록</span><span class="tag" id="logCountTag">0건</span></div>
-      <div class="history-list" id="historyList">
-        <div style="font-size:13px; color:var(--muted);">기록된 재난이 없습니다.</div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-title"><span>🗺️ 국가별 피해 현황</span><span class="tag">생존율 순</span></div>
-      <div class="history-list" id="countryStatusList"></div>
-    </div>
-  </div>
+  </section>
 </div>
 
 <script>
@@ -1089,8 +1391,8 @@ const WORLD_INIT = 8266066589;
 
 let state = {
   gender: 'female',
-  giantName: '김지수',
-  heightM: 300,
+  giantName: '윤다솜',
+  heightM: 150,
   countryId: 'kr',
   cityId: 'seoul_gn',
   actionType: 'poop',
@@ -1108,7 +1410,9 @@ let state = {
   cityDamage: {}, // cityId -> dead count
   scars: [], // { x, y, type, r }
   logs: [],
-  witnessLogs: []
+  witnessLogs: [],
+  unreadResults: 0,
+  countrySort: 'low'
 };
 
 try {
@@ -1148,10 +1452,32 @@ function fmtMass(kg) {
   return (ton / 100000000).toFixed(2) + '억 톤';
 }
 
+// 상단 컴팩트 요약 바용 숫자 포맷
+function fmtStat(n) {
+  n = Math.max(0, Math.round(n));
+  if (n >= 1e8) return (n / 1e8).toFixed(2) + '억';
+  if (n >= 1e7) return Math.round(n / 1e4).toLocaleString('ko-KR') + '만';
+  return n.toLocaleString('ko-KR');
+}
+
+// 인구 표시용 (예: 950만)
+function fmtPop(pop) {
+  if (pop >= 1e8) return (pop / 1e8).toFixed(1).replace(/\.0$/, '') + '억';
+  if (pop >= 1e4) return Math.round(pop / 1e4).toLocaleString('ko-KR') + '만';
+  return pop.toLocaleString('ko-KR') + '명';
+}
+
 const GENDER_NAMES = {
-  female: ['김지수', '정하은', '박민지', '최유진'],
-  male: ['김민수', '이준호', '박현우', '정성민']
+  female: ['윤다솜', '강채린', '한서윤', '노아린'],
+  male: ['배서진', '오태현', '신우진', '유한결']
 };
+
+// 기존에 저장된 연예인 본명 프리셋 이름은 새 기본 이름으로 이전
+const LEGACY_GIANT_NAMES = ['김지수', '정하은', '박민지', '최유진', '김민수', '이준호', '박현우', '정성민'];
+if (LEGACY_GIANT_NAMES.includes(state.giantName)) {
+  state.giantName = (GENDER_NAMES[state.gender] || GENDER_NAMES.female)[0];
+  saveState();
+}
 
 function getPhysics() {
   const baseH = state.gender === 'male' ? 1.75 : 1.65;
@@ -1389,7 +1715,7 @@ function renderNamePresets() {
   const list = GENDER_NAMES[state.gender] || GENDER_NAMES.female;
   const el = document.getElementById('namePresets');
   el.innerHTML = list.map(n =>
-    `<button class="chip ${state.giantName === n ? 'active' : ''}" data-name="${n}">${n}</button>`
+    `<button class="chip ${state.giantName === n ? 'active' : ''}" type="button" data-name="${n}">${n}</button>`
   ).join('');
 }
 
@@ -1400,7 +1726,7 @@ function updateDialogue() {
   const list = group[tier] || group.mid;
   const fn = list[currentDialogueIdx % list.length];
   const gIcon = state.gender === 'male' ? '👨' : '👩';
-  document.getElementById('dialogueSpeaker').textContent = `💬 ${gIcon} ${state.giantName} (${fmtNum(state.heightM)}m)의 행동 전 한마디`;
+  document.getElementById('dialogueSpeaker').textContent = `${gIcon} ${state.giantName} (${fmtNum(state.heightM)}m)의 행동 전 한마디`;
   document.getElementById('dialogueQuote').textContent = fn(state.giantName, state.heightM, city.name);
 }
 
@@ -1432,7 +1758,43 @@ function populateTargets() {
 
   const deadHere = state.cityDamage[city.id] || 0;
   const remainHere = Math.max(0, city.pop - deadHere);
-  document.getElementById('targetPopTag').textContent = `생존 ${fmtNum(remainHere)}명`;
+  const shortCity = city.name.split('·')[0];
+  document.getElementById('targetMain').textContent = `${shortCity} · 인구 ${fmtPop(city.pop)}`;
+  document.getElementById('targetSub').textContent = `${country.name} · 생존 ${fmtNum(remainHere)}명 · ${city.density || '도심'}`;
+}
+
+// 저장된 기록(로그)을 상세 리포트 카드에 표시
+function showLogInReport(lg) {
+  if (!lg || !lg.narrative) return;
+  document.getElementById('reportTimeTag').textContent = lg.time || '이전 기록';
+  let metaHtml = `<span class="report-badge" style="background:${lg.badgeBg || '#8d5524'}">${lg.badge}</span>`;
+  if (lg.targetLabel) metaHtml += `<span>타겟: <b>${lg.targetLabel}</b></span>`;
+  else metaHtml += `<span>${lg.city}</span>`;
+  if (lg.giantLabel) metaHtml += `<span>거인: <b>${lg.giantLabel}</b></span>`;
+  document.getElementById('reportMeta').innerHTML = metaHtml;
+  const numsEl = document.getElementById('reportNums');
+  if (lg.nums) {
+    numsEl.style.display = 'grid';
+    document.getElementById('rnDirect').textContent = fmtNum(lg.nums.direct) + '명';
+    document.getElementById('rnSecondary').textContent = fmtNum(lg.nums.secondary) + '명';
+    document.getElementById('rnInjured').textContent = fmtNum(lg.nums.injured) + '명';
+    document.getElementById('rnDestruct').textContent = lg.nums.destruct + '%';
+  } else {
+    numsEl.style.display = 'none';
+  }
+  document.getElementById('reportBody').textContent = lg.narrative;
+  if (lg.citizens && lg.citizens.length) {
+    document.getElementById('witnessBox').style.display = 'block';
+    document.getElementById('witnessList').innerHTML = lg.citizens.map(c =>
+      `<div style="background:#0f131c; border-left:3px solid #ec4899; padding:8px 10px; border-radius:6px;">
+        <div style="font-size:11px; font-weight:800; color:#f472b6; margin-bottom:3px;">${c.tag}</div>
+        <div>${c.text}</div>
+      </div>`
+    ).join('');
+    document.getElementById('witnessCountTag').textContent = `누적 ${(state.witnessLogs || []).length}개 · 아래로 스크롤`;
+  } else {
+    document.getElementById('witnessBox').style.display = 'none';
+  }
 }
 
 function updateUI() {
@@ -1450,6 +1812,8 @@ function updateUI() {
   const silR = Math.min(45, Math.max(6, Math.log10(state.heightM) * 7.5));
   document.getElementById('giantShadow').innerHTML = `<circle cx="${state.aimX}" cy="${state.aimY}" r="${silR}" fill="#f472b6"/>`;
   document.getElementById('crosshair').setAttribute('transform', `translate(${state.aimX}, ${state.aimY})`);
+  const targetPinEl = document.getElementById('targetPin');
+  if (targetPinEl) targetPinEl.setAttribute('transform', `translate(${state.aimX}, ${state.aimY})`);
   document.getElementById('radarZoneLabel').textContent = `${country.name} · ${city.name.split('·')[0]}`;
 
   // 도시 핀 그리기
@@ -1481,13 +1845,18 @@ function updateUI() {
     vp.setAttribute('transform', `translate(${tx}, ${ty}) scale(${z})`);
   }
 
-  // 게이지
-  document.getElementById('pressureLabel').textContent = `장내 압력 / 배설량: ${state.pressure}%`;
-  document.getElementById('toxicityLabel').textContent = `독성/악취: ${state.toxicity}%`;
+  // 게이지 (얇은 프로그레스 바)
+  document.getElementById('pressureLabel').textContent = state.pressure + '%';
+  document.getElementById('toxicityLabel').textContent = state.toxicity + '%';
   const bar = document.getElementById('pressureBar');
   bar.style.width = state.pressure + '%';
   const barColors = { poop: '#8d5524', pee: '#eab308', fart: '#65a30d', stomp: '#dc2626', sit: '#db2777', eat: '#9333ea' };
   bar.style.background = barColors[state.actionType] || '#8d5524';
+  const toxBar = document.getElementById('toxicityBar');
+  if (toxBar) {
+    toxBar.style.width = state.toxicity + '%';
+    toxBar.style.background = state.toxicity > 70 ? '#ef4444' : state.toxicity > 40 ? '#d97706' : '#65a30d';
+  }
 
   const execBtn = document.getElementById('execActionBtn');
   execBtn.className = 'exec-btn ' + state.actionType;
@@ -1501,25 +1870,36 @@ function updateUI() {
   };
   execBtn.textContent = btnLabels[state.actionType] || '실행!';
 
-  // 글로벌 통계
+  // 글로벌 통계 (컴팩트 요약 바)
   const aliveWorld = Math.max(0, WORLD_INIT - state.deadTotal);
-  document.getElementById('statAlive').textContent = fmtNum(aliveWorld);
-  document.getElementById('statDead').textContent = fmtNum(state.deadTotal);
+  const aliveEl = document.getElementById('statAlive');
+  aliveEl.textContent = fmtStat(aliveWorld);
+  aliveEl.title = fmtNum(aliveWorld) + '명';
+  document.getElementById('statDead').textContent = fmtStat(state.deadTotal);
   document.getElementById('statAir').textContent = state.airPollution.toFixed(1) + '%';
 
+  // 국가별 피해 현황 (생존율 정렬)
   const countries = getAllCountries();
   let ruinedCount = 0;
-  const cListEl = document.getElementById('countryStatusList');
-  cListEl.innerHTML = '';
-  countries.forEach(c => {
+  const cRows = countries.map(c => {
     const totalPop = c.cities.reduce((a, b) => a + b.pop, 0);
     const totalDead = c.cities.reduce((a, b) => a + (state.cityDamage[b.id] || 0), 0);
-    const pct = Math.min(100, (totalDead / totalPop) * 100);
+    const pct = Math.min(100, totalPop > 0 ? (totalDead / totalPop) * 100 : 0);
     if (pct >= 90) ruinedCount++;
+    return { c, totalPop, totalDead, pct, survival: 100 - pct };
+  });
+  const sortLow = (state.countrySort || 'low') === 'low';
+  cRows.sort((a, b) => sortLow ? a.survival - b.survival : b.survival - a.survival);
+  const sortBtn = document.getElementById('countrySortBtn');
+  if (sortBtn) sortBtn.textContent = sortLow ? '▾ 생존율 낮은 순' : '▴ 생존율 높은 순';
+  const cListEl = document.getElementById('countryStatusList');
+  cListEl.innerHTML = '';
+  cRows.forEach(row => {
+    const { c, totalPop, totalDead, pct, survival } = row;
     const div = document.createElement('div');
     div.className = 'hist-item';
-    div.innerHTML = `<div class="h-top"><span>${c.name}</span><span style="color:${pct > 50 ? '#f87171' : '#94a3b8'}">피해 ${pct.toFixed(1)}%</span></div>
-      <div style="font-size:12px; color:var(--muted);">사망 ${fmtNum(totalDead)} / ${fmtNum(totalPop)}명</div>`;
+    div.innerHTML = `<div class="h-top"><span>${c.name}</span><span style="color:${pct > 50 ? '#f87171' : '#94a3b8'}">생존 ${survival.toFixed(1)}%</span></div>
+      <div style="font-size:12px; color:var(--muted);">사망 ${fmtNum(totalDead)} / ${fmtNum(totalPop)}명 · 피해 ${pct.toFixed(1)}%</div>`;
     cListEl.appendChild(div);
   });
   document.getElementById('statRuined').textContent = ruinedCount + '개국';
@@ -1528,37 +1908,61 @@ function updateUI() {
   document.getElementById('hopeMarker').style.left = state.hope + '%';
   document.getElementById('hopeText').textContent = `인류 희망도 ${Math.round(state.hope)}%`;
   const moodTag = document.getElementById('humanMoodTag');
-  if (state.hope > 65) moodTag.textContent = '🇺🇳 인류: 대피·경계 태세';
-  else if (state.hope > 30) moodTag.textContent = '🇺🇳 UN 안보리: 비상 총력전';
-  else moodTag.textContent = '🏳️ 인류: 항복·절망 상태';
+  if (state.hope > 65) moodTag.textContent = '인류: 대피·경계 태세';
+  else if (state.hope > 30) moodTag.textContent = 'UN 안보리: 비상 총력전';
+  else moodTag.textContent = '인류: 항복·절망 상태';
+
+  // 결과 영역: 첫 행동 전에는 빈 상태 한 줄만
+  const hasLogs = state.logs.length > 0;
+  document.getElementById('resultsEmpty').hidden = hasLogs;
+  document.getElementById('resultsContent').hidden = !hasLogs;
 
   // 로그 (전체 스크롤 + 클릭 시 당시 리포트/반응 복원)
-  document.getElementById('logCountTag').textContent = state.logs.length + '건 (터치해 다시 보기)';
+  document.getElementById('logCountTag').textContent = `· ${state.logs.length}건`;
   const hEl = document.getElementById('historyList');
-  if (state.logs.length > 0) {
+  if (hasLogs) {
     hEl.innerHTML = '';
-    state.logs.forEach((lg, idx) => {
+    state.logs.forEach((lg) => {
       const div = document.createElement('div');
       div.className = 'hist-item';
       div.innerHTML = `<div class="h-top"><span>${lg.badge} ${lg.city}</span><span style="color:#f87171">-${fmtNum(lg.totalDead)}명</span></div>
         <div style="font-size:12px; color:var(--muted);">${lg.summary}</div>`;
       div.addEventListener('click', () => {
         if (!lg.narrative) return;
-        document.getElementById('reportTimeTag').textContent = lg.time || '이전 기록';
-        document.getElementById('reportBody').textContent = lg.narrative;
-        if (lg.citizens && lg.citizens.length) {
-          document.getElementById('witnessBox').style.display = 'block';
-          document.getElementById('witnessList').innerHTML = lg.citizens.map(c =>
-            `<div style="background:#0f131c; border-left:3px solid #ec4899; padding:8px 10px; border-radius:6px;">
-              <div style="font-size:11px; font-weight:800; color:#f472b6; margin-bottom:3px;">${c.tag}</div>
-              <div>${c.text}</div>
-            </div>`
-          ).join('');
-        }
+        showLogInReport(lg);
         document.getElementById('latestReportCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
       hEl.appendChild(div);
     });
+  }
+
+  // 최근 결과 1줄 (행동 탭)
+  const rr = document.getElementById('actionRecentResult');
+  if (rr) {
+    if (hasLogs) {
+      const lg0 = state.logs[0];
+      rr.hidden = false;
+      document.getElementById('actionRecentText').textContent =
+        `${lg0.badge} · ${lg0.shortCity || lg0.city} · 사망 ${fmtNum(lg0.totalDead)}명${lg0.nums ? ' · 파괴율 ' + lg0.nums.destruct + '%' : ''}`;
+    } else {
+      rr.hidden = true;
+    }
+  }
+
+  // 결과 탭 배지
+  updateTabBadge();
+
+  // 속보 배너: 첫 행동 전에는 조용한 대기 1줄, 이후 경보 마퀴
+  const tickerBar = document.getElementById('tickerBar');
+  if (tickerBar) {
+    tickerBar.classList.toggle('idle', !hasLogs);
+    const ttEl = document.getElementById('tickerText');
+    const curTick = ttEl.textContent || '';
+    if (!hasLogs) {
+      ttEl.textContent = '대기 중 · 아직 재난이 발생하지 않았어요.';
+    } else if (!curTick.trim() || curTick.startsWith('대기 중') || curTick.startsWith('평행 우주')) {
+      ttEl.textContent = (state.logs[0] && state.logs[0].ticker) || '이전 재난 기록이 복구되었습니다. 최신 상황을 확인하세요.';
+    }
   }
 
   populateTargets();
@@ -1888,14 +2292,21 @@ function executeAction(warned) {
 
   state.logs.unshift({
     badge: badgeText,
+    badgeBg: badgeBgMap[state.actionType] || '#8d5524',
     city: `${city.name} (${fmtNum(state.heightM)}m)`,
+    shortCity: city.name.split('·')[0],
+    targetLabel: `${country.name} ${city.name}`,
+    giantLabel: `${state.giantName} (${fmtNum(state.heightM)}m)`,
     totalDead,
     summary: `파괴율 ${cityDestructPct.toFixed(1)}% · 직격 ${fmtNum(directDead)} / 2차 ${fmtNum(secondaryDead)}`,
     time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
     narrative,
-    citizens
+    citizens,
+    ticker: tickerMsg,
+    nums: { direct: directDead, secondary: secondaryDead, injured, destruct: cityDestructPct.toFixed(1) }
   });
   if (state.logs.length > 50) state.logs.pop();
+  state.unreadResults = Math.min(99, (state.unreadResults || 0) + 1);
 
   state.scars = state.scars || [];
   state.scars.push({
@@ -1934,7 +2345,7 @@ document.getElementById('genderPresets').addEventListener('click', e => {
 });
 
 document.getElementById('giantNameInput').addEventListener('input', e => {
-  state.giantName = e.target.value.trim() || '김지수';
+  state.giantName = e.target.value.trim() || (GENDER_NAMES[state.gender] || GENDER_NAMES.female)[0];
   document.querySelectorAll('#namePresets .chip').forEach(c => c.classList.toggle('active', c.dataset.name === state.giantName));
   saveState();
   updateDialogue();
@@ -2166,14 +2577,21 @@ document.getElementById('foodBtns').addEventListener('click', e => {
 
   state.logs.unshift({
     badge: '🍽️ 포식',
+    badgeBg: '#be185d',
     city: `${city.name} (${fmtNum(state.heightM)}m)`,
+    shortCity: city.name.split('·')[0],
+    targetLabel: `${country.name} ${city.name}`,
+    giantLabel: `${state.giantName} (${fmtNum(state.heightM)}m)`,
     totalDead: eatenDead,
     summary: `${eatLabel} 집어삼킴 · 뱃속 압력 +${btn.dataset.p}%`,
     time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
     narrative: document.getElementById('reportBody').textContent,
-    citizens: [eatCitizen]
+    citizens: [eatCitizen],
+    ticker: document.getElementById('tickerText').textContent,
+    nums: { direct: eatenDead, secondary: 0, injured: Math.round(eatenDead * 0.2), destruct: pct.toFixed(1) }
   });
   if (state.logs.length > 50) state.logs.pop();
+  state.unreadResults = Math.min(99, (state.unreadResults || 0) + 1);
 
   saveState();
   updateUI();
@@ -2210,6 +2628,7 @@ document.getElementById('warnBtn').addEventListener('click', () => {
   btn.classList.add('counting');
   btn.textContent = `⏳ ${sec}초...`;
   document.getElementById('tickerText').textContent = `[긴급경보] ${state.giantName}(${fmtNum(state.heightM)}m)이 행동 직전 경고를 날렸습니다! 시민들은 즉시 대피하십시오!`;
+  document.getElementById('tickerBar').classList.remove('idle');
   warnTimer = setInterval(() => {
     sec--;
     if (sec <= 0) {
@@ -2231,11 +2650,62 @@ document.getElementById('resetWorldBtn').addEventListener('click', () => {
   state.cityDamage = {};
   state.scars = [];
   state.logs = [];
+  state.witnessLogs = [];
+  state.unreadResults = 0;
   document.getElementById('fxLayer').innerHTML = '';
   document.getElementById('reportNums').style.display = 'none';
   document.getElementById('witnessBox').style.display = 'none';
-  document.getElementById('reportBody').textContent = '새로운 지구가 복구되었습니다. 다시 거인의 크기와 타겟을 정해 실행해 보세요.';
-  document.getElementById('tickerText').textContent = '평행 우주의 새 지구가 로드되었습니다. 현재 대기 및 인구 정상.';
+  document.getElementById('reportBody').textContent = '';
+  document.getElementById('reportMeta').innerHTML = '';
+  saveState();
+  updateUI();
+});
+
+// ==== 3탭 전환 (설정 / 행동 / 결과) ====
+const TAB_KEY = 'giant_sim_tab_v1';
+function updateTabBadge() {
+  const badge = document.getElementById('resultTabBadge');
+  if (!badge) return;
+  const n = state.unreadResults || 0;
+  badge.hidden = n <= 0;
+  badge.textContent = n > 9 ? '9+' : String(n);
+}
+
+function setActiveTab(tab, opts = {}) {
+  const valid = ['setup', 'action', 'result'].includes(tab) ? tab : 'setup';
+  document.querySelectorAll('.main-tab').forEach(b => {
+    const on = b.dataset.tab === valid;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => { p.hidden = p.dataset.panel !== valid; });
+  if (opts.save !== false) {
+    try { sessionStorage.setItem(TAB_KEY, valid); } catch (e) {}
+  }
+  if (valid === 'result' && (state.unreadResults || 0) > 0) {
+    state.unreadResults = 0;
+    saveState();
+  }
+  updateTabBadge();
+  if (valid === 'result' && opts.scrollToReport) {
+    const card = document.getElementById('latestReportCard');
+    if (card) setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+  }
+}
+
+document.getElementById('mainTabs').addEventListener('click', e => {
+  const btn = e.target.closest('.main-tab');
+  if (!btn) return;
+  setActiveTab(btn.dataset.tab);
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
+});
+
+document.getElementById('actionRecentResult').addEventListener('click', () => {
+  setActiveTab('result', { scrollToReport: true });
+});
+
+document.getElementById('countrySortBtn').addEventListener('click', () => {
+  state.countrySort = (state.countrySort || 'low') === 'low' ? 'high' : 'low';
   saveState();
   updateUI();
 });
@@ -2246,10 +2716,15 @@ renderNamePresets();
 document.getElementById('giantNameInput').value = state.giantName;
 document.getElementById('heightNumInput').value = state.heightM;
 document.getElementById('heightSlider').value = Math.min(50000, state.heightM);
+document.querySelectorAll('#heightPresets .chip').forEach(c => c.classList.toggle('active', Number(c.dataset.h) === state.heightM));
 document.querySelectorAll('.act-tab').forEach(t => t.classList.toggle('active', t.dataset.type === state.actionType));
+document.querySelectorAll('#intensityChips .chip').forEach(c => c.classList.toggle('active', Number(c.dataset.int) === state.intensity));
 document.getElementById('crosshair').setAttribute('transform', `translate(${state.aimX}, ${state.aimY})`);
-document.getElementById('radarZoneLabel').textContent = ZONES[state.zoneIdx].name;
+let savedTab = 'setup';
+try { savedTab = sessionStorage.getItem(TAB_KEY) || 'setup'; } catch (e) {}
 updateUI();
+if (state.logs.length > 0) showLogInReport(state.logs[0]);
+setActiveTab(savedTab, { save: false });
 </script>
 </body>
 </html>
