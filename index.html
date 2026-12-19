@@ -1183,6 +1183,10 @@
           <div class="rn-item"><div class="k">도시 파괴율</div><div class="v" id="rnDestruct">0%</div></div>
         </div>
         <div class="report-body" id="reportBody"></div>
+        <div id="afterQuoteBox" style="display:none; background:linear-gradient(135deg,#181c30 0%,#141624 100%); border:1px solid #6366f1; border-radius:10px; padding:12px; margin-top:8px;">
+          <div id="afterQuoteSpeaker" style="font-size:12px; font-weight:800; color:#a5b4fc; margin-bottom:5px;">💬 거인의 행동 후 한마디</div>
+          <div id="afterQuoteBody" style="font-size:13.5px; color:#e0e7ff; font-weight:700; line-height:1.6;"></div>
+        </div>
         <div id="povBox" style="display:none; background:linear-gradient(135deg,#1d1228 0%,#141624 100%); border:1px solid #9d174d; border-radius:10px; padding:12px; margin-top:8px;">
           <div style="font-size:12px; font-weight:800; color:#f472b6; margin-bottom:6px;">👁️ 직격 지점 1인칭 시점 (최후의 3초)</div>
           <div id="povBody" style="font-size:13px; color:#fce7f3; line-height:1.65; white-space:pre-line;"></div>
@@ -2091,6 +2095,123 @@ const MICRO_DIALOGUES = {
   ]
 };
 
+const AFTER_DIALOGUES = {
+  dom: {
+    poop: [
+      (n, h, c) => `"하아… 속 다 비우니까 진짜 개운하네. ${c} 바닥에 내 똥이 산더미처럼 쌓여서 아예 지도 모양이 바뀌었잖아? 꼴좋다, 벌레들."`,
+      (n, h, c) => `"괄약근 닫히는 순간까지 밑에서 비명 지르는 게 들리네. 내 똥 냄새 맡으면서 천천히 질식해 봐."`,
+      (n, h, c) => `"휴지 대신 뭐로 닦을까? 옆 동네 빌딩 몇 채 뽑아서 쓱 문질러 버리면 딱이겠네."`
+    ],
+    pee: [
+      (n, h, c) => `"아 시원하다. ${c} 전체가 내 37도 오줌에 잠겨서 노랗게 반짝거리네? 물고기처럼 둥둥 떠다니는 꼴 좀 봐."`,
+      (n, h, c) => `"마지막 한 방울까지 다 털고 나니까 속이 뻥 뚫리네. 내 지린내 속에서 영원히 헤엄쳐."`,
+      (n, h, c) => `"도시 하나 수몰시키는 데 1분도 안 걸렸네. 약해 빠져선."`
+    ],
+    fart: [
+      (n, h, c) => `"어휴, 뱃속 가스 빠지니까 편하네. ${c} 공기가 전부 내 엉덩이 냄새로 채워져서 다들 쓰러져 있네?"`,
+      (n, h, c) => `"방귀 한 방에 유리창 다 깨지고 건물 무너지는 거 보니까 은근히 통쾌한데?"`
+    ],
+    stomp: [
+      (n, h, c) => `"발바닥 떼니까 밑에 납작하게 눌린 자국 그대로 남았네. 내 발가락 땀에 들러붙은 먼지들은 툭 털어버려야지."`,
+      (n, h, c) => `"아스팔트랑 콘크리트가 내 발바닥 밑에서 가루가 됐네. 밟히는 소리 꽤 경쾌했어."`
+    ],
+    sit: [
+      (n, h, c) => `"엉덩이 한 번 꾹 눌렀다가 일어나니까 ${c} 한가운데가 내 엉덩이 모양으로 푹 꺼졌네? 푹신해서 좋았다."`,
+      (n, h, c) => `"내 살덩어리 밑에서 얼마나 버티나 했는데 1초도 못 버티고 다 으스러졌네."`
+    ],
+    watch: [
+      (n, h, c) => `"눈만 마주쳐도 주저앉아서 우는 거 보니까 너무 웃기네. 다음엔 진짜로 밟아줄까 봐."`,
+      (n, h, c) => `"구경 잘 했어. 내 얼굴만 보고도 저렇게 패닉 오는데, 다음 행동은 기대해도 좋을 거야."`
+    ],
+    eat: [
+      (n, h, c) => `"꿀꺽 삼키고 나니까 뱃속이 묵직하고 따뜻하네. 너희도 내 위장 안에서 소화돼서 내 똥으로 다시 나올 준비해."`,
+      (n, h, c) => `"생각보다 바삭하고 짭짤해서 맛있는데? 뱃속에 갇힌 애들 비명 소리가 식도를 울리네."`
+    ]
+  },
+  urgent: {
+    poop: [
+      (n, h, c) => `"후우… 미친, 진짜 살 것 같다!! 아랫배 찢어지는 줄 알았는데 한 방에 다 쏟고 나니까 이제야 숨이 쉬어지네…!"`,
+      (n, h, c) => `"하아, 하아… 괄약근 풀리자마자 쏟아져서 ${c}가 다 묻어버렸네. 뭐 어때, 내가 살려면 어쩔 수 없었어."`
+    ],
+    pee: [
+      (n, h, c) => `"아아… 이제야 방광이 가벼워졌어…! 너무 급해서 미칠 뻔했는데 시원하게 다 빼고 나니까 살았네."`,
+      (n, h, c) => `"끝없이 쏟아져서 나도 놀랐어… 밑에 싹 다 잠겼지만 난 진짜 한계였다고."`
+    ],
+    fart: [
+      (n, h, c) => `"후우… 배 빵빵하던 게 싹 내려갔네. 냄새가 좀 지독하긴 한데 속 편해졌으니 됐어!"`
+    ],
+    stomp: [
+      (n, h, c) => `"아 급해서 정신없이 뛰었는데 발밑에 다 깔렸네… 뭐, 내 앞길에 있던 게 잘못이지."`
+    ],
+    sit: [
+      (n, h, c) => `"잠깐 주저앉아 쉬니까 배 아픈 게 좀 가라앉네… 밑에서 뭐가 부서졌던 것 같은데 일단 숨부터 돌리자."`
+    ],
+    watch: [
+      (n, h, c) => `"위치 대충 봤으니까 이제 진짜 더는 못 참아… 바로 쏟아부어야겠어!!"`
+    ],
+    eat: [
+      (n, h, c) => `"허억… 일단 입에 털어 넣고 나니까 어지럼증이 좀 가라앉네. 아직도 배고파서 더 먹어야 할 것 같아."`
+    ]
+  },
+  bored: {
+    poop: [
+      (n, h, c) => `"하암… 볼일 다 봤네. 밑에선 난리 법석인데 난 이제 딴 데 가봐야겠다."`,
+      (n, h, c) => `"생각보다 금방 끝났네. 변기 물 내릴 필요도 없고 편하긴 하네."`
+    ],
+    pee: [
+      (n, h, c) => `"시원하네 뭐. 물청소 한 번 싹 해줬으니까 나름 깔끔해졌겠지."`
+    ],
+    fart: [
+      (n, h, c) => `"어휴 나른해. 방귀 한 번 뀌고 나니 좀 졸리네."`
+    ],
+    stomp: [
+      (n, h, c) => `"대충 밟고 지나갔는데 조용해졌네. 발바닥 먼지나 털자."`
+    ],
+    sit: [
+      (n, h, c) => `"좀 앉아 있으니까 편하긴 한데 바닥이 금방 꺼져서 별로네. 이제 일어날까."`
+    ],
+    watch: [
+      (n, h, c) => `"음… 다들 똑같이 도망만 쳐서 별로 재미없네. 딴 거 할까."`
+    ],
+    eat: [
+      (n, h, c) => `"대충 씹어 삼켰는데 배만 살짝 찼네. 하암, 뭐 딱히 특별한 맛은 아니었어."`
+    ]
+  },
+  shy: {
+    poop: [
+      (n, h, c) => `"으아앙… 진짜 다 싸버렸어요…! ${c} 한가운데가 제 똥으로 덮여버렸는데 어떡해요… 너무 수치스럽고 죄송해서 죽고 싶어요…!"`,
+      (n, h, c) => `"하아… 속은 편해졌는데 밑을 내려다보니까 죄책감 때문에 숨이 막혀요… 제발 저 좀 보지 마세요… 흐윽…"`
+    ],
+    pee: [
+      (n, h, c) => `"어떡해, 제 오줌 때문에 도시가 바다처럼 잠겨버렸어요…! 멈추려고 했는데 너무 시원해서 끝까지 다 나와버렸어요… 죄송해요…!"`,
+      (n, h, c) => `"냄새까지 다 퍼졌겠죠…? 너무 부끄러워서 얼굴을 못 들겠어요… 정말 미안해요…"`
+    ],
+    fart: [
+      (n, h, c) => `"앗… 냄새 때문에 다들 쓰러지신 거 맞죠…? 정말 고의가 아니었어요… 너무 민망해서 도망치고 싶어요…!"`
+    ],
+    stomp: [
+      (n, h, c) => `"발을 들었는데… 밑이 완전히 납작해져 있어요…! 제가 또 큰 실수를 저질렀나 봐요, 어떡해요… 죄송해요…!"`
+    ],
+    sit: [
+      (n, h, c) => `"일어나 보니까 제 엉덩이 자국대로 땅이 꺼져 있어요…! 밑에 계셨던 분들 정말 죄송해요… 흐윽…"`
+    ],
+    watch: [
+      (n, h, c) => `"아무것도 안 했는데도 다들 제 시선 때문에 울고 계세요… 제 몸이 너무 커서 정말 죄송해요…"`
+    ],
+    eat: [
+      (n, h, c) => `"으악, 삼켜버렸어요…! 뱃속에서 무슨 소리가 들리는 것 같은데… 저 이제 어떡하죠, 너무 무섭고 죄송해요…!"`
+    ]
+  }
+};
+
+function pickAfterDialogue(actionType, cityName) {
+  const pool = (AFTER_DIALOGUES[state.attitude] && AFTER_DIALOGUES[state.attitude][actionType])
+    || AFTER_DIALOGUES.dom[actionType]
+    || AFTER_DIALOGUES.dom.poop;
+  const fn = pool[Math.floor(Math.random() * pool.length)];
+  return fn(state.giantName, state.heightM, cityName);
+}
+
 const PLANET_SHY_DIALOGUES = {
   poop: [
     (n, h, c) => `"어떡해… 지구가 제 무릎 높이밖에 안 돼서 어쩔 줄 모르겠어요… 배가 너무 아픈데 대륙 위에서 볼일 보면 다 망가질 텐데… 죄송해요…!"`,
@@ -2252,6 +2373,14 @@ function showLogInReport(lg) {
     numsEl.style.display = 'none';
   }
   document.getElementById('reportBody').textContent = lg.narrative;
+  const afterBox = document.getElementById('afterQuoteBox');
+  if (lg.afterQuote) {
+    afterBox.style.display = 'block';
+    document.getElementById('afterQuoteSpeaker').textContent = `💬 ${lg.giantLabel || state.giantName}의 행동 후 한마디`;
+    document.getElementById('afterQuoteBody').textContent = lg.afterQuote;
+  } else {
+    afterBox.style.display = 'none';
+  }
   const povBox = document.getElementById('povBox');
   if (lg.pov) {
     povBox.style.display = 'block';
@@ -2959,6 +3088,13 @@ function executeAction(warned) {
     ).join('');
   }
 
+  const afterQuote = pickAfterDialogue(state.actionType, city.name);
+  const afterBox = document.getElementById('afterQuoteBox');
+  const attMapAfter = { dom: '😈 지배자', urgent: '🥵 급함', bored: '🥱 무관심', shy: '🥺 소심함' };
+  afterBox.style.display = 'block';
+  document.getElementById('afterQuoteSpeaker').textContent = `💬 ${state.giantName} (${fmtNum(state.heightM)}m · ${attMapAfter[state.attitude] || '😈 지배자'})의 행동 후 한마디`;
+  document.getElementById('afterQuoteBody').textContent = afterQuote;
+
   state.logs.unshift({
     badge: badgeText,
     badgeBg: badgeBgMap[state.actionType] || '#8d5524',
@@ -2970,6 +3106,7 @@ function executeAction(warned) {
     summary: `파괴율 ${cityDestructPct.toFixed(1)}% · 직격 ${fmtNum(directDead)} / 2차 ${fmtNum(secondaryDead)}`,
     time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
     narrative,
+    afterQuote,
     pov: povText,
     citizens,
     ticker: tickerMsg,
@@ -3351,6 +3488,11 @@ document.getElementById('foodBtns').addEventListener('click', e => {
   document.getElementById('tickerText').textContent = `[속보] ${state.giantName}(${fmtNum(state.heightM)}m)이 ${country.name} ${city.name}의 ${eatLabel}을 집어삼켜 ${fmtNum(eatenDead)}명 사망!`;
   document.getElementById('dialogueSpeaker').textContent = `🍽️ ${state.giantName} (${fmtNum(state.heightM)}m)의 포식 한마디`;
   document.getElementById('dialogueQuote').textContent = qText;
+  const afterEatQuote = pickAfterDialogue('eat', city.name);
+  const afterBox = document.getElementById('afterQuoteBox');
+  afterBox.style.display = 'block';
+  document.getElementById('afterQuoteSpeaker').textContent = `💬 ${state.giantName} (${fmtNum(state.heightM)}m)의 포식 후 한마디`;
+  document.getElementById('afterQuoteBody').textContent = afterEatQuote;
   const povBox = document.getElementById('povBox');
   if (state.deadTotal >= WORLD_INIT) {
     document.getElementById('witnessBox').style.display = 'none';
@@ -3465,6 +3607,7 @@ document.getElementById('resetWorldBtn').addEventListener('click', () => {
   state.unreadResults = 0;
   document.getElementById('fxLayer').innerHTML = '';
   document.getElementById('reportNums').style.display = 'none';
+  document.getElementById('afterQuoteBox').style.display = 'none';
   document.getElementById('povBox').style.display = 'none';
   document.getElementById('witnessBox').style.display = 'none';
   document.getElementById('reportBody').textContent = '';
