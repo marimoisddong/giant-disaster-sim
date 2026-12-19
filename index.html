@@ -2264,6 +2264,24 @@ const AFTER_DIALOGUES = {
 };
 
 function pickAfterDialogue(actionType, cityName) {
+  if (state.heightM >= 100000000) {
+    if (state.attitude === 'shy') return `"어떡해… 태양계 한복판에서 이런 일이 벌어졌는데 제 몸이 너무 커서 수습할 방법이 없어요… 정말 죄송해요…"`;
+    if (state.attitude === 'urgent') return `"후우… 우주 한가운데라도 급한 건 해결해야 살지. 이제야 살 것 같네."`;
+    if (state.attitude === 'bored') return `"하암… 지구 하나쯤 흔적도 없이 끝났네. 우주 산책이나 계속할까."`;
+    return `"태양계 궤도에 내 흔적만 남고 지구는 먼지처럼 사라졌네. 완벽한 결말이지?"`;
+  }
+  if (state.heightM >= 1000000) {
+    if (state.attitude === 'shy') return `"지구 표면이 제 흔적으로 다 덮여버렸어요… 우주에서 다 보일 텐데 너무 부끄럽고 죄송해요…"`;
+    if (state.attitude === 'urgent') return `"하아… 행성 위에서라도 급한 불 꺼서 다행이다. 이제야 좀 편하네!"`;
+    if (state.attitude === 'bored') return `"대륙 몇 개 지워졌나? 뭐, 지구 넓으니까 괜찮겠지."`;
+    return `"지구 절반에 내 체취와 흔적을 꽉 채웠어. 이 별의 주인이 누군지 확실해졌네."`;
+  }
+  if (state.heightM <= 35) {
+    if (state.attitude === 'shy') return `"횡단보도랑 상가 앞이 난장판이 돼 버렸어요… ${fmtNum(state.heightM)}m밖에 안 되는데도 피해가 커서 정말 죄송해요…"`;
+    if (state.attitude === 'urgent') return `"휴… 사거리 한복판에서 급한 거 다 해결했네. 골목 좁아서 다 휩쓸렸지만 살았다!"`;
+    if (state.attitude === 'bored') return `"골목길 한 번 싹 휩쓸고 나니까 조용해졌네. 이제 딴 동네로 갈까."`;
+    return `"고작 ${fmtNum(state.heightM)}m인데도 이 골목에선 내가 신이지? 자동차랑 사람들 꼴이 가관이네."`;
+  }
   const pool = (AFTER_DIALOGUES[state.attitude] && AFTER_DIALOGUES[state.attitude][actionType])
     || AFTER_DIALOGUES.dom[actionType]
     || AFTER_DIALOGUES.dom.poop;
@@ -2335,6 +2353,154 @@ const COSMIC_SHY_DIALOGUES = {
   ]
 };
 
+const MICRO_BY_ATT = {
+  shy: {
+    poop: [
+      (n, h, c) => `"저, 죄송해요… ${fmtNum(h)}m밖에 안 되는데 횡단보도 앞에서 배가 너무 아파서 어쩔 수가 없어요… 3층 높이에서 싸는 거 보지 마세요…!"`,
+      (n, h, c) => `"버스 정류장 지붕이 딱 제 무릎 높이인데… 여기 쪼그려 앉으면 차 몇 대가 묻을 텐데 어떡해요… 죄송해요…!"`
+    ],
+    pee: [
+      (n, h, c) => `"가로등 옆에서 다리 벌리고 싸는 거 다 보일 텐데 너무 창피해요…! 편의점 앞 골목까지 제 오줌이 넘치면 안 되는데 멈추질 않아요…!"`
+    ],
+    fart: [
+      (n, h, c) => `"앗!! 상가 간판 바로 옆에서 나와버렸어요…! 좁은 골목이라 냄새가 안 빠질 텐데 정말 죄송해요…!"`
+    ],
+    stomp: [
+      (n, h, c) => `"제 발이 승용차 한 대 길이밖에 안 되는데도 횡단보도 위 분들이 너무 작아서 못 봤어요…! 죄송해요…!"`
+    ],
+    sit: [
+      (n, h, c) => `"잠깐 상가 옥상에 엉덩이 걸치려던 건데 건물이 주저앉아 버렸어요…! 어떡하죠, 미안해요…!"`
+    ],
+    watch: [
+      (n, h, c) => `"2층 창문 너머로 눈이 마주쳤는데 다들 비명 지르시네요… 저 나쁜 뜻 없는데 너무 죄송해요…"`
+    ]
+  },
+  urgent: {
+    poop: [
+      (n, h, c) => `"아 미친, ${fmtNum(h)}m짜리 몸으로 들어갈 화장실이 없어!! 그냥 여기 사거리 한가운데 쪼그려 앉아서 다 쏟아내야겠어!!"`
+    ],
+    pee: [
+      (n, h, c) => `"방광 터지겠어!! 가로등 옆에서 그냥 다 쏴버릴 거니까 골목에 주차된 차들 휩쓸리든 말든 몰라!!"`
+    ],
+    fart: [
+      (n, h, c) => `"배 아파 미치겠네… 상가 골목 쪽으로 엉덩이 대고 일단 가스부터 빼야 살겠어!!"`
+    ],
+    stomp: [
+      (n, h, c) => `"화장실 찾느라 뛰는데 승용차들이 발가락에 자꾸 걸리네?! 다 밟아 뭉개고 갈 수밖에 없어!"`
+    ],
+    sit: [
+      (n, h, c) => `"배 아파서 버스 정류장 지붕 위에 그냥 털썩 앉아버려야지… 밑에 깔리든 말든 급해 죽겠어!"`
+    ],
+    watch: [
+      (n, h, c) => `"사거리 한복판에서 쪼그려 앉을 자리 찾는 중이야… 숨 헐떡거리는 거 2층 창문에서도 다 보이지?!"`
+    ]
+  },
+  bored: {
+    poop: [
+      (n, h, c) => `"하암… 3층 높이에서 횡단보도에 쪼그려 앉아 싸니까 딱 좌변기 높이네. 대충 해결하고 가자."`
+    ],
+    pee: [
+      (n, h, c) => `"골목길 청소 한 번 해줄까? 가로등 높이에서 오줌 좀 쏴도 별일 없겠지 뭐."`
+    ],
+    fart: [
+      (n, h, c) => `"상가 앞 지나가다 귀찮아서 뿡 꼈더니 간판 몇 개 떨어졌네. 약하긴."`
+    ],
+    stomp: [
+      (n, h, c) => `"발밑에 승용차 한 대 밟혔는데 캔 찌그러지는 소리 나네? 대충 털고 가야지."`
+    ],
+    sit: [
+      (n, h, c) => `"다리 아픈데 저 상가 건물 지붕이 딱 의자 높이네. 잠깐만 앉아 있자."`
+    ],
+    watch: [
+      (n, h, c) => `"버스 정류장 앞에서 허리 숙여 구경 중인데 다들 도망가기 바쁘네. 하암, 재미없어."`
+    ]
+  }
+};
+
+const HUGE_BY_ATT = {
+  dom: {
+    poop: [
+      (n, h, c) => `"${fmtNum(h)}m 높이 구름 위에서 내 엉덩이 골이 열렸어. 산맥만 한 똥 한 덩어리가 ${c} 분지 전체를 덮어버릴 텐데 어디로 도망가?"`,
+      (n, h, c) => `"내가 성층권 아래에서 쪼그려 앉으니까 하늘 자체가 내 엉덩이로 꽉 찼지? 이 나라 지도에서 ${c}를 내 똥으로 지워줄게."`
+    ],
+    pee: [
+      (n, h, c) => `"수천 미터 상공에서 내 37도 오줌 폭포가 쏟아진다. 댐이 무너지는 수준이 아니라 새로운 내륙 바다가 생길걸?"`
+    ],
+    fart: [
+      (n, h, c) => `"구름을 찢어버리는 내 방귀 열풍 한 방이면 산맥 너머 도시까지 전부 내 엉덩이 냄새로 질식해."`
+    ],
+    stomp: [
+      (n, h, c) => `"발바닥 하나에 ${c} 시내와 외곽 고속도로가 통째로 들어오네? 체중 실어 내리는 순간 진도 8 지진과 함께 가루가 될 거야."`
+    ],
+    sit: [
+      (n, h, c) => `"산맥 두 개를 등받이 삼아 ${c} 분지 위에 엉덩이 깔고 앉아줄게. 내 살덩어리 밑에서 영원히 묻혀라."`
+    ],
+    watch: [
+      (n, h, c) => `"구름 위로 솟은 내 얼굴이 보이지? 눈 깜빡일 때마다 하늘이 어두워지니까 다들 종말이 온 줄 아나 봐."`
+    ]
+  },
+  shy: {
+    poop: [
+      (n, h, c) => `"어떡해… 제 키가 ${fmtNum(h)}m라 구름 위인데도 배가 아파서 참을 수가 없어요… 산맥만 한 똥이 떨어지면 도시가 다 묻힐 텐데 죄송해요…!"`
+    ],
+    pee: [
+      (n, h, c) => `"성층권 아래에서 오줌 싸는 거 너무 부끄러운데 폭포처럼 멈추질 않아요…! ${c} 전체가 물에 잠기면 어떡하죠, 죄송해요…!"`
+    ],
+    fart: [
+      (n, h, c) => `"앗!! 죄송해요!! 구름이 다 찢어질 만큼 큰 방귀가 나와버렸어요… 너무 수치스러워요…!"`
+    ],
+    stomp: [
+      (n, h, c) => `"발 하나 내디딜 때마다 진도 8 지진이 나요… ${c} 전체가 제 발바닥 아래에 깔려 버려서 정말 죄송해요…!"`
+    ],
+    sit: [
+      (n, h, c) => `"구름 위에서 중심 잃고 주저앉았는데 제 엉덩이 밑에 도시 하나가 통째로 사라졌어요… 어떡해…!"`
+    ],
+    watch: [
+      (n, h, c) => `"구름을 뚫고 올라온 제 얼굴 때문에 하늘이 다 가려졌죠…? 무서워하지 마세요, 제발…"`
+    ]
+  },
+  urgent: {
+    poop: [
+      (n, h, c) => `"구름 위까지 커졌는데 배 아픈 건 똑같아!! ${c} 분지 전체가 내 변기통이 되든 말든 지금 당장 쪼그려 앉아야 살겠어!!"`
+    ],
+    pee: [
+      (n, h, c) => `"수천 미터 상공에서 방광 터지기 직전이야!! 폭포처럼 다 쏟아부을 테니까 알아서 피해!!"`
+    ],
+    fart: [
+      (n, h, c) => `"뱃속 가스 때문에 구름까지 찢어버릴 것 같아…!! 에라 모르겠다, 일단 뀌고 보자!!"`
+    ],
+    stomp: [
+      (n, h, c) => `"급해서 걸음 크게 내디뎠더니 ${c}가 한 번에 밟혀 버렸네?! 아 몰라, 지금 바빠 죽겠어!"`
+    ],
+    sit: [
+      (n, h, c) => `"산맥 사이에 털썩 주저앉아서 배 좀 움켜쥐어야겠어… 밑에 도시 깔려도 어쩔 수 없어!"`
+    ],
+    watch: [
+      (n, h, c) => `"구름 위에서 어디다 싸야 제일 넓은지 내려다보는 중이야… 진짜 1초도 못 참겠다!!"`
+    ]
+  },
+  bored: {
+    poop: [
+      (n, h, c) => `"하암… 구름 위에서 쪼그려 앉아 볼일 보니까 경치는 좋네. ${c} 하나쯤 덮여도 별일 없겠지."`
+    ],
+    pee: [
+      (n, h, c) => `"수천 미터 높이에서 오줌 쏘니까 무지개도 뜨네? 대충 다 비우고 가자."`
+    ],
+    fart: [
+      (n, h, c) => `"구름 걷어낼 겸 방귀 한 번 꼈더니 밑에선 태풍 왔다고 난리네. 피곤해."`
+    ],
+    stomp: [
+      (n, h, c) => `"발 한 번 내디디니까 도시 하나가 통째로 지도에서 지워졌네. 하암."`
+    ],
+    sit: [
+      (n, h, c) => `"산맥에 기대서 ${c} 위에 엉덩이 좀 붙였어. 꽤 푹신하네."`
+    ],
+    watch: [
+      (n, h, c) => `"구름 위에서 턱 괴고 밑에 구경 중인데, 너무 작아서 잘 보이지도 않네."`
+    ]
+  }
+};
+
 function updateDialogue() {
   const { city } = getCurrentTarget();
   const tier = getSizeTier(state.heightM);
@@ -2359,11 +2525,12 @@ function updateDialogue() {
       list = PLANET_DIALOGUES[state.actionType] || PLANET_DIALOGUES.poop;
     }
   } else if (state.heightM <= 35) {
-    if (state.attitude !== 'dom' && extraList.length) {
-      list = extraList;
-    } else {
-      list = MICRO_DIALOGUES[state.actionType] || MICRO_DIALOGUES.poop;
-    }
+    const mAtt = (MICRO_BY_ATT[state.attitude] && MICRO_BY_ATT[state.attitude][state.actionType]) || [];
+    const mBase = MICRO_DIALOGUES[state.actionType] || MICRO_DIALOGUES.poop;
+    list = mAtt.length ? mAtt : mBase;
+  } else if (state.heightM >= 1501) {
+    const hAtt = (HUGE_BY_ATT[state.attitude] && HUGE_BY_ATT[state.attitude][state.actionType]) || [];
+    list = hAtt.length ? [...hAtt, ...extraList] : [...extraList, ...baseList];
   } else {
     if (state.attitude !== 'dom' && extraList.length) {
       list = extraList;
