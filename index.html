@@ -1959,6 +1959,43 @@ const COSMIC_DIALOGUES = {
   ]
 };
 
+const MICRO_DIALOGUES = {
+  poop: [
+    (n, h, c) => `"우와, 길 가던 사람들 내 발밑에서 쪼그만 인형처럼 뛰어가네? 3층 건물 높이에서 여기 횡단보도 위에 딱 쪼그려 앉으면 차 몇 대쯤은 똥에 묻히겠다."`,
+    (n, h, c) => `"내가 ${fmtNum(h)}m밖에 안 돼도 너희한텐 7층 건물 높이지? 엉덩이 내려서 버스 정류장 바로 위에다 따끈하게 한 덩어리 싸줄게."`,
+    (n, h, c) => `"승용차 보닛만 한 내 똥이 도로 한가운데 떨어지면 신호등 기다리던 애들 다 뒤집어쓰겠는데? 못 피할걸."`
+  ],
+  pee: [
+    (n, h, c) => `"${fmtNum(h)}m 높이에서 오줌 갈기면 딱 소방차 호스 몇 배 수압이지? 길 건너던 사람들 37도 오줌물에 휩쓸려서 골목으로 떠내려가네."`,
+    (n, h, c) => `"가로등 높이에서 다리 벌리고 싸니까 주차된 차들이 노란 거품에 잠기네. 편의점 앞까지 내 지린내로 가득 채워줄게."`,
+    (n, h, c) => `"너희 키 10배 넘는 내가 바로 옆에 서서 볼일 보니까 어때? 도망쳐 봤자 골목 끝까지 오줌 줄기가 따라갈 텐데."`
+  ],
+  fart: [
+    (n, h, c) => `"상가 간판 바로 옆에서 엉덩이 슬쩍 대고 뀐 방귀 한 방에 유리창이랑 오토바이들이 한꺼번에 넘어지네? 좁은 골목이라 냄새도 안 빠질걸."`,
+    (n, h, c) => `"${fmtNum(h)}m 엉덩이에서 나온 열풍인데도 바로 앞 사람한텐 태풍처럼 느껴지나 보네. 코 막아도 소용없어."`
+  ],
+  stomp: [
+    (n, h, c) => `"내 발 하나가 딱 승용차 한 대 길이네? ${c} 횡단보도 위에서 발바닥 한 번 꾹 누르면 차랑 사람 서너 명씩 한 번에 깔리겠다."`,
+    (n, h, c) => `"3~7층 높이에서 발들고 내려놓는데 왜 다들 못 피해? 발가락 사이 땀에 미끄러져서 아스팔트에 그대로 납작해지네."`,
+    (n, h, c) => `"발뒤꿈치로 버스 지붕 꾹 밟으니까 캔처럼 찌그러지네. 내 발바닥 주름 밑에서 바둥거리는 게 딱 눈에 다 보여서 재밌어."`
+  ],
+  sit: [
+    (n, h, c) => `"여기 버스 정류장 지붕이 딱 의자 높이네? 엉덩이 깔고 앉으면 정류장 기다리던 사람들 전부 내 살덩어리 밑에 끼어버리겠다."`,
+    (n, h, c) => `"${fmtNum(h)}m라 도시 전체는 못 덮어도 이 사거리 한복판은 내 허벅지랑 엉덩이로 꽉 막히네. 좁은 틈에서 숨 막혀 봐."`
+  ],
+  eat: [
+    (n, h, c) => `"손가락 두 개로 길 가던 사람 집어 올리니까 진짜 피규어 같네? 입에 쏙 넣고 혀로 굴리다 삼키면 아무도 모르겠다."`,
+    (n, h, c) => `"허리 숙여서 골목 안 사람 한 명씩 집어 먹는 재미가 쏠쏠하네. 입술 앞에서 발버둥 치는 게 손톱만 해서 귀여워."`
+  ],
+  watch: [
+    (n, h, c) => `"상가 건물 옥상보다 살짝 큰 키로 쭈그려 앉아 보니까 길 가는 사람들 표정이 하나하나 다 보이네? 눈 마주치자마자 주저앉았어."`,
+    (n, h, c) => `"아직 발도 안 들었는데 2층 창문 너머로 내 얼굴 보더니 다들 비명 지르고 난리네. 손가락으로 창문 톡 두드려 볼까?"`,
+    (n, h, c) => `"버스 정류장 앞에서 허리 숙여 구경하니까 내 숨결에 사람들 머리카락이 휘날리네? 아직 아무것도 안 했는데 다리 풀린 애들 봐."`,
+    (n, h, c) => `"횡단보도 신호 기다리던 사람들 바로 앞에 무릎 꿇고 앉았어. 고개 바짝 꺾어야 내 얼굴이 보일 텐데, 다들 도망도 못 가고 얼어붙었네."`,
+    (n, h, c) => `"내 발 옆에 서 있는 사람들 내 발목 높이도 안 오네? 그냥 쳐다만 보고 있는데도 오줌 지릴 것 같은 표정이 귀여워 죽겠어."`
+  ]
+};
+
 function updateDialogue() {
   const { city } = getCurrentTarget();
   const tier = getSizeTier(state.heightM);
@@ -1970,6 +2007,8 @@ function updateDialogue() {
     list = COSMIC_DIALOGUES[state.actionType] || COSMIC_DIALOGUES.eat;
   } else if (state.heightM >= 1000000) {
     list = PLANET_DIALOGUES[state.actionType] || PLANET_DIALOGUES.poop;
+  } else if (state.heightM <= 35) {
+    list = MICRO_DIALOGUES[state.actionType] || MICRO_DIALOGUES.poop;
   } else {
     list = [...extraList, ...baseList];
   }
@@ -2317,6 +2356,7 @@ function executeAction(warned) {
   let directDead = 0;
   let secondaryDead = 0;
   const isWatch = state.actionType === 'watch';
+  const isMicro = state.heightM <= 35;
   const isCosmic = !isWatch && state.heightM >= 100000000;
   const isPlanet = !isWatch && state.heightM >= 1000000 && !isCosmic;
 
@@ -2337,6 +2377,11 @@ function executeAction(warned) {
     directDead = Math.round(planetLoss * 0.65);
     secondaryDead = Math.max(0, planetLoss - directDead);
     state.cityDamage[city.id] = city.pop;
+  } else if (isMicro) {
+    // 10~35m: 상가 골목·횡단보도·버스 정류장 수준 피해 (수명~수십명)
+    const cap = Math.max(4, Math.round((state.heightM / 10) * 18 * state.intensity * zone.mult * warnMult));
+    directDead = Math.min(remainCity, cap);
+    secondaryDead = Math.min(Math.max(0, remainCity - directDead), Math.round(cap * 0.45));
   } else if (remainCity > 0) {
     directDead = Math.min(remainCity, Math.max(12, Math.round(remainCity * directRatio + 380 * sizeFactor * state.intensity)));
     const leftAfterDirect = Math.max(0, remainCity - directDead);
@@ -2368,11 +2413,13 @@ function executeAction(warned) {
   const tier = getSizeTier(state.heightM);
   const gNoun = state.gender === 'male' ? '남자' : '여자';
   const gAdult = state.gender === 'male' ? '거대 남성' : '거대 여성';
-  const targetScaleObj = state.heightM >= 1000000000 ? '지구 전체와 태양계 궤도' : state.heightM >= 1000000 ? '대륙판과 해양 전체' : tier === 'small' ? '승용차와 5층 상가 건물' : tier === 'mid' ? '초고층 마천루와 환승역' : '도시 전체와 산맥';
+  const targetScaleObj = state.heightM >= 1000000000 ? '지구 전체와 태양계 궤도' : state.heightM >= 1000000 ? '대륙판과 해양 전체' : isMicro ? '승용차와 버스 정류장, 3~5층 상가 골목' : tier === 'small' ? '승용차와 5층 상가 건물' : tier === 'mid' ? '초고층 마천루와 환승역' : '도시 전체와 산맥';
   const heightCompare = state.heightM >= 1000000000
     ? `${fmtNum(state.heightM)}m의 태양계급 거구가 행성들을 먼지처럼 곁에 둔 채`
     : state.heightM >= 1000000
     ? `${fmtNum(state.heightM)}m의 지구 행성급 거구가 지구 표면을 한 손에 쥔 채`
+    : isMicro
+    ? `${fmtNum(state.heightM)}m(상가 건물 높이)의 거인이 좁은 도심 도로 위에 서서`
     : tier === 'small'
     ? `${fmtNum(state.heightM)}m 높이의 거인이 아파트 단지를 내려다보며`
     : tier === 'mid'
@@ -2400,6 +2447,8 @@ function executeAction(warned) {
       ? `밤하늘 별빛이 한순간에 사라지더니, 태양계 전체를 감쌀 만큼 거대한 ${state.giantName}(${fmtNum(state.heightM)}m)의 두 눈동자가 어둠 속에서 지구를 내려다보고 있었다. 숨결 한 번에 구름과 바다가 일렁이며, 언제 손끝에 집혀 사라질지 모른다는 원초적 공포가 온 인류를 얼어붙게 만들었다.`
       : state.heightM >= 1000000
       ? `지평선 너머로 거대한 얼굴이 떠오르더니 ${state.giantName}(${fmtNum(state.heightM)}m)의 눈동자가 지구 반쪽을 비추며 가만히 내려다보고 있었다. 거인의 콧바람이 불어올 때마다 대륙 전체에 돌풍이 몰아쳤고, 모두가 다음 행동을 기다리며 숨을 죽였다.`
+      : isMicro
+      ? `가로등과 3~5층 상가 건물 바로 위 높이에서 ${state.giantName}(${fmtNum(state.heightM)}m)이 허리를 숙여 횡단보도 앞 사람들을 빤히 내려다보고 있었다. 자동차 창문만 한 눈동자와 마주치는 순간, 거인의 따뜻한 숨결이 골목을 훑고 지나가며 모두 제자리에 얼어붙었다.`
       : `갑자기 하늘이 어두워져 고개를 드니, ${state.giantName}(${fmtNum(state.heightM)}m)이 허리를 숙여 ${city.name} 바로 위에서 우리를 가만히 내려다보고 있었다. 빌딩보다 큰 눈동자와 속눈썹이 움직일 때마다 거대한 그림자가 도시를 훑고 지나갔고, 거인의 따뜻한 숨결이 돌풍처럼 불어와 다리가 풀릴 정도의 압도감이 몰려왔다.`;
     narrative += `■ 거인 관측 · 시선 공포 보고 (${zone.name})\n` +
       `${heightCompare} 아직 물리적 파괴나 배설 없이 ${city.name} 일대를 내려다보며 반응을 구경하고 있습니다. ` +
@@ -2619,16 +2668,29 @@ function executeAction(warned) {
       text: `"긴급 상황!! ${gAdult}이 ${city.name}의 ${targetScaleObj}을 통째로 뜯어서 입에 넣고 거대한 이빨로 씹어 삼켰다! 혀에 휩쓸려 땅이 통째로 파여 나갔고, 무전기에 침 튀는 소리랑 비명만 울리다가 전부 끊겼다! 이건 대응 자체가 불가능하다!!"`
     });
   } else if (state.actionType === 'watch') {
-    citizens.push({
-      tag: '📱 실시간 커뮤니티 (접속 폭주)',
-      text: isM
-        ? `"야 지금 다들 하늘 올려다봐... ${state.giantName}(${fmtNum(state.heightM)}m)이 허리 숙여서 우리 쪽 빤히 내려다보고 있어!! 눈동자 하나가 빌딩만 하고 숨 한 번 내쉴 때마다 뜨거운 돌풍이 불어서 사람들이 길바닥에 주저앉아 우는 중이야... 언제 밟히거나 깔릴지 몰라서 숨이 안 쉬어져!!"`
-        : `"야 지금 다들 하늘 올려다봐... ${state.giantName}(${fmtNum(state.heightM)}m)이 턱 괴고 우리 쪽 가만히 내려다보고 있어!! 거대한 속눈썹이랑 눈동자가 움직일 때마다 도시 전체가 그림자에 잠기고, 숨결만 불어오는데도 다리가 풀려서 못 뛰겠어... 우리 보고 웃고 있는 거 같아 소름 돋아!!"`
-    });
-    citizens.push({
-      tag: '📻 현장 구조대 무전',
-      text: `"여기는 ${city.name}! 아직 직접 타격은 없으나 거인이 시선을 고정한 채 초근접 관측 중이다! 숨결 돌풍으로 도심 교통이 마비됐고, 시민들이 공황 상태에 빠졌다. 제발 자극하지 말고 대기하라!!"`
-    });
+    if (isMicro) {
+      citizens.push({
+        tag: '📱 실시간 커뮤니티 (현장 목격)',
+        text: isM
+          ? `"미친 지금 우리 골목 사거리 바로 앞에서 ${state.giantName}(${fmtNum(state.heightM)}m)이 쭈그려 앉아서 빤히 쳐다보고 있어!! 3~5층 건물 창문 바로 바깥에 저 거대한 남자 눈동자랑 얼굴이 딱 붙어 있는데 숨소리만 들려도 다리 풀려..."`
+          : `"미친 지금 우리 골목 버스 정류장 바로 앞에 ${state.giantName}(${fmtNum(state.heightM)}m)이 무릎 꿇고 앉아서 구경하고 있어!! 내 키 10배는 넘는 여자가 바로 코앞에서 웃으면서 내려다보는데 무서워서 발이 안 떨어져..."`
+      });
+      citizens.push({
+        tag: '📻 현장 경찰 무전',
+        text: `"${city.name} 사거리 현장! 거인이 아직 움직이진 않고 도심 골목을 초근접 관측 중이다. 거인 발 주변 반경 50m 통제하고 시민들 대피 유도하라!"`
+      });
+    } else {
+      citizens.push({
+        tag: '📱 실시간 커뮤니티 (접속 폭주)',
+        text: isM
+          ? `"야 지금 다들 하늘 올려다봐... ${state.giantName}(${fmtNum(state.heightM)}m)이 허리 숙여서 우리 쪽 빤히 내려다보고 있어!! 눈동자 하나가 빌딩만 하고 숨 한 번 내쉴 때마다 뜨거운 돌풍이 불어서 사람들이 길바닥에 주저앉아 우는 중이야... 언제 밟히거나 깔릴지 몰라서 숨이 안 쉬어져!!"`
+          : `"야 지금 다들 하늘 올려다봐... ${state.giantName}(${fmtNum(state.heightM)}m)이 턱 괴고 우리 쪽 가만히 내려다보고 있어!! 거대한 속눈썹이랑 눈동자가 움직일 때마다 도시 전체가 그림자에 잠기고, 숨결만 불어오는데도 다리가 풀려서 못 뛰겠어... 우리 보고 웃고 있는 거 같아 소름 돋아!!"`
+      });
+      citizens.push({
+        tag: '📻 현장 구조대 무전',
+        text: `"여기는 ${city.name}! 아직 직접 타격은 없으나 거인이 시선을 고정한 채 초근접 관측 중이다! 숨결 돌풍으로 도심 교통이 마비됐고, 시민들이 공황 상태에 빠졌다. 제발 자극하지 말고 대기하라!!"`
+      });
+    }
   } else {
     citizens.push({
       tag: '📱 실시간 커뮤니티 (접속 끊김)',
