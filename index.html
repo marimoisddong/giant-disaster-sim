@@ -902,6 +902,7 @@
           <button class="chip active" type="button" data-att="dom">😈 비웃는 지배자</button>
           <button class="chip" type="button" data-att="urgent">🥵 참다 터진 상태</button>
           <button class="chip" type="button" data-att="bored">🥱 귀찮은 무관심</button>
+          <button class="chip" type="button" data-att="shy">🥺 소심하고 미안해함</button>
         </div>
         <div style="font-size:12px; font-weight:700; color:#94a3b8; margin-bottom:5px;">발 · 하체 상태</div>
         <div class="chip-row" id="footPresets">
@@ -1855,6 +1856,29 @@ const EXTRA_ATTITUDE_DIALOGUES = {
     watch: [
       (n, h, c) => `"하암… 딱히 할 거 없어서 ${c} 애들 기어 다니는 거나 멍하니 구경 중. 밟을까 말까 귀찮네."`
     ]
+  },
+  shy: {
+    poop: [
+      (n, h, c) => `"저, 정말 죄송한데 배가 너무 아파서 도저히 참을 수가 없어요… 으아, 밑에서 제 엉덩이 보지 마세요… 너무 부끄러운데 진짜 나와요…!"`,
+      (n, h, c) => `"어떡해… 화장실이 제 몸에 맞는 게 없어서 여기 쪼그려 앉을 수밖에 없어요… 제발 빨리 피해주세요, 저 진짜 싸버릴 것 같아요…"`
+    ],
+    pee: [
+      (n, h, c) => `"으앗… 다들 제발 비켜주세요!! 방광이 한계라서… 이렇게 큰 몸으로 ${c} 한복판에서 오줌 싸는 거 다 보일 텐데 너무 창피해… 흐윽, 나온다…!"`,
+      (n, h, c) => `"죄송해요, 죄송해요… 옷 입을 새도 없이 쏟아져 나와요… 제 오줌 때문에 물에 잠기는 거 보니까 미안해서 미치겠어요…"`
+    ],
+    fart: [
+      (n, h, c) => `"앗!! 죄송해요!! 저도 모르게 힘 들어가서 나와버렸어요… 제 방귀 냄새 때문에 다들 쓰러지셨나 봐… 어떡해 너무 부끄러워…"`
+    ],
+    stomp: [
+      (n, h, c) => `"어, 어?! 방금 발밑에 뭐가 바스락거렸는데… 설마 제가 또 실수로 밟은 건 아니겠죠…? 발을 어디다 둬야 할지 모르겠어요, 죄송해요…!"`,
+      (n, h, c) => `"발가락에 땀이 차서 미끄러졌어요…! 밑에 분들 괜찮으신가요? 아… 이미 납작해졌어… 어떡해…"`
+    ],
+    sit: [
+      (n, h, c) => `"다리 힘이 풀려서 잠깐만 주저앉으려던 건데… 어떡해, 엉덩이 밑에서 건물 무너지는 소리가 나요… 무서워서 못 일어나겠어요…"`
+    ],
+    watch: [
+      (n, h, c) => `"저… 제 몸이 너무 커져서 한 걸음도 못 움직이겠어요… 밑에 분들 다 저만 쳐다보시는데… 제발 그렇게 보지 마세요, 부끄러워요…"`
+    ]
   }
 };
 
@@ -2014,7 +2038,7 @@ function updateDialogue() {
   }
   const fn = list[currentDialogueIdx % list.length];
   const gIcon = state.gender === 'male' ? '👨' : '👩';
-  const attMap = { dom: '😈 지배자', urgent: '🥵 급함', bored: '🥱 무관심' };
+  const attMap = { dom: '😈 지배자', urgent: '🥵 급함', bored: '🥱 무관심', shy: '🥺 소심함' };
   document.getElementById('dialogueSpeaker').textContent = `${gIcon} ${state.giantName} (${fmtNum(state.heightM)}m · ${attMap[state.attitude] || '😈 지배자'})의 행동 전 한마디`;
   document.getElementById('dialogueQuote').textContent = fn(state.giantName, state.heightM, city.name);
 }
