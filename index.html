@@ -1370,9 +1370,14 @@ const BASE_COUNTRIES = [
   {
     id: 'kr', name: '🇰🇷 대한민국',
     cities: [
-      { id: 'seoul_gn', name: '서울 강남·테헤란로', pop: 9500000, density: '초고밀도 빌딩숲', x: 674, y: 132 },
-      { id: 'busan_hd', name: '부산 해운대·센텀', pop: 3300000, density: '해안 고층 주거지', x: 677, y: 141 },
-      { id: 'daegu_bk', name: '대구 북구·경북대 인근', pop: 2370000, density: '대학가·주거 밀집지', x: 675, y: 137 }
+      { id: 'seoul', name: '서울', pop: 9500000, density: '수도권 초고밀도 도심', x: 674, y: 132 },
+      { id: 'busan', name: '부산', pop: 3300000, density: '해안 대도시·항구', x: 677, y: 141 },
+      { id: 'incheon', name: '인천', pop: 3000000, density: '서해안 항만·공항권', x: 672, y: 133 },
+      { id: 'daegu', name: '대구', pop: 2370000, density: '분지형 대도시', x: 675, y: 137 },
+      { id: 'daejeon', name: '대전', pop: 1440000, density: '중부권 교통·연구 중심지', x: 674, y: 135 },
+      { id: 'gwangju', name: '광주', pop: 1420000, density: '호남권 중심 대도시', x: 672, y: 139 },
+      { id: 'ulsan', name: '울산', pop: 1100000, density: '동남해안 공업도시', x: 678, y: 138 },
+      { id: 'jeju', name: '제주', pop: 670000, density: '남해안 관광 섬 도시', x: 672, y: 145 }
     ]
   },
   {
@@ -1582,7 +1587,7 @@ let state = {
   victimSpot: 'RANDOM',
   victimSpotRandMigrated: true,
   countryId: 'kr',
-  cityId: 'seoul_gn',
+  cityId: 'seoul',
   actionType: 'poop',
   pressure: 65,
   toxicity: 45,
@@ -1609,6 +1614,9 @@ try {
     const parsed = JSON.parse(saved);
     state = { ...state, ...parsed };
     if (state.actionType === 'eat') state.actionType = 'poop';
+    if (state.cityId === 'seoul_gn') state.cityId = 'seoul';
+    if (state.cityId === 'busan_hd') state.cityId = 'busan';
+    if (state.cityId === 'daegu_bk') state.cityId = 'daegu';
     if (!parsed.victimSpotRandMigrated) {
       state.victimSpot = 'RANDOM';
       state.victimSpotRandMigrated = true;
