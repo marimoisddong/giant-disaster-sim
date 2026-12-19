@@ -2027,14 +2027,28 @@ function updateDialogue() {
   const baseList = group[tier] || group.mid;
   const extraList = (EXTRA_ATTITUDE_DIALOGUES[state.attitude] && EXTRA_ATTITUDE_DIALOGUES[state.attitude][state.actionType]) || [];
   let list;
-  if (state.heightM >= 100000000) {
+  if (state.attitude === 'shy') {
+    if (state.heightM >= 100000000) {
+      list = [
+        (n, h, c) => `"어떡해… 제 손끝에 지구랑 달이 먼지처럼 붙어버렸어요… 너무 작아서 어디 둬야 할지도 모르겠는데 부끄러워요…"`,
+        (n, h, c) => `"태양계 한복판에서 이렇게 큰 몸으로 서 있으려니까… 지구가 제 시선만 닿아도 떨고 있어서 미안해 죽겠어요…"`
+      ];
+    } else if (state.heightM >= 1000000) {
+      list = [
+        (n, h, c) => `"지구가 제 무릎 높이밖에 안 돼요… 움직일 때마다 대륙이 흔들려서 어떡해야 할지 모르겠어요, 죄송해요…"`,
+        (n, h, c) => `"행성 위에서 볼일 보는 건 너무 부끄러운데 도저히 참을 수가 없어요… 제발 보지 마세요…"`
+      ];
+    } else {
+      list = extraList.length ? extraList : baseList;
+    }
+  } else if (state.heightM >= 100000000) {
     list = COSMIC_DIALOGUES[state.actionType] || COSMIC_DIALOGUES.eat;
   } else if (state.heightM >= 1000000) {
     list = PLANET_DIALOGUES[state.actionType] || PLANET_DIALOGUES.poop;
   } else if (state.heightM <= 35) {
-    list = MICRO_DIALOGUES[state.actionType] || MICRO_DIALOGUES.poop;
+    list = (state.attitude !== 'dom' && extraList.length) ? extraList : (MICRO_DIALOGUES[state.actionType] || MICRO_DIALOGUES.poop);
   } else {
-    list = [...extraList, ...baseList];
+    list = (state.attitude !== 'dom' && extraList.length) ? extraList : [...extraList, ...baseList];
   }
   const fn = list[currentDialogueIdx % list.length];
   const gIcon = state.gender === 'male' ? '👨' : '👩';
