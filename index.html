@@ -3282,6 +3282,7 @@ function executeAction(warned, chargeMult = 1.0) {
   const vName = (state.victimName || '').trim();
   const vSpotRaw = state.victimSpot || '🏢 빌딩 옥상';
   const vSpot = vSpotRaw.replace(/^[^\uAC00-\uD7A3a-zA-Z0-9]+/, '').trim();
+  const isHuge = state.heightM >= 1501 && state.heightM < 1000000;
   const duoTag = state.duoMode ? ` (파트너 ${state.partnerName} 합동)` : '';
   let povText = '';
   if (isWatch) {
@@ -3334,31 +3335,47 @@ function executeAction(warned, chargeMult = 1.0) {
   } else if (isMicro && state.actionType === 'sit') {
     povText = `${state.giantName}(${fmtNum(state.heightM)}m)이 3~7층 높이에서 무릎을 굽히며 ${vSpot} 바로 위로 엉덩이를 내렸다. ` +
       `거대한 ${hipDesc}가 시야를 꽉 막으며 따뜻하고 축축한 살결의 온기와 체취가 밀려들었고, 지붕과 철골이 삐걱거리며 찌그러지는 소리 속에서 꼼짝없이 눌려 들어갔다.`;
+  } else if (isHuge && state.actionType === 'poop') {
+    povText = `${vSpot}에서 고개를 꺾어 하늘을 보니 구름층을 뚫고 서 있는 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 ${hipDesc}가 하늘 절반을 덮고 있었다. ` +
+      `지상 ${fmtNum(phy.squatDropM)}m 상공, 성층권 아래에서 거인의 괄약근이 열리자 산맥만 한 검갈색 똥 덩어리가 구름을 찢고 떨어져 내렸다. ` +
+      `땅에 닿기도 전에 대기권이 달아오르며 폭풍이 몰아쳤고, 도시 분지 전체를 한 번에 집어삼키는 거대한 배설물 쓰나미가 ${vSpot}까지 순식간에 파묻어버렸다.`;
+  } else if (isHuge && state.actionType === 'pee') {
+    povText = `${vSpot}에서 올려다본 성층권 높이(${fmtNum(phy.standDropM)}m)에서 ${state.giantName}(${fmtNum(state.heightM)}m)의 오줌 줄기가 구름을 뚫고 쏟아지기 시작했다. ` +
+      `물방울 수준이 아니라 지름 수백 미터짜리 37도 노란 폭포수가 하늘에서 수직으로 꽂히며 도시 전체에 거대한 해일이 일어났고, ` +
+      `귀가 찢어지는 굉음과 진한 지린내 속에서 ${vSpot}째로 끝없는 노란 바다 밑으로 가라앉았다.`;
+  } else if (isHuge && state.actionType === 'fart') {
+    povText = `구름 위로 솟은 ${state.giantName}(${fmtNum(state.heightM)}m)의 엉덩이가 떨리는 순간, 하늘 전체를 울리는 초저주파 굉음과 함께 성층권 방귀 열풍이 지상으로 내리꽂혔다. ` +
+      `태풍 여러 개를 합친 것 같은 뜨거운 독가스 폭풍이 산맥을 넘어 ${vSpot}까지 덮치며 모든 유리창과 건물을 날려버렸고, 유황 냄새 가득한 열기에 숨조차 쉴 수 없었다.`;
+  } else if (isHuge && state.actionType === 'stomp') {
+    povText = `대낮이 순식간에 한밤중처럼 어두워져 위를 보니, 구름을 밀어내며 내려오는 ${state.giantName}(${fmtNum(state.heightM)}m)의 발바닥(${fmtNum(Math.round(phy.footM))}m)이 시내 전체를 덮고 있었다. ` +
+      `발가락이 움직일 때마다 대기압이 요동치며 ${vSpot} 주변 공기가 압축됐고, 발바닥이 지면에 닿는 순간 진도 8의 대지진과 함께 도시 전체가 거대한 발자국 모양으로 가라앉았다.`;
+  } else if (isHuge && state.actionType === 'sit') {
+    povText = `${state.giantName}(${fmtNum(state.heightM)}m)이 구름 위에서 무릎을 굽히자 산맥보다 큰 ${hipDesc}가 도시 전체의 하늘을 덮어버렸다. ` +
+      `빛이 완전히 사라진 암흑 속에서 37도의 거대한 체온과 압력이 지면을 통째로 눌러버렸고, ${vSpot}과 주변 빌딩들이 모래성처럼 한꺼번에 부서져 내렸다.`;
   } else if (state.actionType === 'poop') {
-    povText = `${vSpot} 난간에 서서 고개를 꺾어 하늘을 올려다보자, 구름과 빌딩을 통째로 가린 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 ${hipDesc}가 시야를 꽉 채웠다. ` +
-      `지상 ${fmtNum(phy.squatDropM)}m 위 허벅지 사이로 어둡고 거대한 괄약근과 항문 주름이 천천히 벌어지며, 뜨거운 김과 함께 숨이 턱 막히는 지독한 장내 열기가 ${vSpot}까지 훅 덮쳐왔다. ` +
-      `위에서 내려다보는 거인의 목소리가 천둥처럼 고막을 울리는 찰나, 뱃속 깊은 곳에서 꾸르륵거리는 굉음과 함께 검갈색의 거대하고 진득한 똥 덩어리가 정확히 내 머리 위를 향해 떨어져 내렸다. ` +
-      `피할 틈도 없이 낙하 충격풍에 몸이 바닥으로 내동댕이쳐졌고, 뜨끈하고 묵직한 배설물이 주변 건물과 내 몸을 통째로 덮어버리며 시야가 순식간에 암흑과 악취에 잠겼다.`;
+    povText = `${vSpot}에서 고개를 꺾어 하늘을 올려다보자, 빌딩 숲을 가린 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 ${hipDesc}가 시야를 꽉 채웠다. ` +
+      `지상 ${fmtNum(phy.squatDropM)}m 위 허벅지 사이로 어두운 괄약근과 주름이 벌어지며 뜨거운 김과 지독한 장내 열기가 훅 덮쳐왔다. ` +
+      `뱃속에서 울리는 굉음과 함께 검갈색의 거대하고 진득한 똥 덩어리가 정확히 ${vSpot} 위를 향해 떨어져 내리며 주변 건물과 함께 순식간에 파묻혀 버렸다.`;
   } else if (state.actionType === 'pee') {
     povText = `${vSpot}에서 올려다본 하늘에는 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 하체가 우뚝 서 있었다. ` +
-      `지상 ${fmtNum(phy.standDropM)}m 상공의 요도구가 열리며 시뻘건 노란빛 거품 줄기가 뿜어져 나오는 순간, 37도의 뜨겁고 짠내 나는 급류가 천둥소리와 함께 ${vSpot} 유리창과 구조물을 박살 내며 밀려들었다. ` +
-      `거인의 체온이 그대로 실린 오줌 방울 하나하나가 어른 몸통만 해서 몸을 가눌 수조차 없었고, 거품과 짙은 지린내가 코와 입을 꽉 채우는 가운데 거대한 노란 홍수에 속수무책으로 휩쓸려 내려갔다.`;
+      `지상 ${fmtNum(phy.standDropM)}m 상공의 요도구에서 노란 거품 줄기가 뿜어져 나오는 순간, 37도의 뜨겁고 짠내 나는 급류가 천둥소리와 함께 주변을 박살 내며 밀려들었다. ` +
+      `거품과 짙은 지린내가 코와 입을 꽉 채우는 가운데 거대한 노란 홍수에 속수무책으로 휩쓸려 내려갔다.`;
   } else if (state.actionType === 'fart') {
     povText = `하늘 위에서 ${state.giantName}(${fmtNum(state.heightM)}m)의 엉덩이 살이 부르르 떨리는 게 보였다. ` +
-      `곧바로 방공호 사이렌보다 큰 저음의 진동이 ${vSpot} 바닥을 흔들며, 항문에서 뿜어져 나온 뜨겁고 역한 독가스 열풍이 빌딩 사이 골목을 모래폭풍처럼 들이닥쳤다. ` +
-      `거인의 엉덩이 골에서 날아온 뜨거운 바람에 창문이 산산조각 나고, 숨을 들이마시자마자 눈과 목이 타들어 가듯 매워지며 주변 사람들과 함께 그대로 도로 위로 고꾸라졌다.`;
+      `곧바로 방공호 사이렌보다 큰 저음의 진동이 대지를 흔들며, 항문에서 뿜어져 나온 뜨겁고 역한 독가스 열풍이 빌딩 사이 골목을 모래폭풍처럼 들이닥쳤다. ` +
+      `뜨거운 바람에 유리창이 산산조각 나고, 숨을 들이마시자마자 눈과 목이 타들어 가듯 매워지며 주변 사람들과 함께 그대로 쓰러졌다.`;
   } else if (state.actionType === 'stomp') {
     const fwDetail = state.footWear === 'stocking'
-      ? `축축하게 땀에 젖은 ${isMNow ? '양말' : '스타킹'} 천 너머로 거인의 발가락 윤곽과 짙은 발 냄새가 ${vSpot} 공기를 꽉 채웠다.`
+      ? `축축하게 땀에 젖은 ${isMNow ? '양말' : '스타킹'} 천 너머로 거인의 발가락 윤곽과 짙은 발 냄새가 공기를 꽉 채웠다.`
       : state.footWear === 'shoe'
       ? `산더미만 한 신발 밑창의 홈 사이에 먼지처럼 낀 잔해들이 떨어져 내리며 지면을 짓눌렀다.`
       : `맨발바닥의 깊은 주름과 발가락 사이로 맺힌 땀방울, 살결의 무늬까지 선명하게 보일 만큼 거대한 발이 눈앞까지 내려왔다.`;
-    povText = `태양이 갑자기 사라져 위를 보니, ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 발바닥(${phy.footM.toFixed(1)}m)이 하늘 전체를 뒤덮은 채 ${vSpot} 위로 내려오고 있었다. ` +
-      `${fwDetail} 거인이 발가락을 살짝 까딱거리자 주변 차량들이 폭풍에 날리듯 튕겨 나갔고, 발뒤꿈치가 내 머리 위를 향해 내려꽂히는 마지막 1초 동안 숨 막히는 체취와 압력이 온몸을 집어삼키며 시야가 새까맣게 찌그러졌다.`;
+    povText = `태양이 갑자기 사라져 위를 보니, ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 발바닥(${phy.footM.toFixed(1)}m)이 하늘 전체를 뒤덮은 채 내려오고 있었다. ` +
+      `${fwDetail} 거인이 발가락을 살짝 까딱거리자 주변 차량들이 폭풍에 날리듯 튕겨 나갔고, 발뒤꿈치가 내 머리 위를 향해 내려꽂히는 마지막 1초 동안 숨 막히는 체취와 압력이 온몸을 집어삼켰다.`;
   } else if (state.actionType === 'sit') {
-    povText = `${state.giantName}(${fmtNum(state.heightM)}m)이 무릎을 굽히자, 거대한 ${hipDesc}가 산맥처럼 ${vSpot} 시야 전체를 집어삼켰다. ` +
+    povText = `${state.giantName}(${fmtNum(state.heightM)}m)이 무릎을 굽히자, 거대한 ${hipDesc}가 산맥처럼 시야 전체를 집어삼켰다. ` +
       `빛이 완전히 차단되면서 37도의 따뜻하고 축축한 거인의 살결과 엉덩이 골 특유의 짙은 체취가 좁은 틈새로 밀려들었다. ` +
-      `철근과 콘크리트가 종잇장처럼 찌그러지는 비명 소리 속에서, 거대한 엉덩이 살덩어리가 푹신하지만 피할 수 없는 무게로 전신을 짓누르며 어둠 속으로 깔려 들어갔다.`;
+      `철근과 콘크리트가 종잇장처럼 찌그러지는 소리 속에서, 거대한 엉덩이 살덩어리가 피할 수 없는 무게로 전신을 짓누르며 어둠 속으로 깔려 들어갔다.`;
   } else {
     povText = `거대한 손가락 끝이 빌딩 벽면을 뜯어내더니 내 몸을 종이 인형처럼 집어 올렸다. 정신을 차려보니 ${state.giantName}(${fmtNum(state.heightM)}m)의 숨결이 태풍처럼 불어오는 거대한 입술 바로 앞이었다. 붉고 축축한 혀의 돌기와 하얀 어금니, 어두운 목젖이 눈앞에 펼쳐지더니 뜨거운 침과 함께 입안으로 던져졌고, 거인의 웃음소리 너머로 삼켜지는 소리만 울려 퍼졌다.`;
   }
