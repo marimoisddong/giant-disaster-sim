@@ -2594,6 +2594,25 @@ function executeAction(warned) {
   if (state.deadTotal >= WORLD_INIT || isCosmic) {
     // 지구 전멸 시 생존자가 없으므로 시민/목격자 반응 싹 비움
     state.witnessLogs = [];
+  } else if (state.heightM >= 100000000) {
+    // 태양계 크기 전용 관측자 반응 (watch 등 생존 상태일 때)
+    citizens.push({
+      tag: '🔭 천문대 · 지구 관측소',
+      text: `"태양과 별빛이 한순간에 사라졌다!! 밤하늘 전체를 뒤덮은 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 눈동자가 지구와 달을 통째로 내려다보고 있어!! 눈동자 하나만 해도 행성 궤도보다 거대해서 지구 전체가 먼지처럼 비치고 있다!!"`
+    });
+  } else if (state.heightM >= 1000000) {
+    // 지구 크기 전용 관측자 반응
+    citizens.push({
+      tag: '🌍 지구 궤도 · 대륙 목격자',
+      text: isM
+        ? `"하늘이 아니라 우주 전체를 꽉 채운 거대한 남자의 몸이 지구를 내려다보고 있어!! 손가락 하나가 한반도보다 길고, 지평선 너머로 거대한 눈동자가 지구 반쪽을 비추고 있어!!"`
+        : `"하늘이 아니라 우주 전체를 꽉 채운 거대한 여자의 몸이 지구를 내려다보고 있어!! 손가락 하나가 한반도보다 길고, 지평선 너머로 거대한 눈동자가 지구 반쪽을 비추고 있어!!"`
+    });
+  } else if (isMicro) {
+    citizens.push({
+      tag: '📍 골목 사거리 목격자',
+      text: `"상가 건물 바로 위로 ${fmtNum(state.heightM)}m 거인이 서 있어!! 발 길이가 ${footStr}m라 승용차만 한데, 바로 코앞에서 우리를 내려다보니까 다리가 풀려서 못 뛰겠어..."`
+    });
   } else if (tier === 'small') {
     citizens.push({
       tag: '📍 도심 사거리 목격자',
@@ -2676,7 +2695,25 @@ function executeAction(warned) {
       text: `"긴급 상황!! ${gAdult}이 ${city.name}의 ${targetScaleObj}을 통째로 뜯어서 입에 넣고 거대한 이빨로 씹어 삼켰다! 혀에 휩쓸려 땅이 통째로 파여 나갔고, 무전기에 침 튀는 소리랑 비명만 울리다가 전부 끊겼다! 이건 대응 자체가 불가능하다!!"`
     });
   } else if (state.actionType === 'watch') {
-    if (isMicro) {
+    if (state.heightM >= 100000000) {
+      citizens.push({
+        tag: '📱 전 세계 실시간 커뮤니티',
+        text: `"밤하늘 전체가 ${state.giantName}(${fmtNum(state.heightM)}m)의 얼굴로 꽉 찼어!! 지구 자체가 거인 눈동자 앞에 떠 있는 파란 먼지 알갱이 수준이야... 숨 한 번만 크게 쉬어도 지구 궤도가 날아갈 것 같아서 전 인류가 숨죽이고 있어!!"`
+      });
+      citizens.push({
+        tag: '🛰️ 국제우주정거장(ISS) 긴급 송신',
+        text: `"태양계 전체를 감싼 거인이 손도 대지 않고 지구를 구경 중이다! 제발 자극하지 마라, 손끝 하나만 까딱해도 지구는 끝장이다!!"`
+      });
+    } else if (state.heightM >= 1000000) {
+      citizens.push({
+        tag: '📱 전 세계 실시간 커뮤니티',
+        text: `"지평선 너머로 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 눈동자가 지구 반쪽을 가린 채 구경하고 있어!! 콧바람이 불어올 때마다 대륙 전체에 태풍이 몰아쳐!!"`
+      });
+      citizens.push({
+        tag: '📡 UN 재난본부 긴급 송신',
+        text: `"지구 행성급 거인이 대륙 상공에서 초근접 관측 중이다! 모든 국가는 도발을 중단하고 대기하라!!"`
+      });
+    } else if (isMicro) {
       citizens.push({
         tag: '📱 실시간 커뮤니티 (현장 목격)',
         text: isM
