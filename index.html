@@ -1084,10 +1084,6 @@
           <span>🍑 깔아뭉개기</span>
           <span class="small">체중 전체 압착</span>
         </button>
-        <button class="act-tab" type="button" data-type="eat">
-          <span>👄 먹어버리기</span>
-          <span class="small">통째로 삼키기</span>
-        </button>
         <button class="act-tab" type="button" data-type="watch">
           <span>👀 구경하기</span>
           <span class="small">숨결·시선 공포</span>
@@ -1453,6 +1449,7 @@ try {
   if (saved) {
     const parsed = JSON.parse(saved);
     state = { ...state, ...parsed };
+    if (state.actionType === 'eat') state.actionType = 'poop';
   }
 } catch (e) {}
 
@@ -3053,6 +3050,14 @@ document.getElementById('foodBtns').addEventListener('click', e => {
 
   document.getElementById('tickerText').textContent = `[속보] ${state.giantName}(${fmtNum(state.heightM)}m)이 ${country.name} ${city.name}의 ${eatLabel}을 집어삼켜 ${fmtNum(eatenDead)}명 사망!`;
   document.getElementById('dialogueQuote').textContent = qText;
+  const povBox = document.getElementById('povBox');
+  if (state.deadTotal >= WORLD_INIT) {
+    document.getElementById('witnessBox').style.display = 'none';
+    povBox.style.display = 'none';
+  } else {
+    povBox.style.display = 'block';
+    document.getElementById('povBody').textContent = `거대한 ${gWord} 손끝이 ${eatLabel}을(를) 통째로 집어 올리더니 ${state.giantName}(${fmtNum(state.heightM)}m)의 숨결이 불어오는 입술 바로 앞으로 가져갔다. 붉고 축축한 혀의 돌기와 하얀 어금니가 시야를 가득 채우는 순간, 뜨거운 침과 함께 입안으로 던져져 한입에 삼켜졌다.`;
+  }
   document.getElementById('reportTimeTag').textContent = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   document.getElementById('reportMeta').innerHTML = `
     <span class="report-badge" style="background:#be185d">🍽️ 도시 포식</span>
