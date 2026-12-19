@@ -2151,6 +2151,14 @@ function playFx(type) {
 }
 
 function executeAction(warned) {
+  if (state.deadTotal >= WORLD_INIT) {
+    document.getElementById('tickerText').textContent = '지구 인류 전멸 상태 · 생존자 0명 (상단 세계 초기화를 누르세요)';
+    document.getElementById('witnessBox').style.display = 'none';
+    document.getElementById('povBox').style.display = 'none';
+    document.getElementById('reportBody').textContent = '생존 인류 0명. 지구가 완전히 멸망해 더 이상 관측되는 반응이나 피해가 없습니다.\n다시 플레이하려면 상단 [세계 초기화] 버튼을 눌러 주세요.';
+    setActiveTab('result');
+    return;
+  }
   const { country, city } = getCurrentTarget();
   const phy = getPhysics();
   const zone = ZONES[state.zoneIdx];
@@ -2379,15 +2387,9 @@ function executeAction(warned) {
   const isM = state.gender === 'male';
 
   const citizens = [];
-  if (isCosmic) {
-    citizens.push({
-      tag: '🛰️ 국제우주정거장(ISS) 최후 송신',
-      text: `"이건 말도 안 돼... 태양계 전체를 덮친 ${state.giantName}(${fmtNum(state.heightM)}m) 앞에서 지구는 그냥 먼지 알갱이 수준이야! 행성 통째로 ${badgeText}에 휩쓸려 궤도에서 사라졌다— 통신 두절..."`
-    });
-    citizens.push({
-      tag: '📡 NASA 지구방위센터 마지막 기록',
-      text: `"전 인류 ${fmtNum(totalDead)}명 동시 소멸 확인. 거인의 신체 일부가 지구 지름의 수십만 배를 넘어 저항조차 불가능했습니다."`
-    });
+  if (state.deadTotal >= WORLD_INIT || isCosmic) {
+    // 지구 전멸 시 생존자가 없으므로 시민/목격자 반응 싹 비움
+    state.witnessLogs = [];
   } else if (tier === 'small') {
     citizens.push({
       tag: '📍 도심 사거리 목격자',
@@ -2484,26 +2486,35 @@ function executeAction(warned) {
 
   const wBox = document.getElementById('witnessBox');
   const wList = document.getElementById('witnessList');
-  const stamped = citizens.map(c => ({
-    tag: `[${city.name} · ${fmtNum(state.heightM)}m] ${c.tag}`,
-    text: c.text
-  }));
-  state.witnessLogs = [...stamped, ...(state.witnessLogs || [])].slice(0, 60);
+  const wBox = document.getElementById('witnessBox');
+  const wList = document.getElementById('witnessList');
   const povBox = document.getElementById('povBox');
-  if (povText) {
-    povBox.style.display = 'block';
-    document.getElementById('povBody').textContent = povText;
-  } else {
+  if (state.deadTotal >= WORLD_INIT) {
+    state.witnessLogs = [];
+    wBox.style.display = 'none';
+    wList.innerHTML = '';
     povBox.style.display = 'none';
+  } else {
+    const stamped = citizens.map(c => ({
+      tag: `[${city.name} · ${fmtNum(state.heightM)}m] ${c.tag}`,
+      text: c.text
+    }));
+    state.witnessLogs = [...stamped, ...(state.witnessLogs || [])].slice(0, 60);
+    if (povText) {
+      povBox.style.display = 'block';
+      document.getElementById('povBody').textContent = povText;
+    } else {
+      povBox.style.display = 'none';
+    }
+    wBox.style.display = 'block';
+    document.getElementById('witnessCountTag').textContent = `누적 ${state.witnessLogs.length}개 · 아래로 스크롤`;
+    wList.innerHTML = state.witnessLogs.map(c =>
+      `<div style="background:#0f131c; border-left:3px solid #ec4899; padding:8px 10px; border-radius:6px;">
+        <div style="font-size:11px; font-weight:800; color:#f472b6; margin-bottom:3px;">${c.tag}</div>
+        <div>${c.text}</div>
+      </div>`
+    ).join('');
   }
-  wBox.style.display = 'block';
-  document.getElementById('witnessCountTag').textContent = `누적 ${state.witnessLogs.length}개 · 아래로 스크롤`;
-  wList.innerHTML = state.witnessLogs.map(c =>
-    `<div style="background:#0f131c; border-left:3px solid #ec4899; padding:8px 10px; border-radius:6px;">
-      <div style="font-size:11px; font-weight:800; color:#f472b6; margin-bottom:3px;">${c.tag}</div>
-      <div>${c.text}</div>
-    </div>`
-  ).join('');
 
   state.logs.unshift({
     badge: badgeText,
