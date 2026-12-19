@@ -1831,7 +1831,16 @@ function updateDialogue() {
   const group = DIALOGUES[state.actionType] || DIALOGUES.poop;
   const baseList = group[tier] || group.mid;
   const extraList = (EXTRA_ATTITUDE_DIALOGUES[state.attitude] && EXTRA_ATTITUDE_DIALOGUES[state.attitude][state.actionType]) || [];
-  const list = [...extraList, ...baseList];
+  const cosmicList = state.heightM >= 100000000 ? [
+    (n, h, c) => `"지구? 어딨는지 보이지도 않네. 내 손톱 밑 먼지 알갱이만 한데 그냥 한입에 털어 넣어 버릴까?"`,
+    (n, h, c) => `"야, 너희 80억 명 다 합쳐도 내 발가락 사이 땀방울 하나보다 작아. ${c}는커녕 지구 통째로 밟혀 사라질 준비해."`,
+    (n, h, c) => `"지구를 혀끝에 올려놓고 사탕처럼 굴리다가 씹지도 않고 삼켜버릴 거야. 내 뱃속에서 똥으로나 나오라고."`,
+    (n, h, c) => `"내 똥 한 덩어리가 지구보다 몇만 배는 더 큰데, 너희 행성 통째로 내 변기통 찌꺼기 속에 박혀서 숨 막혀 죽어 봐."`
+  ] : state.heightM >= 1000000 ? [
+    (n, h, c) => `"지구가 딱 내 허리춤만 하네? 내 엉덩이로 지구 반쪽을 깔아뭉개면 대륙이 통째로 가라앉겠다."`,
+    (n, h, c) => `"한반도고 아시아고 내 발바닥 하나에 다 들어가네. ${c}? 그냥 대륙째로 뭉개버리면 끝이지."`
+  ] : [];
+  const list = [...cosmicList, ...extraList, ...baseList];
   const fn = list[currentDialogueIdx % list.length];
   const gIcon = state.gender === 'male' ? '👨' : '👩';
   const attMap = { dom: '😈 지배자', urgent: '🥵 급함', bored: '🥱 무관심' };
@@ -2166,7 +2175,24 @@ function executeAction(warned) {
 
   let directDead = 0;
   let secondaryDead = 0;
-  if (remainCity > 0) {
+  const isCosmic = state.heightM >= 100000000;
+  const isPlanet = state.heightM >= 1000000 && !isCosmic;
+
+  if (isCosmic) {
+    // 태양계 크기: 지구가 먼지 알갱이 수준 -> 지구 전체 생존 인류 즉시 전멸!
+    const worldRemain = Math.max(0, WORLD_INIT - state.deadTotal);
+    directDead = Math.round(worldRemain * 0.85);
+    secondaryDead = Math.max(0, worldRemain - directDead);
+    getAllCountries().forEach(cn => cn.cities.forEach(ct => { state.cityDamage[ct.id] = ct.pop; }));
+  } else if (isPlanet) {
+    // 지구 크기: 대륙/해양 단위 동시 파괴 -> 전 세계 인구 수십억 단위 사망
+    const worldRemain = Math.max(0, WORLD_INIT - state.deadTotal);
+    const planetRatio = Math.min(0.85, 0.25 * state.intensity * (0.6 + state.pressure / 120));
+    const planetLoss = Math.min(worldRemain, Math.round(worldRemain * planetRatio));
+    directDead = Math.round(planetLoss * 0.65);
+    secondaryDead = Math.max(0, planetLoss - directDead);
+    state.cityDamage[city.id] = city.pop;
+  } else if (remainCity > 0) {
     directDead = Math.min(remainCity, Math.max(12, Math.round(remainCity * directRatio + 380 * sizeFactor * state.intensity)));
     const leftAfterDirect = Math.max(0, remainCity - directDead);
     secondaryDead = Math.min(leftAfterDirect, Math.round(leftAfterDirect * secRatio + 180 * sizeFactor * state.intensity));
@@ -2176,10 +2202,12 @@ function executeAction(warned) {
     secondaryDead = Math.max(30, Math.round(800 * sizeFactor * state.intensity));
   }
   const totalDead = directDead + secondaryDead;
-  const injured = Math.round(totalDead * 0.45 + 90 * sizeFactor);
+  const injured = isCosmic ? 0 : Math.round(totalDead * 0.45 + 90 * sizeFactor);
 
-  state.cityDamage[city.id] = Math.min(city.pop, (state.cityDamage[city.id] || 0) + totalDead);
-  state.deadTotal += totalDead;
+  if (!isCosmic && !isPlanet) {
+    state.cityDamage[city.id] = Math.min(city.pop, (state.cityDamage[city.id] || 0) + totalDead);
+  }
+  state.deadTotal = Math.min(WORLD_INIT, state.deadTotal + totalDead);
   const cityDestructPct = Math.min(100, ((state.cityDamage[city.id] || 0) / city.pop) * 100);
 
   // 대기 오염 및 희망도
@@ -2208,7 +2236,8 @@ function executeAction(warned) {
 
   let narrative = `💬 ${state.giantName} (${fmtNum(state.heightM)}m): ${usedDialogue}\n\n`;
   let tickerMsg = '';
-  let badgeText = '';
+  const badgeMap = { poop:'💩 똥 투하', pee:'💦 오줌 홍수', fart:'💨 방귀 폭발', stomp:'🦶 발로 짓밟기', sit:'🍑 깔아뭉개기', eat:'👄 먹어버리기' };
+  let badgeText = badgeMap[state.actionType] || '💥 생체 재난';
 
   const isMNow = state.gender === 'male';
   const bodySkin = isMNow ? '거칠고 굵은 체모가 난 두꺼운' : '매끈하고 거대한';
@@ -2221,7 +2250,24 @@ function executeAction(warned) {
 
   // 1인칭 피해자 시점 (최후의 3초) 생성
   let povText = '';
-  if (state.actionType === 'poop') {
+  if (isCosmic) {
+    const cosmicActionMap = {
+      eat: `태양계 자체를 뒤덮은 ${state.giantName}(${fmtNum(state.heightM)}m)의 손가락 지문 틈새에 지구 전체가 먼지 알갱이처럼 끼어 들려 올라갔다. 하늘 전체가 거인의 붉은 입술과 침으로 뒤덮이더니, 달과 지구가 통째로 혀끝에 올려져 굴려지다가 어금니 사이에서 한입에 삼켜지며 인류 역사가 1초 만에 끝났다.`,
+      poop: `우주 망원경에 잡힌 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 엉덩이와 항문이 태양계 절반을 가렸다. 지구보다 수만 배 거대한 똥 덩어리가 행성 공전 궤도를 향해 쏟아지자, 푸른 지구 전체가 검갈색 배설물 한가운데 먼지처럼 박혀 버리며 지각과 대기가 순식간에 증발했다.`,
+      pee: `거대한 요도구에서 뿜어져 나온 황금빛 오줌 줄기가 태양계 궤도를 관통했다. 지구 지름보다 수만 배 굵은 37도의 거대한 오줌 기둥이 지구 전체를 통째로 휩쓸어 우주 공간으로 날려 버렸다.`,
+      fart: `거인의 엉덩이 사이에서 터진 방귀 충격파가 빛의 속도에 가까운 폭풍이 되어 수성·금성·지구의 대기를 한꺼번에 벗겨 내며 행성 자체를 우주 먼지로 날려 버렸다.`,
+      stomp: `${state.giantName}의 발바닥(${phy.footM.toFixed(0)}m) 주름 한 칸 안에 태양계 내행성 궤도가 통째로 들어갔다. 지구는 거인의 발가락 사이 땀방울에 들러붙어 1초 만에 납작하게 갈려 사라졌다.`,
+      sit: `우주 전체가 암흑으로 변하며 거인의 ${hipDesc}가 태양계를 덮쳤다. 지구는 거인의 살결과 엉덩이 골 사이 미세한 틈에 눌려 0.1초 만에 산산조각이 났다.`
+    };
+    povText = cosmicActionMap[state.actionType] || cosmicActionMap.eat;
+    narrative += `■ 우주 행성급 소멸 리포트 (태양계 스케일)\n` +
+      `거인 키 ${fmtNum(state.heightM)}m 대비 지구 지름(1,274만m)은 0.0001%에도 못 미치는 먼지 알갱이 수준입니다. ` +
+      `${state.giantName}의 단 한 번의 행동으로 ${city.name}뿐 아니라 **지구 행성 전체와 인류(${fmtNum(totalDead)}명)가 동시에 소멸**했습니다.\n\n` +
+      `■ 현장 상세\n${povText}`;
+    tickerMsg = `[지구 멸망 속보] 태양계급 거인 ${state.giantName}(${fmtNum(state.heightM)}m), 지구 통째로 ${badgeText}… 전 인류 100% 소멸`;
+  } else if (isPlanet) {
+    povText = `하늘이 아닌 우주 전체를 꽉 채운 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 신체가 지구를 품에 안듯 덮쳤다. ${city.name}를 넘어 대륙판과 태평양 전체가 거인의 신체 부위와 배설물 아래 한꺼번에 깔려 들며, 지각이 갈라지고 전 세계에서 수십억 명이 동시에 빛을 잃었다.`;
+  } else if (state.actionType === 'poop') {
     povText = `고개를 꺾어 하늘을 올려다보자, 구름과 빌딩을 통째로 가린 ${state.giantName}(${fmtNum(state.heightM)}m)의 ${hipDesc}가 시야를 꽉 채웠다. 지상 ${fmtNum(phy.squatDropM)}m 위 허벅지 사이로 어둡고 거대한 괄약근이 천천히 벌어지며 뜨거운 김과 함께 지독한 장내 열기가 얼굴에 덮쳐왔다. 위에서 내려다보는 거인의 비웃음 소리가 고막을 울리는 찰나, 굵고 검갈색의 거대한 똥 덩어리가 정확히 내 머리 위를 향해 떨어져 내리며 시야가 순식간에 암흑과 악취에 잠겼다.`;
   } else if (state.actionType === 'pee') {
     povText = `건물 옥상에서 올려다본 하늘에는 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 하체가 우뚝 서 있었다. 지상 ${fmtNum(phy.standDropM)}m 상공의 요도구에서 시뻘건 노란빛 거품 줄기가 뿜어져 나오는 순간, 37도의 뜨겁고 짠내 나는 급류가 천둥소리와 함께 빌딩 유리창을 깨고 밀려들었다. 숨 쉴 틈도 없이 거대한 오줌 홍수에 휩쓸리며, 거인의 체취와 지린내 속에서 발버둥 치는 것밖에 할 수 없었다.`;
@@ -2240,7 +2286,9 @@ function executeAction(warned) {
     povText = `거대한 손가락 끝이 빌딩 벽면을 뜯어내더니 내 몸을 종이 인형처럼 집어 올렸다. 정신을 차려보니 ${state.giantName}(${fmtNum(state.heightM)}m)의 숨결이 태풍처럼 불어오는 거대한 입술 바로 앞이었다. 붉고 축축한 혀의 돌기와 하얀 어금니, 어두운 목젖이 눈앞에 펼쳐지더니 뜨거운 침과 함께 입안으로 던져졌고, 거인의 웃음소리 너머로 삼켜지는 소리만 울려 퍼졌다.`;
   }
 
-  if (state.actionType === 'poop') {
+  if (isCosmic) {
+    // 우주급은 위에서 narrative/tickerMsg/povText 완성됨
+  } else if (state.actionType === 'poop') {
     badgeText = '💩 똥 투하';
     const massStr = fmtMass(phy.poopKg);
     const poopDiam = Math.max(1, (state.heightM * 0.08 * state.intensity)).toFixed(1);
@@ -2331,7 +2379,16 @@ function executeAction(warned) {
   const isM = state.gender === 'male';
 
   const citizens = [];
-  if (tier === 'small') {
+  if (isCosmic) {
+    citizens.push({
+      tag: '🛰️ 국제우주정거장(ISS) 최후 송신',
+      text: `"이건 말도 안 돼... 태양계 전체를 덮친 ${state.giantName}(${fmtNum(state.heightM)}m) 앞에서 지구는 그냥 먼지 알갱이 수준이야! 행성 통째로 ${badgeText}에 휩쓸려 궤도에서 사라졌다— 통신 두절..."`
+    });
+    citizens.push({
+      tag: '📡 NASA 지구방위센터 마지막 기록',
+      text: `"전 인류 ${fmtNum(totalDead)}명 동시 소멸 확인. 거인의 신체 일부가 지구 지름의 수십만 배를 넘어 저항조차 불가능했습니다."`
+    });
+  } else if (tier === 'small') {
     citizens.push({
       tag: '📍 도심 사거리 목격자',
       text: isM
