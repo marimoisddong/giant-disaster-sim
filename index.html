@@ -3280,7 +3280,8 @@ function executeAction(warned, chargeMult = 1.0) {
 
   // 1인칭 피해자 시점 (최후의 3초) 생성
   const vName = (state.victimName || '').trim();
-  const vSpot = state.victimSpot || '🏢 빌딩 옥상';
+  const vSpotRaw = state.victimSpot || '🏢 빌딩 옥상';
+  const vSpot = vSpotRaw.replace(/^[^\uAC00-\uD7A3a-zA-Z0-9]+/, '').trim();
   const duoTag = state.duoMode ? ` (파트너 ${state.partnerName} 합동)` : '';
   let povText = '';
   if (isWatch) {
@@ -3312,6 +3313,27 @@ function executeAction(warned, chargeMult = 1.0) {
     tickerMsg = `[지구 멸망 속보] 태양계급 거인 ${state.giantName}(${fmtNum(state.heightM)}m), 지구 통째로 ${badgeText}… 전 인류 100% 소멸`;
   } else if (isPlanet) {
     povText = `하늘이 아닌 우주 전체를 꽉 채운 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 신체가 지구를 품에 안듯 덮쳤다. ${city.name}를 넘어 대륙판과 태평양 전체가 거인의 신체 부위와 배설물 아래 한꺼번에 깔려 들며, 지각이 갈라지고 전 세계에서 수십억 명이 동시에 빛을 잃었다.`;
+  } else if (isMicro && state.actionType === 'poop') {
+    povText = `${vSpot}에서 위를 올려다보니 3~7층 상가 높이의 ${state.giantName}(${fmtNum(state.heightM)}m)이 쪼그려 앉아 있었다. ` +
+      `바로 머리 위(${fmtNum(phy.squatDropM)}m)에서 괄약근이 열리며 뜨거운 김과 독한 똥 냄새가 골목 공기를 순식간에 채웠고, 승용차 한 대만 한 묵직한 배설물이 정확히 ${vSpot} 코앞으로 떨어지며 주변 도로와 차량을 한꺼번에 덮어버렸다.`;
+  } else if (isMicro && state.actionType === 'pee') {
+    povText = `${vSpot} 바로 옆 가로등 높이에서 ${state.giantName}(${fmtNum(state.heightM)}m)이 다리를 벌리고 서 있었다. ` +
+      `지상 ${fmtNum(phy.standDropM)}m 위에서 37도의 뜨겁고 거품 섞인 오줌 줄기가 소방차 호스 몇 배 수압으로 쏟아지자, ${vSpot} 앞 도로와 주차된 차들이 순식간에 노란 오줌 물웅덩이에 잠겨 휩쓸렸다.`;
+  } else if (isMicro && state.actionType === 'fart') {
+    povText = `${vSpot} 바로 앞에서 ${state.giantName}(${fmtNum(state.heightM)}m)의 엉덩이가 꿈틀거리더니, 좁은 골목과 거리를 흔드는 뜨거운 방귀 바람이 들이닥쳤다. ` +
+      `상가 유리창이 깨지고 오토바이들이 넘어지는 가운데, 빠져나갈 곳 없는 지독한 냄새가 ${vSpot} 안까지 꽉 차 숨을 쉴 수 없었다.`;
+  } else if (isMicro && state.actionType === 'stomp') {
+    const fwDetail = state.footWear === 'stocking'
+      ? `축축하게 땀에 젖은 ${isMNow ? '양말' : '스타킹'} 천 너머로 발가락 윤곽과 짙은 발 냄새가 코앞까지 스며들었다.`
+      : state.footWear === 'shoe'
+      ? `묵직한 신발 밑창의 홈과 흙먼지가 눈앞까지 내려오며 지면을 울렸다.`
+      : `맨발바닥의 주름과 발가락 사이 땀방울까지 또렷이 보일 만큼 가까이 발이 내려왔다.`;
+    povText = `${vSpot} 바로 앞으로 ${state.giantName}(${fmtNum(state.heightM)}m)의 발바닥(${phy.footM.toFixed(1)}m)이 쑥 내려왔다. ` +
+      `하늘을 다 가리는 크기는 아니지만 내 눈앞 시야와 차·도로 한 칸을 통째로 채울 만큼 압도적인 크기였고, ${fwDetail} ` +
+      `거인이 체중을 싣는 순간 아스팔트와 철판이 캔처럼 우지끈 찌그러지며 숨 막히는 체취와 압력이 덮쳐왔다.`;
+  } else if (isMicro && state.actionType === 'sit') {
+    povText = `${state.giantName}(${fmtNum(state.heightM)}m)이 3~7층 높이에서 무릎을 굽히며 ${vSpot} 바로 위로 엉덩이를 내렸다. ` +
+      `거대한 ${hipDesc}가 시야를 꽉 막으며 따뜻하고 축축한 살결의 온기와 체취가 밀려들었고, 지붕과 철골이 삐걱거리며 찌그러지는 소리 속에서 꼼짝없이 눌려 들어갔다.`;
   } else if (state.actionType === 'poop') {
     povText = `${vSpot} 난간에 서서 고개를 꺾어 하늘을 올려다보자, 구름과 빌딩을 통째로 가린 ${state.giantName}(${fmtNum(state.heightM)}m)의 거대한 ${hipDesc}가 시야를 꽉 채웠다. ` +
       `지상 ${fmtNum(phy.squatDropM)}m 위 허벅지 사이로 어둡고 거대한 괄약근과 항문 주름이 천천히 벌어지며, 뜨거운 김과 함께 숨이 턱 막히는 지독한 장내 열기가 ${vSpot}까지 훅 덮쳐왔다. ` +
@@ -3593,7 +3615,7 @@ function executeAction(warned, chargeMult = 1.0) {
   }
 
   if (povText && !isCosmic && !isPlanet) {
-    const vIntro = vName ? `[${vName}의 시점 · ${vSpot}${duoTag}] ` : `[${vSpot}${duoTag}] `;
+    const vIntro = vName ? `[${vName}의 시점 · ${vSpotRaw}${duoTag}] ` : `[${vSpotRaw}${duoTag}] `;
     povText = vIntro + povText;
   }
 
